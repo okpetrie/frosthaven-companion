@@ -111,6 +111,40 @@ data class TerrainPieceDef(
 )
 
 @Serializable
+data class RoomMonsterSpawnDef(
+    val monsterId: String,
+    val p2: String = "",
+    val p3: String = "",
+    val p4: String = "",
+    val isAlly: Boolean = false,
+) {
+    fun tierForPartySize(partySize: Int): MonsterTier? {
+        val raw = when {
+            partySize <= 2 -> p2
+            partySize == 3 -> p3
+            else -> p4
+        }.lowercase()
+        return when (raw) {
+            "normal" -> MonsterTier.NORMAL
+            "elite" -> MonsterTier.ELITE
+            "boss" -> MonsterTier.BOSS
+            else -> null
+        }
+    }
+}
+
+@Serializable
+data class ScenarioStageDef(
+    val id: String,
+    val label: String,
+    val sectionRef: String = "",
+    val marker: String = "",
+    val tileRef: String = "",
+    val mapImagePath: String = "",
+    val spawns: List<RoomMonsterSpawnDef> = emptyList(),
+)
+
+@Serializable
 data class ScenarioDef(
     val index: String,
     val name: String,
@@ -128,6 +162,7 @@ data class ScenarioDef(
     val terrainPieces: List<TerrainPieceDef> = emptyList(),
     val hasMapImage: Boolean = false,
     val mapImageKey: String = "",
+    val stages: List<ScenarioStageDef> = emptyList(),
 ) {
     val resolvedMapImageKey: String
         get() = mapImageKey.ifBlank { index }

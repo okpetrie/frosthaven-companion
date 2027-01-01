@@ -130,6 +130,7 @@ data class ScenarioTrackerState(
     val heroModifierDecks: Map<String, ModifierDeckState> = emptyMap(),
     val lootDeck: LootDeckState = LootDeckState(),
     val dealtBattleGoalIds: List<String> = emptyList(),
+    val revealedStageIds: List<String> = emptyList(),
 )
 
 @Serializable

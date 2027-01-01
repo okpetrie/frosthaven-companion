@@ -589,8 +589,11 @@ fun ScenarioFlowchartView(
     }
 
     boardSetupScenario?.let { sc ->
+        val activePartyCount = campaign.characters.count { !it.retired }.coerceIn(2, 4)
         ScenarioBoardSetupDialog(
             scenario = sc,
+            catalog = catalog,
+            partySize = activePartyCount,
             onDismiss = { boardSetupScenario = null },
         )
     }

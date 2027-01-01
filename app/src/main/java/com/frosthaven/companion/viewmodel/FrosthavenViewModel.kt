@@ -97,19 +97,15 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
             _state.value.tracker.heroes
         }
         val level = FrosthavenRulesEngine.recommendedScenarioLevel(heroes.map { it.level })
-        val partySize = heroes.size.coerceAtLeast(2)
+        val partySize = heroes.size.coerceIn(2, 4)
 
-        val monsterGroups = sc.monsters.take(6).mapNotNull { mid ->
-            val def = catalog.monstersById[mid] ?: return@mapNotNull null
-            val deckIds = catalog.monsterDecks[def.deckId]?.map { it.id }?.shuffled().orEmpty()
-            val tier = if (def.isBoss) MonsterTier.BOSS else MonsterTier.NORMAL
-            val hp = def.statFor(tier, level).evaluateHp(partySize)
-            ActiveMonsterGroup(
-                monsterId = mid,
-                standees = listOf(MonsterStandeeState(1, tier, hp, hp)),
-                remainingCardIds = deckIds,
-            )
-        }
+        val monsterGroups = FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(
+            scenario = sc,
+            catalog = catalog,
+            scenarioLevel = level,
+            partySize = partySize,
+        )
+        val initialRevealed = listOfNotNull(sc.stages.firstOrNull()?.id)
 
         val heroDecks = heroes.associate { h ->
             h.id to (_state.value.tracker.heroModifierDecks[h.id]?.let {
@@ -131,9 +127,61 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
                     sc.lootDeck.ifEmpty { mapOf("money" to 6, "lumber" to 3, "metal" to 3, "hide" to 3) },
                     level,
                 ),
+                revealedStageIds = initialRevealed,
             )
         }
-        postToast("Loaded Scenario ${sc.index}: ${sc.name} (Lv $level)")
+        val standeeTotal = monsterGroups.sumOf { it.standees.size }
+        postToast("Loaded #${sc.index}: ${sc.name} (Lv $level • $standeeTotal enemies for ${partySize}P)")
+    }
+
+    fun revealStage(stageId: String) {
+        val currentTracker = _state.value.tracker
+        val sc = catalog.scenariosByIndex[currentTracker.scenarioIndex] ?: return
+        val stage = sc.stages.find { it.id == stageId } ?: return
+        if (stageId in currentTracker.revealedStageIds) return
+
+        val partySize = currentTracker.heroes.size.coerceIn(2, 4)
+        var spawnedCount = 0
+        mutateTracker { t ->
+            val (mergedGroups, count) = FrosthavenRulesEngine.mergeStageSpawnsIntoGroups(
+                existing = t.monsterGroups,
+                stage = stage,
+                catalog = catalog,
+                scenarioLevel = t.scenarioLevel,
+                partySize = partySize,
+            )
+            spawnedCount = count
+            t.copy(
+                monsterGroups = mergedGroups,
+                revealedStageIds = (t.revealedStageIds + stageId).distinct(),
+            )
+        }
+        val msg = if (spawnedCount > 0) {
+            "Revealed ${stage.label}: spawned $spawnedCount for ${partySize}P"
+        } else {
+            "Revealed ${stage.label}"
+        }
+        postToast(msg)
+    }
+
+    fun respawnStartStageForParty() {
+        val currentTracker = _state.value.tracker
+        val sc = catalog.scenariosByIndex[currentTracker.scenarioIndex] ?: return
+        val partySize = currentTracker.heroes.size.coerceIn(2, 4)
+        val groups = FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(
+            scenario = sc,
+            catalog = catalog,
+            scenarioLevel = currentTracker.scenarioLevel,
+            partySize = partySize,
+        )
+        mutateTracker { t ->
+            t.copy(
+                monsterGroups = groups,
+                revealedStageIds = listOfNotNull(sc.stages.firstOrNull()?.id),
+            )
+        }
+        val standeeTotal = groups.sumOf { it.standees.size }
+        postToast("Auto-spawned $standeeTotal Stage 1 enemies for ${partySize}P")
     }
 
     fun setScenarioLevel(newLevel: Int) {
@@ -830,17 +878,17 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
             )
         }
 
-        val monsterGroups = scenario?.monsters.orEmpty().take(6).mapNotNull { mid ->
-            val def = catalog.monstersById[mid] ?: return@mapNotNull null
-            val deckIds = catalog.monsterDecks[def.deckId]?.map { it.id }?.shuffled().orEmpty()
-            val tier = if (def.isBoss) MonsterTier.BOSS else MonsterTier.NORMAL
-            val hp = def.statFor(tier, recLevel).evaluateHp(partySize)
-            ActiveMonsterGroup(
-                monsterId = mid,
-                standees = listOf(MonsterStandeeState(1, tier, hp, hp)),
-                remainingCardIds = deckIds,
+        val monsterGroups = if (scenario != null) {
+            FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(
+                scenario = scenario,
+                catalog = catalog,
+                scenarioLevel = recLevel,
+                partySize = partySize,
             )
+        } else {
+            emptyList()
         }
+        val initialRevealed = listOfNotNull(scenario?.stages?.firstOrNull()?.id)
 
         val heroDecks = activeHeroes.associate { h ->
             h.id to FrosthavenRulesEngine.createStandardModifierDeck(h.id, h.name)
@@ -860,6 +908,7 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
                     ?: mapOf("money" to 6, "lumber" to 3, "metal" to 3, "hide" to 3),
                 recLevel,
             ),
+            revealedStageIds = initialRevealed,
         )
 
         undoStack.clear()

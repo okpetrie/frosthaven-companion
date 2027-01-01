@@ -142,20 +142,18 @@ class FrosthavenRepository(private val context: Context) {
             h.id to FrosthavenRulesEngine.createStandardModifierDeck(h.id, h.name)
         }
 
-        val initialMonsters = listOf("algox-guard", "algox-archer").mapNotNull { mid ->
-            val mdef = catalog.monstersById[mid] ?: return@mapNotNull null
-            val deckIds = catalog.monsterDecks[mdef.deckId]?.map { it.id }?.shuffled().orEmpty()
-            val normalHp = mdef.statFor(MonsterTier.NORMAL, 1).evaluateHp(activeHeroes.size)
-            val eliteHp = mdef.statFor(MonsterTier.ELITE, 1).evaluateHp(activeHeroes.size)
-            ActiveMonsterGroup(
-                monsterId = mid,
-                standees = listOf(
-                    MonsterStandeeState(1, MonsterTier.NORMAL, normalHp, normalHp),
-                    MonsterStandeeState(2, MonsterTier.ELITE, eliteHp, eliteHp),
-                ),
-                remainingCardIds = deckIds,
+        val initialMonsters = if (scenario1 != null) {
+            FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(
+                scenario = scenario1,
+                catalog = catalog,
+                scenarioLevel = 1,
+                partySize = activeHeroes.size,
             )
+        } else {
+            emptyList()
         }
+
+        val initialRevealed = listOfNotNull(scenario1?.stages?.firstOrNull()?.id)
 
         val tracker = ScenarioTrackerState(
             scenarioIndex = scenario1?.index ?: "1",
@@ -170,6 +168,7 @@ class FrosthavenRepository(private val context: Context) {
                 scenario1?.lootDeck ?: mapOf("money" to 6, "lumber" to 4, "metal" to 3, "hide" to 3),
                 scenarioLevel = 1,
             ),
+            revealedStageIds = initialRevealed,
         )
 
         return AppPersistedState(tracker = tracker, campaign = campaign)

@@ -33,10 +33,11 @@ import com.frosthaven.companion.ui.theme.FrostColors
 
 object FrostAssetBitmapCache {
     private val cache = object : LruCache<String, ImageBitmap>(180) {}
-    private val largeMapCache = object : LruCache<String, ImageBitmap>(4) {}
+    private val largeMapCache = object : LruCache<String, ImageBitmap>(8) {}
 
     fun load(context: Context, relativePath: String, fallbackRelativePath: String? = null): ImageBitmap? {
-        val targetCache = if (relativePath.startsWith("scenario_maps/")) largeMapCache else cache
+        val isLargeMap = relativePath.startsWith("scenario_maps/") || relativePath.startsWith("section_maps/")
+        val targetCache = if (isLargeMap) largeMapCache else cache
         targetCache.get(relativePath)?.let { return it }
         val decoded = decodeAsset(context, "frosthaven/images/$relativePath")
             ?: fallbackRelativePath?.let { fb ->

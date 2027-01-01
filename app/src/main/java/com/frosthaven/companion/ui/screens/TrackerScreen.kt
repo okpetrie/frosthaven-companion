@@ -51,6 +51,9 @@ fun TrackerScreen(
 
     var showScenarioPicker by remember { mutableStateOf(false) }
     var showBoardSetup by remember { mutableStateOf(false) }
+    var boardSetupInitialTab by remember { mutableStateOf<Int?>(null) }
+    var boardSetupStageId by remember { mutableStateOf<String?>(null) }
+    var pendingRevealStage by remember { mutableStateOf<ScenarioStageDef?>(null) }
     var showAddMonsterDialog by remember { mutableStateOf(false) }
     var initiativeHero by remember { mutableStateOf<ActiveHeroState?>(null) }
     var conditionTargetHero by remember { mutableStateOf<ActiveHeroState?>(null) }
@@ -59,6 +62,7 @@ fun TrackerScreen(
     var showCompleteConfirm by remember { mutableStateOf(false) }
 
     val activeScenarioDef = catalog.scenariosByIndex[tracker.scenarioIndex]
+    val partySize = tracker.heroes.size.coerceIn(2, 4)
 
     val sortedTurns = remember(tracker.heroes, tracker.monsterGroups) {
         val heroItems = tracker.heroes.map { TurnItem.HeroTurn(it) }
@@ -82,9 +86,26 @@ fun TrackerScreen(
             ScenarioHeaderCard(
                 tracker = tracker,
                 activeScenarioDef = activeScenarioDef,
+                partySize = partySize,
                 canUndo = canUndo,
                 onPickScenario = { showScenarioPicker = true },
-                onOpenBoardSetup = { showBoardSetup = true },
+                onOpenBoardSetup = {
+                    boardSetupInitialTab = null
+                    boardSetupStageId = null
+                    showBoardSetup = true
+                },
+                onStageChipClick = { stage ->
+                    val isStart = stage.id == activeScenarioDef?.stages?.firstOrNull()?.id
+                    val isRevealed = isStart || stage.id in tracker.revealedStageIds
+                    if (isRevealed) {
+                        boardSetupInitialTab = 1
+                        boardSetupStageId = stage.id
+                        showBoardSetup = true
+                    } else {
+                        pendingRevealStage = stage
+                    }
+                },
+                onRespawnStage1 = { viewModel.respawnStartStageForParty() },
                 onChangeLevel = { viewModel.setScenarioLevel(it) },
                 onUndo = { viewModel.undoTracker() },
                 onDrawAllMonsters = { viewModel.drawAllMonsterCards() },
@@ -300,7 +321,94 @@ fun TrackerScreen(
     if (showBoardSetup && activeScenarioDef != null) {
         ScenarioBoardSetupDialog(
             scenario = activeScenarioDef,
-            onDismiss = { showBoardSetup = false },
+            catalog = catalog,
+            partySize = partySize,
+            revealedStageIds = tracker.revealedStageIds.toSet(),
+            initialTab = boardSetupInitialTab,
+            initialStageId = boardSetupStageId,
+            onRevealAndSpawnStage = { stageId -> viewModel.revealStage(stageId) },
+            onDismiss = {
+                showBoardSetup = false
+                boardSetupInitialTab = null
+                boardSetupStageId = null
+            },
+        )
+    }
+
+    pendingRevealStage?.let { stage ->
+        val spawnLines = remember(stage.id, partySize) {
+            FrosthavenRulesEngine.summarizeStageSpawns(stage, catalog, partySize)
+        }
+        AlertDialog(
+            onDismissRequest = { pendingRevealStage = null },
+            containerColor = FrostColors.SlateSurface,
+            title = {
+                Column {
+                    Text(
+                        "REVEAL NEXT STAGE • ${partySize}P",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = FrostColors.HearthGold,
+                    )
+                    Text(stage.label, style = MaterialTheme.typography.titleMedium)
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (stage.tileRef.isNotBlank()) {
+                        Text(
+                            "Tile: ${stage.tileRef}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = FrostColors.IceCyan,
+                        )
+                    }
+                    if (spawnLines.isNotEmpty()) {
+                        Text(
+                            "Enemies to auto-spawn for $partySize players:",
+                            fontSize = 12.sp,
+                            color = FrostColors.TextSecondary,
+                        )
+                        spawnLines.forEach { line ->
+                            Text("• $line", fontSize = 12.sp, color = FrostColors.TextPrimary, fontWeight = FontWeight.Medium)
+                        }
+                    } else {
+                        Text(
+                            "Reveal this stage's official Section Book layout diagram.",
+                            fontSize = 12.sp,
+                            color = FrostColors.TextSecondary,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.revealStage(stage.id)
+                        pendingRevealStage = null
+                        boardSetupInitialTab = 1
+                        boardSetupStageId = stage.id
+                        showBoardSetup = true
+                    },
+                ) {
+                    Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("Spawn & View Map")
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { pendingRevealStage = null }) { Text("Cancel") }
+                    if (spawnLines.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                viewModel.revealStage(stage.id)
+                                pendingRevealStage = null
+                            },
+                        ) { Text("Spawn Only", color = FrostColors.IceCyan) }
+                    }
+                }
+            },
         )
     }
 }
@@ -310,9 +418,12 @@ fun TrackerScreen(
 private fun ScenarioHeaderCard(
     tracker: ScenarioTrackerState,
     activeScenarioDef: ScenarioDef?,
+    partySize: Int,
     canUndo: Boolean,
     onPickScenario: () -> Unit,
     onOpenBoardSetup: () -> Unit,
+    onStageChipClick: (ScenarioStageDef) -> Unit,
+    onRespawnStage1: () -> Unit,
     onChangeLevel: (Int) -> Unit,
     onUndo: () -> Unit,
     onDrawAllMonsters: () -> Unit,
@@ -338,7 +449,7 @@ private fun ScenarioHeaderCard(
                         .clickable { onPickScenario() },
                 ) {
                     Text(
-                        text = "SCENARIO #${tracker.scenarioIndex}  ▾",
+                        text = "SCENARIO #${tracker.scenarioIndex}  •  ${partySize}P  ▾",
                         style = MaterialTheme.typography.labelSmall,
                         color = FrostColors.IceCyan,
                     )
@@ -402,10 +513,12 @@ private fun ScenarioHeaderCard(
 
             if (activeScenarioDef != null && (activeScenarioDef.hasMapImage || activeScenarioDef.mapTiles.isNotEmpty() || activeScenarioDef.terrainPieces.isNotEmpty())) {
                 Spacer(Modifier.height(8.dp))
+                val nextStages = activeScenarioDef.stages.drop(1)
                 val subtitle = buildList {
                     if (activeScenarioDef.mapTiles.isNotEmpty()) add("${activeScenarioDef.mapTiles.size} tiles")
                     if (activeScenarioDef.terrainPieces.isNotEmpty()) add("${activeScenarioDef.terrainPieces.size} terrain")
-                    if (activeScenarioDef.hasMapImage) add("placement map")
+                    if (nextStages.isNotEmpty()) add("${nextStages.size + 1} stages")
+                    else if (activeScenarioDef.hasMapImage) add("placement map")
                 }.joinToString(" • ")
 
                 Surface(
@@ -448,6 +561,77 @@ private fun ScenarioHeaderCard(
                             }
                         }
                         Icon(Icons.Default.ChevronRight, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(18.dp))
+                    }
+                }
+
+                // Next Stages & Party Auto-Spawn Strip (small-screen-safe FlowRow)
+                if (nextStages.isNotEmpty() || (tracker.round == 1 && activeScenarioDef.stages.firstOrNull()?.spawns?.isNotEmpty() == true)) {
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        nextStages.forEach { st ->
+                            val isRevealed = st.id in tracker.revealedStageIds
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (isRevealed) FrostColors.PineGreen.copy(alpha = 0.18f) else FrostColors.HearthGold.copy(alpha = 0.14f),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isRevealed) FrostColors.PineGreen.copy(alpha = 0.7f) else FrostColors.HearthGold.copy(alpha = 0.65f),
+                                ),
+                                modifier = Modifier.clickable { onStageChipClick(st) },
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = if (isRevealed) Icons.Default.CheckCircle else Icons.Default.Lock,
+                                        contentDescription = null,
+                                        tint = if (isRevealed) FrostColors.PineGreen else FrostColors.HearthGold,
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                    Text(
+                                        text = if (isRevealed) "${st.label} (Map)" else "Reveal ${st.label}",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (isRevealed) FrostColors.PineGreen else FrostColors.TextPrimary,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+
+                        if (tracker.round == 1 && activeScenarioDef.stages.firstOrNull()?.spawns?.isNotEmpty() == true) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = FrostColors.ElevatedCard,
+                                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                                modifier = Modifier.clickable { onRespawnStage1() },
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Refresh,
+                                        contentDescription = null,
+                                        tint = FrostColors.TextSecondary,
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                    Text(
+                                        "Auto-Spawn ${partySize}P",
+                                        fontSize = 11.sp,
+                                        color = FrostColors.TextSecondary,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
