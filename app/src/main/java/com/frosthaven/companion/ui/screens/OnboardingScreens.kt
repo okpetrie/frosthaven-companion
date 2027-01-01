@@ -519,6 +519,8 @@ fun PartySetupScreen(
 
                 // Starting Scenario Selector
                 item {
+                    var showAllScenariosPicker by remember { mutableStateOf(false) }
+                    val selectedDef = catalog.scenariosByIndex[selectedScenario]
                     Text("STARTING SCENARIO", style = MaterialTheme.typography.labelMedium, color = FrostColors.IceCyan)
                     Spacer(Modifier.height(6.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -553,6 +555,86 @@ fun PartySetupScreen(
                                 }
                             }
                         }
+
+                        if (selectedScenario !in listOf("0", "1") && selectedDef != null) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = FrostColors.HearthGold.copy(alpha = 0.16f),
+                                border = BorderStroke(1.dp, FrostColors.HearthGold),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text("#${selectedDef.index} — ${selectedDef.name}", fontWeight = FontWeight.SemiBold, color = FrostColors.HearthGold)
+                                        Text("Selected Campaign Scenario", fontSize = 11.sp, color = FrostColors.TextSecondary)
+                                    }
+                                    RadioButton(selected = true, onClick = {})
+                                }
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = { showAllScenariosPicker = true },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Or pick any of all ${catalog.scenarios.size} scenarios...", fontSize = 12.sp)
+                        }
+                    }
+
+                    if (showAllScenariosPicker) {
+                        var scQuery by remember { mutableStateOf("") }
+                        val matches = remember(scQuery, catalog.scenarios) {
+                            catalog.scenarios.filter { sc ->
+                                scQuery.isBlank() || sc.index.contains(scQuery, true) || sc.name.contains(scQuery, true)
+                            }
+                        }
+                        AlertDialog(
+                            onDismissRequest = { showAllScenariosPicker = false },
+                            containerColor = FrostColors.SlateSurface,
+                            title = { Text("Pick Starting Scenario (${matches.size})", fontSize = 16.sp) },
+                            text = {
+                                Column(modifier = Modifier.heightIn(max = 420.dp)) {
+                                    OutlinedTextField(
+                                        value = scQuery,
+                                        onValueChange = { scQuery = it },
+                                        placeholder = { Text("Search scenario # or name...") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        items(matches, key = { it.index }) { sc ->
+                                            Surface(
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = FrostColors.ElevatedCard,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clickable {
+                                                        selectedScenario = sc.index
+                                                        showAllScenariosPicker = false
+                                                    },
+                                            ) {
+                                                Text(
+                                                    "#${sc.index} — ${sc.name}",
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.Medium,
+                                                    modifier = Modifier.padding(10.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            confirmButton = {
+                                TextButton(onClick = { showAllScenariosPicker = false }) { Text("Close") }
+                            },
+                        )
                     }
                 }
             }
