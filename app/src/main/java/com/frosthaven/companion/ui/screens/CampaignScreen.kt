@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
@@ -14,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -23,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.frosthaven.companion.data.FrosthavenRulesEngine
 import com.frosthaven.companion.model.*
+import com.frosthaven.companion.ui.components.CenteredMaxWidth
+import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
 import com.frosthaven.companion.ui.components.StatStepper
 import com.frosthaven.companion.ui.theme.FrostColors
 import com.frosthaven.companion.viewmodel.FrosthavenViewModel
@@ -38,7 +44,7 @@ fun CampaignScreen(
     val campaign = appState.campaign
     val catalog = viewModel.catalog
 
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Outpost", "Party", "Buildings", "Scenarios")
 
     var showCreateHeroDialog by remember { mutableStateOf(false) }
@@ -66,29 +72,33 @@ fun CampaignScreen(
         }
 
         when (selectedTab) {
-            0 -> OutpostOverviewTab(
-                campaign = campaign,
-                onAdvanceWeek = { viewModel.advanceWeek(it) },
-                onAdjustStat = { s, d -> viewModel.adjustOutpostStat(s, d) },
-                onAdjustSupply = { k, d -> viewModel.adjustOutpostSupply(k, d) },
-                onToggleSpoilers = { viewModel.toggleSpoilers() },
-                onOpenBackup = { showBackupDialog = true },
-                onOpenIntro = onOpenIntro,
-                onOpenPartySetup = onOpenPartySetup,
-                onRequestReset = { showResetConfirmDialog = true },
-                onHelp = { viewModel.openHelp(it) },
-            )
-            1 -> PartyCharactersTab(
-                campaign = campaign,
-                catalog = catalog,
-                onAddHero = { showCreateHeroDialog = true },
-                onEditHero = { editingCharacter = it },
-                onSyncToTracker = {
-                    viewModel.syncCampaignPartyToTracker()
-                    onPlayScenarioInTracker()
-                },
-                onOpenPartySetup = onOpenPartySetup,
-            )
+            0 -> CenteredMaxWidth(maxWidth = 860.dp, modifier = Modifier.weight(1f)) {
+                OutpostOverviewTab(
+                    campaign = campaign,
+                    onAdvanceWeek = { viewModel.advanceWeek(it) },
+                    onAdjustStat = { s, d -> viewModel.adjustOutpostStat(s, d) },
+                    onAdjustSupply = { k, d -> viewModel.adjustOutpostSupply(k, d) },
+                    onToggleSpoilers = { viewModel.toggleSpoilers() },
+                    onOpenBackup = { showBackupDialog = true },
+                    onOpenIntro = onOpenIntro,
+                    onOpenPartySetup = onOpenPartySetup,
+                    onRequestReset = { showResetConfirmDialog = true },
+                    onHelp = { viewModel.openHelp(it) },
+                )
+            }
+            1 -> CenteredMaxWidth(maxWidth = 860.dp, modifier = Modifier.weight(1f)) {
+                PartyCharactersTab(
+                    campaign = campaign,
+                    catalog = catalog,
+                    onAddHero = { showCreateHeroDialog = true },
+                    onEditHero = { editingCharacter = it },
+                    onSyncToTracker = {
+                        viewModel.syncCampaignPartyToTracker()
+                        onPlayScenarioInTracker()
+                    },
+                    onOpenPartySetup = onOpenPartySetup,
+                )
+            }
             2 -> BuildingsTab(
                 campaign = campaign,
                 buildings = catalog.buildings,
@@ -554,6 +564,7 @@ private fun BuildingsTab(
     buildings: List<BuildingDef>,
     onUpdateBuilding: (String, Int, Boolean, Boolean) -> Unit,
 ) {
+    val layout = LocalFrostLayoutInfo.current
     var zoomedBuilding by remember { mutableStateOf<BuildingDef?>(null) }
     val visible = remember(buildings, campaign.buildings, campaign.showSpoilers) {
         buildings.filter { b ->
@@ -561,11 +572,14 @@ private fun BuildingsTab(
             campaign.showSpoilers || b.startingBuilt || b.startingAvailable || (st?.unlocked == true) || ((st?.level ?: 0) > 0)
         }
     }
-    LazyColumn(
+    LazyVerticalStaggeredGrid(
+        columns = StaggeredGridCells.Fixed(layout.gridColumns),
         contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalItemSpacing = 10.dp,
+        modifier = Modifier.fillMaxSize(),
     ) {
-        items(visible, key = { it.slug }) { b ->
+        staggeredItems(visible, key = { it.slug }) { b ->
             val st = campaign.buildings[b.slug] ?: OutpostBuildingState(b.slug)
             val nextCost = b.levelCosts.getOrNull(st.level)
             Surface(
@@ -654,7 +668,7 @@ private fun ScenariosLogTab(
     onToggleStatus: (String, Boolean) -> Unit,
 ) {
     val scenarios = catalog.scenarios
-    var viewMode by remember { mutableStateOf("Flowchart") }
+    var viewMode by rememberSaveable { mutableStateOf("Flowchart") }
     var query by remember { mutableStateOf("") }
     var filterMode by remember { mutableStateOf("All") }
     val filters = listOf("All", "Unlocked", "Campaign", "Solo", "Completed")

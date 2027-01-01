@@ -7,12 +7,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.frosthaven.companion.model.*
+import com.frosthaven.companion.ui.components.CenteredMaxWidth
+import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
 import com.frosthaven.companion.ui.theme.FrostColors
 import com.frosthaven.companion.viewmodel.FrosthavenViewModel
 
@@ -30,7 +36,7 @@ fun DecksScreen(viewModel: FrosthavenViewModel) {
     val campaign = appState.campaign
     val catalog = viewModel.catalog
 
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Modifiers", "Loot", "Events", "Goals")
 
     Column(
@@ -63,23 +69,27 @@ fun DecksScreen(viewModel: FrosthavenViewModel) {
                 onShuffleHero = { viewModel.shuffleHeroModifierDeck(it) },
                 onHelp = { viewModel.openHelp(it) },
             )
-            1 -> LootDeckTab(
-                tracker = tracker,
-                onDrawLoot = { viewModel.drawLootCard() },
-                onResetLoot = { viewModel.resetLootDeck() },
-                onHelp = { viewModel.openHelp("ch-looting") },
-            )
+            1 -> CenteredMaxWidth(maxWidth = 840.dp, modifier = Modifier.weight(1f)) {
+                LootDeckTab(
+                    tracker = tracker,
+                    onDrawLoot = { viewModel.drawLootCard() },
+                    onResetLoot = { viewModel.resetLootDeck() },
+                    onHelp = { viewModel.openHelp("ch-looting") },
+                )
+            }
             2 -> EventsDeckTab(
                 campaign = campaign,
                 onDrawEvent = { viewModel.drawEventCard(it) },
                 onResolveEvent = { key, remove -> viewModel.resolveEventCard(key, remove) },
             )
-            3 -> BattleGoalsTab(
-                tracker = tracker,
-                battleGoals = catalog.battleGoals,
-                onDeal = { viewModel.dealBattleGoals() },
-                onAssign = { heroId, bgId -> viewModel.assignBattleGoalToHero(heroId, bgId) },
-            )
+            3 -> CenteredMaxWidth(maxWidth = 840.dp, modifier = Modifier.weight(1f)) {
+                BattleGoalsTab(
+                    tracker = tracker,
+                    battleGoals = catalog.battleGoals,
+                    onDeal = { viewModel.dealBattleGoals() },
+                    onAssign = { heroId, bgId -> viewModel.assignBattleGoalToHero(heroId, bgId) },
+                )
+            }
         }
     }
 }
@@ -95,7 +105,62 @@ private fun AttackModifiersTab(
     onShuffleHero: (String) -> Unit,
     onHelp: (String) -> Unit,
 ) {
-    var selectedOwner by remember { mutableStateOf("monsters") }
+    val layout = LocalFrostLayoutInfo.current
+    if (layout.isMediumOrWider) {
+        // Foldable & Tablet Multi-Deck Grid: Monsters + all active Heroes visible simultaneously
+        val allDecks = remember(tracker.monsterModifierDeck, tracker.heroes, tracker.heroModifierDecks) {
+            buildList {
+                add("monsters" to tracker.monsterModifierDeck)
+                tracker.heroes.forEach { hero ->
+                    val d = tracker.heroModifierDecks[hero.id] ?: ModifierDeckState(hero.id, hero.name)
+                    add(hero.id to d)
+                }
+            }
+        }
+        val cols = if (layout.widthDp >= 980.dp) 3 else 2
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Fixed(cols),
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalItemSpacing = 12.dp,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            staggeredItems(allDecks, key = { it.first }) { (ownerId, deck) ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ModifierDeckCard(
+                        deck = deck,
+                        onDraw = { mode ->
+                            if (ownerId == "monsters") onDrawMonster(mode)
+                            else onDrawHero(ownerId, mode)
+                        },
+                        onAddBless = {
+                            if (ownerId == "monsters") onAddMonsterSpecial(ModifierType.BLESS)
+                            else onAddHeroSpecial(ownerId, ModifierType.BLESS)
+                        },
+                        onAddCurse = {
+                            if (ownerId == "monsters") onAddMonsterSpecial(ModifierType.CURSE)
+                            else onAddHeroSpecial(ownerId, ModifierType.CURSE)
+                        },
+                        onShuffle = {
+                            if (ownerId == "monsters") onShuffleMonster()
+                            else onShuffleHero(ownerId)
+                        },
+                        onHelp = onHelp,
+                    )
+                    if (deck.discardPile.isNotEmpty()) {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            items(deck.discardPile.take(10), key = { "${ownerId}_${it.id}" }) { card ->
+                                ModifierMiniPill(card)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    var selectedOwner by rememberSaveable { mutableStateOf("monsters") }
     val activeDeck: ModifierDeckState = if (selectedOwner == "monsters") {
         tracker.monsterModifierDeck
     } else {
@@ -493,82 +558,88 @@ private fun EventsDeckTab(
     onDrawEvent: (String) -> Unit,
     onResolveEvent: (String, Boolean) -> Unit,
 ) {
+    val layout = LocalFrostLayoutInfo.current
     val orderedKeys = listOf("summerRoad", "winterRoad", "summerOutpost", "winterOutpost", "boat")
-    LazyColumn(
-        contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        item {
-            Text(
-                "Current Season: ${campaign.season.name} (Week ${campaign.weekInSeason}/10, Year ${campaign.year}). Card numbers are tracked spoiler-free.",
-                fontSize = 12.sp,
-                color = FrostColors.IceCyan,
-            )
-        }
-        items(orderedKeys) { key ->
-            val deck = campaign.eventDecks[key] ?: return@items
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = FrostColors.SlateSurface,
-                border = BorderStroke(1.dp, FrostColors.CardBorder),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            com.frosthaven.companion.ui.components.EventDeckBackCard(
-                                deckKey = key,
-                                width = 50.dp,
-                                height = 74.dp,
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(deck.title, style = MaterialTheme.typography.titleMedium)
-                                Text("${deck.available.size} in deck • ${deck.removed.size} removed", fontSize = 11.sp, color = FrostColors.TextMuted)
+    val decks = orderedKeys.mapNotNull { key -> campaign.eventDecks[key]?.let { key to it } }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(
+            "Current Season: ${campaign.season.name} (Week ${campaign.weekInSeason}/10, Year ${campaign.year}). Card numbers are tracked spoiler-free.",
+            fontSize = 12.sp,
+            color = FrostColors.IceCyan,
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 6.dp),
+        )
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Fixed(if (layout.isMediumOrWider) 2 else 1),
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalItemSpacing = 10.dp,
+            modifier = Modifier.weight(1f),
+        ) {
+            staggeredItems(decks, key = { it.first }) { (key, deck) ->
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = FrostColors.SlateSurface,
+                    border = BorderStroke(1.dp, FrostColors.CardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                com.frosthaven.companion.ui.components.EventDeckBackCard(
+                                    deckKey = key,
+                                    width = 50.dp,
+                                    height = 74.dp,
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Column {
+                                    Text(deck.title, style = MaterialTheme.typography.titleMedium)
+                                    Text("${deck.available.size} in deck • ${deck.removed.size} removed", fontSize = 11.sp, color = FrostColors.TextMuted)
+                                }
+                            }
+                            if (deck.currentCard == null) {
+                                Button(
+                                    onClick = { onDrawEvent(key) },
+                                    enabled = deck.available.isNotEmpty(),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                ) { Text("Draw") }
                             }
                         }
-                        if (deck.currentCard == null) {
-                            Button(
-                                onClick = { onDrawEvent(key) },
-                                enabled = deck.available.isNotEmpty(),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                            ) { Text("Draw") }
-                        }
-                    }
 
-                    if (deck.currentCard != null) {
-                        Spacer(Modifier.height(10.dp))
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = FrostColors.DeepNight,
-                            border = BorderStroke(1.dp, FrostColors.HearthGold),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("DRAWN EVENT CARD", fontSize = 10.sp, color = FrostColors.TextMuted)
-                                Text(deck.currentCard, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = FrostColors.HearthGold)
-                                Spacer(Modifier.height(8.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    OutlinedButton(
-                                        onClick = { onResolveEvent(key, false) },
-                                        modifier = Modifier.weight(1.2f),
-                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        if (deck.currentCard != null) {
+                            Spacer(Modifier.height(10.dp))
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = FrostColors.DeepNight,
+                                border = BorderStroke(1.dp, FrostColors.HearthGold),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("DRAWN EVENT CARD", fontSize = 10.sp, color = FrostColors.TextMuted)
+                                    Text(deck.currentCard, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = FrostColors.HearthGold)
+                                    Spacer(Modifier.height(8.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
-                                        Text("To Bottom", fontSize = 12.sp, maxLines = 1, softWrap = false)
-                                    }
-                                    Button(
-                                        onClick = { onResolveEvent(key, true) },
-                                        modifier = Modifier.weight(1f),
-                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                                    ) {
-                                        Text("Remove", fontSize = 12.sp, maxLines = 1, softWrap = false)
+                                        OutlinedButton(
+                                            onClick = { onResolveEvent(key, false) },
+                                            modifier = Modifier.weight(1.2f),
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                                        ) {
+                                            Text("To Bottom", fontSize = 12.sp, maxLines = 1, softWrap = false)
+                                        }
+                                        Button(
+                                            onClick = { onResolveEvent(key, true) },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                                        ) {
+                                            Text("Remove", fontSize = 12.sp, maxLines = 1, softWrap = false)
+                                        }
                                     }
                                 }
                             }

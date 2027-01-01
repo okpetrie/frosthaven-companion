@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -27,14 +28,17 @@ import com.frosthaven.companion.data.RulesQaAnswer
 import com.frosthaven.companion.model.CheatSheet
 import com.frosthaven.companion.model.ConditionRule
 import com.frosthaven.companion.model.RuleChapter
+import com.frosthaven.companion.ui.components.CenteredMaxWidth
 import com.frosthaven.companion.ui.components.ConditionIcon
+import com.frosthaven.companion.ui.components.FoldableCreaseDivider
+import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
 import com.frosthaven.companion.ui.components.StatStepper
 import com.frosthaven.companion.ui.theme.FrostColors
 import com.frosthaven.companion.viewmodel.FrosthavenViewModel
 
 @Composable
 fun RulesScreen(viewModel: FrosthavenViewModel) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Ask Rules", "Tools", "Browse")
 
     Column(
@@ -58,8 +62,12 @@ fun RulesScreen(viewModel: FrosthavenViewModel) {
 
         when (selectedTab) {
             0 -> AskRulesQaTab(viewModel = viewModel)
-            1 -> InteractiveHelpToolsTab(onOpenRule = { viewModel.openHelp(it) })
-            2 -> BrowseRulesTab(viewModel = viewModel)
+            1 -> CenteredMaxWidth(maxWidth = 860.dp, modifier = Modifier.weight(1f)) {
+                InteractiveHelpToolsTab(onOpenRule = { viewModel.openHelp(it) })
+            }
+            2 -> CenteredMaxWidth(maxWidth = 880.dp, modifier = Modifier.weight(1f)) {
+                BrowseRulesTab(viewModel = viewModel)
+            }
         }
     }
 }
@@ -67,7 +75,8 @@ fun RulesScreen(viewModel: FrosthavenViewModel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AskRulesQaTab(viewModel: FrosthavenViewModel) {
-    var questionInput by remember { mutableStateOf("") }
+    val layout = LocalFrostLayoutInfo.current
+    var questionInput by rememberSaveable { mutableStateOf("") }
     val history = remember { mutableStateListOf<RulesQaAnswer>() }
 
     fun submitQuestion(q: String) {
@@ -78,50 +87,51 @@ private fun AskRulesQaTab(viewModel: FrosthavenViewModel) {
         questionInput = ""
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Question Input Header
-        Surface(
-            color = FrostColors.SlateSurface,
-            border = BorderStroke(1.dp, FrostColors.CardBorder),
-        ) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "ASK A FROSTHAVEN RULES QUESTION",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = FrostColors.IceCyan,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedTextField(
-                        value = questionInput,
-                        onValueChange = { questionInput = it },
-                        placeholder = { Text("e.g. How do Brittle, Shield, and Ward work?", fontSize = 13.sp) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { submitQuestion(questionInput) }),
-                        modifier = Modifier.weight(1f),
-                    )
-                    FilledIconButton(
-                        onClick = { submitQuestion(questionInput) },
-                        enabled = questionInput.isNotBlank(),
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Ask")
-                    }
-                }
-            }
-        }
-
+    val renderPromptPane: @Composable (Modifier) -> Unit = { paneMod ->
         LazyColumn(
-            modifier = Modifier.weight(1f),
+            modifier = paneMod,
             contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // Suggested Questions
+            item {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = FrostColors.SlateSurface,
+                    border = BorderStroke(1.dp, FrostColors.CardBorder),
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "ASK A FROSTHAVEN RULES QUESTION",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = FrostColors.IceCyan,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            OutlinedTextField(
+                                value = questionInput,
+                                onValueChange = { questionInput = it },
+                                placeholder = { Text("e.g. How do Brittle, Shield, and Ward work?", fontSize = 13.sp) },
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                                keyboardActions = KeyboardActions(onSend = { submitQuestion(questionInput) }),
+                                modifier = Modifier.weight(1f),
+                            )
+                            FilledIconButton(
+                                onClick = { submitQuestion(questionInput) },
+                                enabled = questionInput.isNotBlank(),
+                                modifier = Modifier.size(48.dp),
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Ask")
+                            }
+                        }
+                    }
+                }
+            }
+
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -141,7 +151,7 @@ private fun AskRulesQaTab(viewModel: FrosthavenViewModel) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    FrosthavenRulesQaEngine.SUGGESTED_QUESTIONS.take(if (history.isEmpty()) 8 else 4).forEach { q ->
+                    FrosthavenRulesQaEngine.SUGGESTED_QUESTIONS.forEach { q ->
                         AssistChip(
                             onClick = { submitQuestion(q) },
                             label = { Text(q, fontSize = 11.sp) },
@@ -149,31 +159,149 @@ private fun AskRulesQaTab(viewModel: FrosthavenViewModel) {
                     }
                 }
             }
+        }
+    }
 
-            if (history.isEmpty()) {
-                item {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = FrostColors.SlateSurface,
-                        border = BorderStroke(1.dp, FrostColors.CardBorder),
+    if (layout.isMasterDetail) {
+        // Two-Pane Master-Detail on Foldables & Tablets
+        Row(modifier = Modifier.fillMaxSize()) {
+            renderPromptPane(Modifier.weight(0.43f).fillMaxHeight())
+            FoldableCreaseDivider(gap = layout.creaseGap)
+            LazyColumn(
+                modifier = Modifier.weight(0.57f).fillMaxHeight(),
+                contentPadding = PaddingValues(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (history.isEmpty()) {
+                    item {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = FrostColors.SlateSurface,
+                            border = BorderStroke(1.dp, FrostColors.CardBorder),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Pulls from all Frosthaven rules offline", style = MaterialTheme.typography.titleMedium, color = FrostColors.HearthGold)
+                                Text(
+                                    "Ask a question or tap any popular prompt on the left. Answers appear here with clickable source rule citations.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = FrostColors.TextSecondary,
+                                )
+                                Text(
+                                    "Covers all 15 conditions, Monster AI focus & tiebreakers, Advantage with rolling modifiers, Outpost Phase steps, Scenario Level scaling, Morale bonuses, XP thresholds, and monster/class stats.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = FrostColors.TextMuted,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    items(history) { item ->
+                        QaAnswerCard(
+                            answer = item,
+                            onOpenCitation = { viewModel.openHelp(it) },
+                        )
+                    }
+                }
+            }
+        }
+    } else {
+        // Compact Phone Single-Column Layout
+        Column(modifier = Modifier.fillMaxSize()) {
+            Surface(
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "ASK A FROSTHAVEN RULES QUESTION",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = FrostColors.IceCyan,
+                    )
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Pulls from all Frosthaven rules offline", style = MaterialTheme.typography.titleSmall, color = FrostColors.HearthGold)
-                            Text(
-                                "Ask about any of the 15 conditions, Monster AI focus & tiebreakers, Advantage with rolling modifiers, Outpost Phase steps, specific Scenario Level scaling (e.g. 'level 5 trap'), Morale bonuses, XP thresholds, or specific monster/class stats.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = FrostColors.TextSecondary,
+                        OutlinedTextField(
+                            value = questionInput,
+                            onValueChange = { questionInput = it },
+                            placeholder = { Text("e.g. How do Brittle, Shield, and Ward work?", fontSize = 13.sp) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(onSend = { submitQuestion(questionInput) }),
+                            modifier = Modifier.weight(1f),
+                        )
+                        FilledIconButton(
+                            onClick = { submitQuestion(questionInput) },
+                            enabled = questionInput.isNotBlank(),
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Ask")
+                        }
+                    }
+                }
+            }
+
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("POPULAR QUESTIONS (TAP TO ASK)", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
+                        if (history.isNotEmpty()) {
+                            TextButton(
+                                onClick = { history.clear() },
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                            ) { Text("Clear", fontSize = 11.sp, color = FrostColors.EmberRed) }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        FrosthavenRulesQaEngine.SUGGESTED_QUESTIONS.take(if (history.isEmpty()) 8 else 4).forEach { q ->
+                            AssistChip(
+                                onClick = { submitQuestion(q) },
+                                label = { Text(q, fontSize = 11.sp) },
                             )
                         }
                     }
                 }
-            } else {
-                items(history) { item ->
-                    QaAnswerCard(
-                        answer = item,
-                        onOpenCitation = { viewModel.openHelp(it) },
-                    )
+
+                if (history.isEmpty()) {
+                    item {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = FrostColors.SlateSurface,
+                            border = BorderStroke(1.dp, FrostColors.CardBorder),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Pulls from all Frosthaven rules offline", style = MaterialTheme.typography.titleSmall, color = FrostColors.HearthGold)
+                                Text(
+                                    "Ask about any of the 15 conditions, Monster AI focus & tiebreakers, Advantage with rolling modifiers, Outpost Phase steps, specific Scenario Level scaling (e.g. 'level 5 trap'), Morale bonuses, XP thresholds, or specific monster/class stats.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = FrostColors.TextSecondary,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    items(history) { item ->
+                        QaAnswerCard(
+                            answer = item,
+                            onOpenCitation = { viewModel.openHelp(it) },
+                        )
+                    }
                 }
             }
         }

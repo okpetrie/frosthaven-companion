@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -34,6 +35,7 @@ import com.frosthaven.companion.model.FrosthavenCatalog
 import com.frosthaven.companion.model.ScenarioDef
 import com.frosthaven.companion.model.ScenarioStageDef
 import com.frosthaven.companion.model.TerrainPieceDef
+import com.frosthaven.companion.ui.components.FoldableCreaseDivider
 import com.frosthaven.companion.ui.components.FrostAssetImage
 import com.frosthaven.companion.ui.components.TerrainPieceIcon
 import com.frosthaven.companion.ui.theme.FrostColors
@@ -68,12 +70,12 @@ fun ScenarioBoardSetupDialog(
         }
     }
 
-    var selectedTab by remember(scenario.index, initialTab) {
+    var selectedTab by rememberSaveable(scenario.index, initialTab) {
         mutableIntStateOf(
             initialTab ?: if (scenario.mapTiles.isNotEmpty() || scenario.terrainPieces.isNotEmpty()) 0 else 1,
         )
     }
-    var selectedStageId by remember(scenario.index, initialStageId) {
+    var selectedStageId by rememberSaveable(scenario.index, initialStageId) {
         mutableStateOf(
             initialStageId?.takeIf { id -> stages.any { it.id == id } }
                 ?: stages.firstOrNull()?.id
@@ -103,136 +105,186 @@ fun ScenarioBoardSetupDialog(
                 .navigationBarsPadding(),
             color = FrostColors.DeepNight,
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                // Top Header Bar
-                Surface(
-                    color = FrostColors.SlateSurface,
-                    border = BorderStroke(1.dp, FrostColors.CardBorder),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "BOARD SETUP • #${scenario.index}" +
-                                        (if (scenario.gridLocation.isNotBlank()) " (${scenario.gridLocation})" else "") +
-                                        " • ${effectiveParty}P",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FrostColors.IceCyan,
-                                )
-                                Text(
-                                    text = scenario.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = FrostColors.TextPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            IconButton(onClick = onDismiss) {
-                                Icon(Icons.Default.Close, contentDescription = "Close", tint = FrostColors.TextPrimary)
-                            }
-                        }
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val isSideBySide = maxWidth >= 640.dp
+                val creaseGap = if (maxWidth in 640.dp..880.dp) 18.dp else 14.dp
 
-                        Spacer(Modifier.height(8.dp))
-
-                        // Two-tab switcher (small-screen safe)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            val piecesLabel = if (totalItems > 0) "Tiles & Pieces ($checkedItems/$totalItems)" else "Tiles & Pieces"
-                            val mapLabel = if (stages.size > 1) "Maps (${stages.size} Stages)" else "Placement Map"
-                            if (selectedTab == 0) {
-                                Button(
-                                    onClick = { selectedTab = 0 },
-                                    modifier = Modifier.weight(1f),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                                ) {
-                                    Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(5.dp))
-                                    Text(piecesLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // Top Header Bar
+                    Surface(
+                        color = FrostColors.SlateSurface,
+                        border = BorderStroke(1.dp, FrostColors.CardBorder),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "BOARD SETUP • #${scenario.index}" +
+                                            (if (scenario.gridLocation.isNotBlank()) " (${scenario.gridLocation})" else "") +
+                                            " • ${effectiveParty}P" +
+                                            (if (isSideBySide && totalItems > 0) " • Checked $checkedItems/$totalItems" else ""),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = FrostColors.IceCyan,
+                                    )
+                                    Text(
+                                        text = scenario.name,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = FrostColors.TextPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
-                            } else {
-                                OutlinedButton(
-                                    onClick = { selectedTab = 0 },
-                                    modifier = Modifier.weight(1f),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                                ) {
-                                    Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(5.dp))
-                                    Text(piecesLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                IconButton(onClick = onDismiss) {
+                                    Icon(Icons.Default.Close, contentDescription = "Close", tint = FrostColors.TextPrimary)
                                 }
                             }
 
-                            if (selectedTab == 1) {
-                                Button(
-                                    onClick = { selectedTab = 1 },
-                                    modifier = Modifier.weight(1f),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                            if (!isSideBySide) {
+                                Spacer(Modifier.height(8.dp))
+
+                                // Two-tab switcher on compact phones
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(5.dp))
-                                    Text(mapLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            } else {
-                                OutlinedButton(
-                                    onClick = { selectedTab = 1 },
-                                    modifier = Modifier.weight(1f),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                                ) {
-                                    Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(5.dp))
-                                    Text(mapLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    val piecesLabel = if (totalItems > 0) "Tiles & Pieces ($checkedItems/$totalItems)" else "Tiles & Pieces"
+                                    val mapLabel = if (stages.size > 1) "Maps (${stages.size} Stages)" else "Placement Map"
+                                    if (selectedTab == 0) {
+                                        Button(
+                                            onClick = { selectedTab = 0 },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                        ) {
+                                            Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(piecesLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                    } else {
+                                        OutlinedButton(
+                                            onClick = { selectedTab = 0 },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                        ) {
+                                            Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(piecesLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                    }
+
+                                    if (selectedTab == 1) {
+                                        Button(
+                                            onClick = { selectedTab = 1 },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                        ) {
+                                            Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(mapLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                    } else {
+                                        OutlinedButton(
+                                            onClick = { selectedTab = 1 },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                        ) {
+                                            Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(mapLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                // Body Content
-                if (selectedTab == 0) {
-                    BoardPiecesChecklistTab(
-                        scenario = scenario,
-                        stageCount = stages.size,
-                        checkedTiles = checkedTiles,
-                        checkedPieces = checkedPieces,
-                        onToggleTile = { code ->
-                            checkedTiles = if (code in checkedTiles) checkedTiles - code else checkedTiles + code
-                        },
-                        onTogglePiece = { name ->
-                            checkedPieces = if (name in checkedPieces) checkedPieces - name else checkedPieces + name
-                        },
-                        onResetChecks = {
-                            checkedTiles = emptySet()
-                            checkedPieces = emptySet()
-                        },
-                        onOpenMap = { selectedTab = 1 },
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    PlacementMapViewerTab(
-                        scenario = scenario,
-                        stages = stages,
-                        selectedStageId = selectedStageId,
-                        catalog = catalog,
-                        partySize = effectiveParty,
-                        trackerRevealedStageIds = revealedStageIds,
-                        localPreviewRevealedIds = localPreviewRevealed,
-                        onSelectStage = { selectedStageId = it },
-                        onPreviewStage = { id -> localPreviewRevealed = localPreviewRevealed + id },
-                        onRevealAndSpawnStage = onRevealAndSpawnStage?.let { cb ->
-                            { id ->
-                                localPreviewRevealed = localPreviewRevealed + id
-                                cb(id)
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
+                    // Body Content: Side-by-Side on Foldables/Tablets, Tabbed on Phones
+                    if (isSideBySide) {
+                        Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            BoardPiecesChecklistTab(
+                                scenario = scenario,
+                                stageCount = stages.size,
+                                showMapCta = false,
+                                checkedTiles = checkedTiles,
+                                checkedPieces = checkedPieces,
+                                onToggleTile = { code ->
+                                    checkedTiles = if (code in checkedTiles) checkedTiles - code else checkedTiles + code
+                                },
+                                onTogglePiece = { name ->
+                                    checkedPieces = if (name in checkedPieces) checkedPieces - name else checkedPieces + name
+                                },
+                                onResetChecks = {
+                                    checkedTiles = emptySet()
+                                    checkedPieces = emptySet()
+                                },
+                                onOpenMap = {},
+                                modifier = Modifier.weight(0.44f).fillMaxHeight(),
+                            )
+                            FoldableCreaseDivider(gap = creaseGap)
+                            PlacementMapViewerTab(
+                                scenario = scenario,
+                                stages = stages,
+                                selectedStageId = selectedStageId,
+                                catalog = catalog,
+                                partySize = effectiveParty,
+                                trackerRevealedStageIds = revealedStageIds,
+                                localPreviewRevealedIds = localPreviewRevealed,
+                                onSelectStage = { selectedStageId = it },
+                                onPreviewStage = { id -> localPreviewRevealed = localPreviewRevealed + id },
+                                onRevealAndSpawnStage = onRevealAndSpawnStage?.let { cb ->
+                                    { id ->
+                                        localPreviewRevealed = localPreviewRevealed + id
+                                        cb(id)
+                                    }
+                                },
+                                modifier = Modifier.weight(0.56f).fillMaxHeight(),
+                            )
+                        }
+                    } else if (selectedTab == 0) {
+                        BoardPiecesChecklistTab(
+                            scenario = scenario,
+                            stageCount = stages.size,
+                            showMapCta = true,
+                            checkedTiles = checkedTiles,
+                            checkedPieces = checkedPieces,
+                            onToggleTile = { code ->
+                                checkedTiles = if (code in checkedTiles) checkedTiles - code else checkedTiles + code
+                            },
+                            onTogglePiece = { name ->
+                                checkedPieces = if (name in checkedPieces) checkedPieces - name else checkedPieces + name
+                            },
+                            onResetChecks = {
+                                checkedTiles = emptySet()
+                                checkedPieces = emptySet()
+                            },
+                            onOpenMap = { selectedTab = 1 },
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        PlacementMapViewerTab(
+                            scenario = scenario,
+                            stages = stages,
+                            selectedStageId = selectedStageId,
+                            catalog = catalog,
+                            partySize = effectiveParty,
+                            trackerRevealedStageIds = revealedStageIds,
+                            localPreviewRevealedIds = localPreviewRevealed,
+                            onSelectStage = { selectedStageId = it },
+                            onPreviewStage = { id -> localPreviewRevealed = localPreviewRevealed + id },
+                            onRevealAndSpawnStage = onRevealAndSpawnStage?.let { cb ->
+                                { id ->
+                                    localPreviewRevealed = localPreviewRevealed + id
+                                    cb(id)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
@@ -244,6 +296,7 @@ fun ScenarioBoardSetupDialog(
 private fun BoardPiecesChecklistTab(
     scenario: ScenarioDef,
     stageCount: Int,
+    showMapCta: Boolean = true,
     checkedTiles: Set<String>,
     checkedPieces: Set<String>,
     onToggleTile: (String) -> Unit,
@@ -259,8 +312,8 @@ private fun BoardPiecesChecklistTab(
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // Quick CTA to view the official placement diagrams (including next stages)
-        if (scenario.hasMapImage || stageCount > 0) {
+        // Quick CTA to view the official placement diagrams (compact tabbed mode only)
+        if (showMapCta && (scenario.hasMapImage || stageCount > 0)) {
             item {
                 Surface(
                     shape = RoundedCornerShape(12.dp),

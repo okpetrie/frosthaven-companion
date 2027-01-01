@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.frosthaven.companion.data.FrosthavenRulesEngine
 import com.frosthaven.companion.model.*
+import com.frosthaven.companion.ui.components.CenteredMaxWidth
 import com.frosthaven.companion.ui.components.ClassPortraitBadge
 import com.frosthaven.companion.ui.components.FrostAssetImage
 import com.frosthaven.companion.ui.components.StatStepper
@@ -43,14 +44,15 @@ fun IntroGuideScreen(
         modifier = Modifier.fillMaxSize(),
         color = FrostColors.DeepNight,
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
+        CenteredMaxWidth(maxWidth = 640.dp, modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                 item {
                     // Hero Welcome Banner
                     Surface(
@@ -212,6 +214,7 @@ fun IntroGuideScreen(
                 }
             }
         }
+        }
     }
 }
 
@@ -289,7 +292,8 @@ fun PartySetupScreen(
         modifier = Modifier.fillMaxSize(),
         color = FrostColors.DeepNight,
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        CenteredMaxWidth(maxWidth = 640.dp, modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
             // Top Header
             Surface(color = FrostColors.SlateSurface, border = BorderStroke(1.dp, FrostColors.CardBorder)) {
                 Row(
@@ -677,6 +681,7 @@ fun PartySetupScreen(
                     }
                 }
             }
+        }
         }
     }
 }

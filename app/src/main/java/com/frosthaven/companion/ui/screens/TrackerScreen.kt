@@ -7,6 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +33,8 @@ import com.frosthaven.companion.data.FrosthavenRulesEngine
 import com.frosthaven.companion.model.*
 import com.frosthaven.companion.ui.components.ConditionChipWithHelp
 import com.frosthaven.companion.ui.components.ElementInfusionBar
+import com.frosthaven.companion.ui.components.FoldableCreaseDivider
+import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
 import com.frosthaven.companion.ui.components.StatStepper
 import com.frosthaven.companion.ui.theme.FrostColors
 import com.frosthaven.companion.viewmodel.FrosthavenViewModel
@@ -42,19 +48,22 @@ private sealed class TurnItem(val initiative: Int, val sortPriority: Int) {
 @Composable
 fun TrackerScreen(
     viewModel: FrosthavenViewModel,
+    keepScreenAwake: Boolean = false,
+    onToggleKeepScreenAwake: (() -> Unit)? = null,
     onJumpToDecks: () -> Unit,
 ) {
     val appState by viewModel.state.collectAsState()
     val canUndo by viewModel.canUndo.collectAsState()
     val tracker = appState.tracker
     val catalog = viewModel.catalog
+    val layout = LocalFrostLayoutInfo.current
 
-    var showScenarioPicker by remember { mutableStateOf(false) }
-    var showBoardSetup by remember { mutableStateOf(false) }
-    var boardSetupInitialTab by remember { mutableStateOf<Int?>(null) }
-    var boardSetupStageId by remember { mutableStateOf<String?>(null) }
+    var showScenarioPicker by rememberSaveable { mutableStateOf(false) }
+    var showBoardSetup by rememberSaveable { mutableStateOf(false) }
+    var boardSetupInitialTab by rememberSaveable { mutableStateOf<Int?>(null) }
+    var boardSetupStageId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRevealStage by remember { mutableStateOf<ScenarioStageDef?>(null) }
-    var showAddMonsterDialog by remember { mutableStateOf(false) }
+    var showAddMonsterDialog by rememberSaveable { mutableStateOf(false) }
     var initiativeHero by remember { mutableStateOf<ActiveHeroState?>(null) }
     var conditionTargetHero by remember { mutableStateOf<ActiveHeroState?>(null) }
     var conditionTargetStandee by remember { mutableStateOf<Pair<String, MonsterStandeeState>?>(null) }
@@ -74,151 +83,233 @@ fun TrackerScreen(
         (heroItems + monsterItems).sortedWith(compareBy<TurnItem> { it.initiative }.thenBy { it.sortPriority })
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(FrostColors.DeepNight),
-        contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        // 1. Top Scenario Header Card
-        item {
-            ScenarioHeaderCard(
-                tracker = tracker,
-                activeScenarioDef = activeScenarioDef,
-                partySize = partySize,
-                canUndo = canUndo,
-                onPickScenario = { showScenarioPicker = true },
-                onOpenBoardSetup = {
-                    boardSetupInitialTab = null
-                    boardSetupStageId = null
-                    showBoardSetup = true
-                },
-                onStageChipClick = { stage ->
-                    val isStart = stage.id == activeScenarioDef?.stages?.firstOrNull()?.id
-                    val isRevealed = isStart || stage.id in tracker.revealedStageIds
-                    if (isRevealed) {
-                        boardSetupInitialTab = 1
-                        boardSetupStageId = stage.id
-                        showBoardSetup = true
-                    } else {
-                        pendingRevealStage = stage
-                    }
-                },
-                onRespawnStage1 = { viewModel.respawnStartStageForParty() },
-                onChangeLevel = { viewModel.setScenarioLevel(it) },
-                onUndo = { viewModel.undoTracker() },
-                onDrawAllMonsters = { viewModel.drawAllMonsterCards() },
-                onNextRound = { viewModel.nextRound() },
-                onCompleteScenario = { showCompleteConfirm = true },
-                onHelp = { viewModel.openHelp(it) },
-            )
-        }
-
-        // 2. Quick Contextual Help Pills + Quick Monster Modifier Draw
-        item {
-            QuickActionHelpStrip(
-                modifierDeck = tracker.monsterModifierDeck,
-                onDrawMonsterMod = { viewModel.drawMonsterModifier("Normal") },
-                onJumpToDecks = onJumpToDecks,
-                onHelp = { viewModel.openHelp(it) },
-            )
-        }
-
-        // 3. Element Infusion Bar
-        item {
-            ElementInfusionBar(
-                elements = tracker.elements,
-                onCycle = { viewModel.cycleElement(it) },
-                onHelp = { viewModel.openHelp(it) },
-            )
-        }
-
-        // 4. Initiative Order Section Header
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "TURN ORDER",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = FrostColors.TextMuted,
+    val renderTurnCard: @Composable (TurnItem) -> Unit = { turn ->
+        when (turn) {
+            is TurnItem.HeroTurn -> {
+                val classDef = catalog.charactersById[turn.hero.classId]
+                HeroTrackerCard(
+                    hero = turn.hero,
+                    classDef = classDef,
+                    showSpoilers = appState.campaign.showSpoilers,
+                    battleGoal = catalog.battleGoals.find { it.id == turn.hero.selectedBattleGoalId },
+                    onEditInitiative = { initiativeHero = turn.hero },
+                    onToggleActed = { viewModel.toggleHeroActed(turn.hero.id) },
+                    onAdjustHp = { viewModel.adjustHeroHp(turn.hero.id, it) },
+                    onAdjustXp = { viewModel.adjustHeroXp(turn.hero.id, it) },
+                    onAdjustLoot = { viewModel.adjustHeroLoot(turn.hero.id, it) },
+                    onAddCondition = { conditionTargetHero = turn.hero },
+                    onRemoveCondition = { viewModel.toggleHeroCondition(turn.hero.id, it) },
+                    onAddSummon = { addSummonHero = turn.hero },
+                    onAdjustSummonHp = { sid, d -> viewModel.adjustSummonHp(turn.hero.id, sid, d) },
+                    onHelp = { viewModel.openHelp(it) },
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(
-                        onClick = { viewModel.syncCampaignPartyToTracker() },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                    ) {
-                        Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Sync Party", fontSize = 12.sp)
-                    }
-                    FilledTonalButton(
-                        onClick = { showAddMonsterDialog = true },
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Monster", fontSize = 12.sp)
-                    }
-                }
             }
-        }
-
-        // 5. Unified Turn Order Cards (Heroes + Monster Groups)
-        items(sortedTurns, key = { item ->
-            when (item) {
-                is TurnItem.HeroTurn -> "hero_${item.hero.id}"
-                is TurnItem.MonsterTurn -> "monster_${item.group.monsterId}"
-            }
-        }) { turn ->
-            when (turn) {
-                is TurnItem.HeroTurn -> {
-                    val classDef = catalog.charactersById[turn.hero.classId]
-                    HeroTrackerCard(
-                        hero = turn.hero,
-                        classDef = classDef,
-                        showSpoilers = appState.campaign.showSpoilers,
-                        battleGoal = catalog.battleGoals.find { it.id == turn.hero.selectedBattleGoalId },
-                        onEditInitiative = { initiativeHero = turn.hero },
-                        onToggleActed = { viewModel.toggleHeroActed(turn.hero.id) },
-                        onAdjustHp = { viewModel.adjustHeroHp(turn.hero.id, it) },
-                        onAdjustXp = { viewModel.adjustHeroXp(turn.hero.id, it) },
-                        onAdjustLoot = { viewModel.adjustHeroLoot(turn.hero.id, it) },
-                        onAddCondition = { conditionTargetHero = turn.hero },
-                        onRemoveCondition = { viewModel.toggleHeroCondition(turn.hero.id, it) },
-                        onAddSummon = { addSummonHero = turn.hero },
-                        onAdjustSummonHp = { sid, d -> viewModel.adjustSummonHp(turn.hero.id, sid, d) },
+            is TurnItem.MonsterTurn -> {
+                val mDef = catalog.monstersById[turn.group.monsterId]
+                if (mDef != null) {
+                    MonsterGroupCard(
+                        group = turn.group,
+                        def = mDef,
+                        drawnCard = turn.card,
+                        scenarioLevel = tracker.scenarioLevel,
+                        onDrawCard = { viewModel.drawMonsterCard(turn.group.monsterId) },
+                        onToggleActed = { viewModel.toggleMonsterActed(turn.group.monsterId) },
+                        onAddStandee = { tier -> viewModel.addStandee(turn.group.monsterId, tier) },
+                        onAdjustStandeeHp = { num, d -> viewModel.adjustStandeeHp(turn.group.monsterId, num, d) },
+                        onAddStandeeCondition = { st -> conditionTargetStandee = turn.group.monsterId to st },
+                        onRemoveStandeeCondition = { num, c -> viewModel.toggleStandeeCondition(turn.group.monsterId, num, c) },
+                        onRemoveGroup = { viewModel.removeMonsterGroup(turn.group.monsterId) },
                         onHelp = { viewModel.openHelp(it) },
                     )
                 }
-                is TurnItem.MonsterTurn -> {
-                    val mDef = catalog.monstersById[turn.group.monsterId]
-                    if (mDef != null) {
-                        MonsterGroupCard(
-                            group = turn.group,
-                            def = mDef,
-                            drawnCard = turn.card,
-                            scenarioLevel = tracker.scenarioLevel,
-                            onDrawCard = { viewModel.drawMonsterCard(turn.group.monsterId) },
-                            onToggleActed = { viewModel.toggleMonsterActed(turn.group.monsterId) },
-                            onAddStandee = { tier -> viewModel.addStandee(turn.group.monsterId, tier) },
-                            onAdjustStandeeHp = { num, d -> viewModel.adjustStandeeHp(turn.group.monsterId, num, d) },
-                            onAddStandeeCondition = { st -> conditionTargetStandee = turn.group.monsterId to st },
-                            onRemoveStandeeCondition = { num, c -> viewModel.toggleStandeeCondition(turn.group.monsterId, num, c) },
-                            onRemoveGroup = { viewModel.removeMonsterGroup(turn.group.monsterId) },
-                            onHelp = { viewModel.openHelp(it) },
-                        )
+            }
+        }
+    }
+
+    val renderHeaderCard: @Composable () -> Unit = {
+        ScenarioHeaderCard(
+            tracker = tracker,
+            activeScenarioDef = activeScenarioDef,
+            partySize = partySize,
+            canUndo = canUndo,
+            keepScreenAwake = keepScreenAwake,
+            onToggleKeepScreenAwake = if (layout.isCompact) onToggleKeepScreenAwake else null,
+            onPickScenario = { showScenarioPicker = true },
+            onOpenBoardSetup = {
+                boardSetupInitialTab = null
+                boardSetupStageId = null
+                showBoardSetup = true
+            },
+            onStageChipClick = { stage ->
+                val isStart = stage.id == activeScenarioDef?.stages?.firstOrNull()?.id
+                val isRevealed = isStart || stage.id in tracker.revealedStageIds
+                if (isRevealed) {
+                    boardSetupInitialTab = 1
+                    boardSetupStageId = stage.id
+                    showBoardSetup = true
+                } else {
+                    pendingRevealStage = stage
+                }
+            },
+            onRespawnStage1 = { viewModel.respawnStartStageForParty() },
+            onChangeLevel = { viewModel.setScenarioLevel(it) },
+            onUndo = { viewModel.undoTracker() },
+            onDrawAllMonsters = { viewModel.drawAllMonsterCards() },
+            onNextRound = { viewModel.nextRound() },
+            onCompleteScenario = { showCompleteConfirm = true },
+            onHelp = { viewModel.openHelp(it) },
+        )
+    }
+
+    val renderTurnOrderHeader: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "TURN ORDER (${sortedTurns.size})",
+                style = MaterialTheme.typography.labelMedium,
+                color = FrostColors.TextMuted,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    onClick = { viewModel.syncCampaignPartyToTracker() },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                ) {
+                    Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Sync Party", fontSize = 12.sp)
+                }
+                FilledTonalButton(
+                    onClick = { showAddMonsterDialog = true },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Monster", fontSize = 12.sp)
+                }
+            }
+        }
+    }
+
+    if (layout.isTwoPaneTracker) {
+        // Foldable & Tablet Two-Pane Tabletop Dashboard
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(FrostColors.DeepNight),
+        ) {
+            // Left Pane: Pinned Scenario Controls, Stages, Monster Modifier & Elements
+            LazyColumn(
+                modifier = Modifier
+                    .weight(if (layout.isTwoColumnTurnOrder) 0.34f else 0.43f)
+                    .fillMaxHeight(),
+                contentPadding = PaddingValues(start = 12.dp, top = 12.dp, bottom = 20.dp, end = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item { renderHeaderCard() }
+                item {
+                    QuickActionHelpStrip(
+                        modifierDeck = tracker.monsterModifierDeck,
+                        onDrawMonsterMod = { viewModel.drawMonsterModifier("Normal") },
+                        onJumpToDecks = onJumpToDecks,
+                        onHelp = { viewModel.openHelp(it) },
+                    )
+                }
+                item {
+                    ElementInfusionBar(
+                        elements = tracker.elements,
+                        onCycle = { viewModel.cycleElement(it) },
+                        onHelp = { viewModel.openHelp(it) },
+                    )
+                }
+            }
+
+            FoldableCreaseDivider(gap = layout.creaseGap)
+
+            // Right Pane: Live Turn Order (2-column grid on wide tablets, 1-column on foldables)
+            Column(
+                modifier = Modifier
+                    .weight(if (layout.isTwoColumnTurnOrder) 0.66f else 0.57f)
+                    .fillMaxHeight()
+                    .padding(start = 4.dp, end = 12.dp, top = 8.dp),
+            ) {
+                renderTurnOrderHeader()
+                Spacer(Modifier.height(8.dp))
+                if (layout.isTwoColumnTurnOrder) {
+                    LazyVerticalStaggeredGrid(
+                        columns = StaggeredGridCells.Fixed(2),
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalItemSpacing = 10.dp,
+                    ) {
+                        staggeredItems(sortedTurns, key = { item ->
+                            when (item) {
+                                is TurnItem.HeroTurn -> "hero_${item.hero.id}"
+                                is TurnItem.MonsterTurn -> "monster_${item.group.monsterId}"
+                            }
+                        }) { turn ->
+                            renderTurnCard(turn)
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(sortedTurns, key = { item ->
+                            when (item) {
+                                is TurnItem.HeroTurn -> "hero_${item.hero.id}"
+                                is TurnItem.MonsterTurn -> "monster_${item.group.monsterId}"
+                            }
+                        }) { turn ->
+                            renderTurnCard(turn)
+                        }
                     }
                 }
             }
         }
-
-        item { Spacer(Modifier.height(24.dp)) }
+    } else {
+        // Compact Phone / Folded Cover Screen Single-Column Layout
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(FrostColors.DeepNight),
+            contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item { renderHeaderCard() }
+            item {
+                QuickActionHelpStrip(
+                    modifierDeck = tracker.monsterModifierDeck,
+                    onDrawMonsterMod = { viewModel.drawMonsterModifier("Normal") },
+                    onJumpToDecks = onJumpToDecks,
+                    onHelp = { viewModel.openHelp(it) },
+                )
+            }
+            item {
+                ElementInfusionBar(
+                    elements = tracker.elements,
+                    onCycle = { viewModel.cycleElement(it) },
+                    onHelp = { viewModel.openHelp(it) },
+                )
+            }
+            item { renderTurnOrderHeader() }
+            items(sortedTurns, key = { item ->
+                when (item) {
+                    is TurnItem.HeroTurn -> "hero_${item.hero.id}"
+                    is TurnItem.MonsterTurn -> "monster_${item.group.monsterId}"
+                }
+            }) { turn ->
+                renderTurnCard(turn)
+            }
+            item { Spacer(Modifier.height(24.dp)) }
+        }
     }
 
     // Dialogs
@@ -420,6 +511,8 @@ private fun ScenarioHeaderCard(
     activeScenarioDef: ScenarioDef?,
     partySize: Int,
     canUndo: Boolean,
+    keepScreenAwake: Boolean = false,
+    onToggleKeepScreenAwake: (() -> Unit)? = null,
     onPickScenario: () -> Unit,
     onOpenBoardSetup: () -> Unit,
     onStageChipClick: (ScenarioStageDef) -> Unit,
@@ -461,6 +554,19 @@ private fun ScenarioHeaderCard(
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (onToggleKeepScreenAwake != null) {
+                        IconButton(
+                            onClick = onToggleKeepScreenAwake,
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (keepScreenAwake) Icons.Default.BrightnessHigh else Icons.Default.BrightnessLow,
+                                contentDescription = if (keepScreenAwake) "Keep screen on: ON" else "Keep screen on: OFF",
+                                tint = if (keepScreenAwake) FrostColors.HearthGold else FrostColors.TextMuted,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
                     IconButton(onClick = onUndo, enabled = canUndo) {
                         Icon(
                             Icons.AutoMirrored.Filled.Undo,

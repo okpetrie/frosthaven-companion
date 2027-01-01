@@ -332,4 +332,28 @@ class FrosthavenRulesEngineTest {
             assertEquals("No duplicate standee numbers in ${grp.monsterId}", grp.standees.size, grp.standees.map { it.number }.toSet().size)
         }
     }
+
+    @Test
+    fun adaptiveLayoutBreakpointsMatchFoldablesAndTablets() {
+        assertEquals(
+            com.frosthaven.companion.ui.components.FrostWindowWidthClass.COMPACT,
+            com.frosthaven.companion.ui.components.classifyWindowWidth(360),
+        )
+        assertEquals(
+            com.frosthaven.companion.ui.components.FrostWindowWidthClass.COMPACT,
+            com.frosthaven.companion.ui.components.classifyWindowWidth(599),
+        )
+        assertEquals(
+            com.frosthaven.companion.ui.components.FrostWindowWidthClass.MEDIUM,
+            com.frosthaven.companion.ui.components.classifyWindowWidth(673),
+        )
+        assertEquals(
+            com.frosthaven.companion.ui.components.FrostWindowWidthClass.EXPANDED,
+            com.frosthaven.companion.ui.components.classifyWindowWidth(900),
+        )
+
+        assertEquals(1, com.frosthaven.companion.ui.components.adaptiveGridColumns(412))
+        assertEquals(2, com.frosthaven.companion.ui.components.adaptiveGridColumns(720))
+        assertEquals(3, com.frosthaven.companion.ui.components.adaptiveGridColumns(1100))
+    }
 }
