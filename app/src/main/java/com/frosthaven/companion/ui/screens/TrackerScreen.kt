@@ -50,12 +50,15 @@ fun TrackerScreen(
     val catalog = viewModel.catalog
 
     var showScenarioPicker by remember { mutableStateOf(false) }
+    var showBoardSetup by remember { mutableStateOf(false) }
     var showAddMonsterDialog by remember { mutableStateOf(false) }
     var initiativeHero by remember { mutableStateOf<ActiveHeroState?>(null) }
     var conditionTargetHero by remember { mutableStateOf<ActiveHeroState?>(null) }
     var conditionTargetStandee by remember { mutableStateOf<Pair<String, MonsterStandeeState>?>(null) }
     var addSummonHero by remember { mutableStateOf<ActiveHeroState?>(null) }
     var showCompleteConfirm by remember { mutableStateOf(false) }
+
+    val activeScenarioDef = catalog.scenariosByIndex[tracker.scenarioIndex]
 
     val sortedTurns = remember(tracker.heroes, tracker.monsterGroups) {
         val heroItems = tracker.heroes.map { TurnItem.HeroTurn(it) }
@@ -78,8 +81,10 @@ fun TrackerScreen(
         item {
             ScenarioHeaderCard(
                 tracker = tracker,
+                activeScenarioDef = activeScenarioDef,
                 canUndo = canUndo,
                 onPickScenario = { showScenarioPicker = true },
+                onOpenBoardSetup = { showBoardSetup = true },
                 onChangeLevel = { viewModel.setScenarioLevel(it) },
                 onUndo = { viewModel.undoTracker() },
                 onDrawAllMonsters = { viewModel.drawAllMonsterCards() },
@@ -291,14 +296,23 @@ fun TrackerScreen(
             },
         )
     }
+
+    if (showBoardSetup && activeScenarioDef != null) {
+        ScenarioBoardSetupDialog(
+            scenario = activeScenarioDef,
+            onDismiss = { showBoardSetup = false },
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScenarioHeaderCard(
     tracker: ScenarioTrackerState,
+    activeScenarioDef: ScenarioDef?,
     canUndo: Boolean,
     onPickScenario: () -> Unit,
+    onOpenBoardSetup: () -> Unit,
     onChangeLevel: (Int) -> Unit,
     onUndo: () -> Unit,
     onDrawAllMonsters: () -> Unit,
@@ -384,6 +398,58 @@ private fun ScenarioHeaderCard(
                         .align(Alignment.CenterVertically)
                         .clickable { onHelp("scenario-level") },
                 )
+            }
+
+            if (activeScenarioDef != null && (activeScenarioDef.hasMapImage || activeScenarioDef.mapTiles.isNotEmpty() || activeScenarioDef.terrainPieces.isNotEmpty())) {
+                Spacer(Modifier.height(8.dp))
+                val subtitle = buildList {
+                    if (activeScenarioDef.mapTiles.isNotEmpty()) add("${activeScenarioDef.mapTiles.size} tiles")
+                    if (activeScenarioDef.terrainPieces.isNotEmpty()) add("${activeScenarioDef.terrainPieces.size} terrain")
+                    if (activeScenarioDef.hasMapImage) add("placement map")
+                }.joinToString(" • ")
+
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = FrostColors.IceCyan.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, FrostColors.IceCyan.copy(alpha = 0.55f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpenBoardSetup() },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(Icons.Default.Map, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(18.dp))
+                            Column {
+                                Text(
+                                    "Map & Board Pieces",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = FrostColors.TextPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (subtitle.isNotBlank()) {
+                                    Text(
+                                        subtitle,
+                                        fontSize = 10.sp,
+                                        color = FrostColors.IceCyan,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(18.dp))
+                    }
+                }
             }
 
             Spacer(Modifier.height(10.dp))

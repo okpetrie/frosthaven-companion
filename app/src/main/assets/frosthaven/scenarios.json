@@ -18,7 +18,56 @@
       "lumber": 2,
       "metal": 2,
       "hide": 2
-    }
+    },
+    "mapTiles": [
+      "13-A",
+      "13-C",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snowdrift",
+        "count": 6,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Snow Door",
+        "count": 1,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 4,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 4,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 4,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Damage Trap",
+        "count": 3,
+        "iconKey": "spike-pit-trap"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "0"
   },
   {
     "index": "1",
@@ -49,7 +98,51 @@
       "hide": 3,
       "rockroot": 1,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "09-A",
+      "13-A",
+      "13-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Log",
+        "count": 1,
+        "iconKey": "log"
+      },
+      {
+        "name": "Rubble",
+        "count": 6,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Debris",
+        "count": 2,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Large Debris",
+        "count": 2,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Snow Door",
+        "count": 1,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 4,
+        "iconKey": "snow-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "1"
   },
   {
     "index": "2",
@@ -78,7 +171,36 @@
       "rockroot": 1,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "11-A",
+      "11-C",
+      "14-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 4,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Large Ice",
+        "count": 1,
+        "iconKey": "ice-corridor-large"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "2"
   },
   {
     "index": "3",
@@ -107,7 +229,16 @@
       "rockroot": 1,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-J",
+      "04-A",
+      "13-A",
+      "13-C"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "3"
   },
   {
     "index": "4A",
@@ -132,7 +263,36 @@
       "rockroot": 2,
       "corpsecap": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "11-B",
+      "15-A",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 3,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Large Ice Crystal",
+        "count": 1,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "4"
   },
   {
     "index": "4B",
@@ -157,7 +317,36 @@
       "rockroot": 2,
       "corpsecap": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "11-B",
+      "15-A",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 3,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Large Ice Crystal",
+        "count": 1,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "4B"
   },
   {
     "index": "5",
@@ -183,7 +372,41 @@
       "hide": 1,
       "rockroot": 2,
       "corpsecap": 2
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "07-A",
+      "13-E"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Ice Pillar",
+        "count": 6,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Altar",
+        "count": 1,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "5"
   },
   {
     "index": "6",
@@ -211,7 +434,42 @@
       "snowthistle": 2,
       "arrowvine": 2,
       "axenut": 1
-    }
+    },
+    "mapTiles": [
+      "02-E",
+      "02-G",
+      "07-B",
+      "13-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 6,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "6"
   },
   {
     "index": "7",
@@ -238,7 +496,42 @@
       "hide": 3,
       "axenut": 1,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "02-G",
+      "04-A",
+      "06-A",
+      "11-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 2,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Status Trap",
+        "count": 5,
+        "iconKey": "poison-trap"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 3,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "7"
   },
   {
     "index": "8",
@@ -265,7 +558,15 @@
       "axenut": 1,
       "arrowvine": 1,
       "snowthistle": 1
-    }
+    },
+    "mapTiles": [
+      "02-E",
+      "07-B",
+      "11-A"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "8"
   },
   {
     "index": "9",
@@ -291,7 +592,52 @@
       "rockroot": 2,
       "corpsecap": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "08-B",
+      "11-B",
+      "12-B",
+      "16-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 4,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Debris",
+        "count": 4,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 3,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Trap",
+        "count": 3,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Sarcophagus",
+        "count": 4,
+        "iconKey": "sarcophagus-closed"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "9"
   },
   {
     "index": "10",
@@ -317,7 +663,30 @@
       "axenut": 2,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "13-A",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 3,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 5,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "10"
   },
   {
     "index": "11",
@@ -345,7 +714,45 @@
       "flamefruit": 1,
       "axenut": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "11-A",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 10,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Large Ice Crystal",
+        "count": 1,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 4,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "11"
   },
   {
     "index": "12",
@@ -370,7 +777,46 @@
       "rockroot": 2,
       "corpsecap": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "11-E",
+      "15-C",
+      "16-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Barricade",
+        "count": 6,
+        "iconKey": "barricade"
+      },
+      {
+        "name": "Trap",
+        "count": 6,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Debris",
+        "count": 4,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Rubble",
+        "count": 3,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Dungeon Door",
+        "count": 1,
+        "iconKey": "dungeon-door-closed"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "12"
   },
   {
     "index": "13",
@@ -397,7 +843,46 @@
       "snowthistle": 1,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-A",
+      "01-C",
+      "01-E",
+      "01-G",
+      "02-E",
+      "06-A",
+      "07-B",
+      "07-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 4,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Rubble",
+        "count": 6,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-small"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "13"
   },
   {
     "index": "14",
@@ -423,7 +908,14 @@
       "metal": 2,
       "hide": 5,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "13-A",
+      "16-A"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "14"
   },
   {
     "index": "15",
@@ -452,7 +944,47 @@
       "corpsecap": 1,
       "flamefruit": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "02-H",
+      "06-B",
+      "15-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Metal Corridor",
+        "count": 1,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Rubble",
+        "count": 3,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Control Console",
+        "count": 1,
+        "iconKey": "control-console"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 4,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "15"
   },
   {
     "index": "16",
@@ -478,7 +1010,27 @@
       "metal": 5,
       "rockroot": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "01-D",
+      "13-A",
+      "15-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Debris",
+        "count": 5,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "16"
   },
   {
     "index": "17",
@@ -500,7 +1052,35 @@
       "metal": 2,
       "corpsecap": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-A",
+      "02-C",
+      "02-I",
+      "02-K",
+      "04-C",
+      "07-E",
+      "09-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 5,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Pressure Plate",
+        "count": 6,
+        "iconKey": "pressure-plate"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "17"
   },
   {
     "index": "18",
@@ -526,7 +1106,41 @@
       "corpsecap": 1,
       "arrowvine": 2,
       "snowthistle": 1
-    }
+    },
+    "mapTiles": [
+      "11-A",
+      "11-C",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Trap",
+        "count": 3,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 5,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 6,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 2,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "18"
   },
   {
     "index": "19",
@@ -552,7 +1166,35 @@
       "rockroot": 1,
       "corpsecap": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "07-A",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 3,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Altar",
+        "count": 6,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Dark Fog",
+        "count": 6,
+        "iconKey": "snowdrift"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "19"
   },
   {
     "index": "20",
@@ -576,7 +1218,43 @@
       "metal": 5,
       "rockroot": 1,
       "arrowvine": 2
-    }
+    },
+    "mapTiles": [
+      "02-A",
+      "02-C",
+      "02-I",
+      "02-K",
+      "15-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Corridor",
+        "count": 4,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Large Metal Corridor",
+        "count": 4,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Power Conduit",
+        "count": 4,
+        "iconKey": "power-conduit"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 4,
+        "iconKey": "metal-cabinet"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "20"
   },
   {
     "index": "21",
@@ -601,7 +1279,57 @@
       "flamefruit": 1,
       "snowthistle": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "07-E",
+      "13-E",
+      "14-B",
+      "15-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 3,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Trap",
+        "count": 3,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 3,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 3,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Bookshelf",
+        "count": 3,
+        "iconKey": "bookshelf"
+      },
+      {
+        "name": "Crate",
+        "count": 3,
+        "iconKey": "crate"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "21"
   },
   {
     "index": "22",
@@ -624,7 +1352,51 @@
       "hide": 2,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-B",
+      "07-G",
+      "14-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Huge Water",
+        "count": 1,
+        "iconKey": "water-huge"
+      },
+      {
+        "name": "Large Water",
+        "count": 2,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Stairs",
+        "count": 2,
+        "iconKey": "stairs"
+      },
+      {
+        "name": "Water",
+        "count": 10,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Barrel",
+        "count": 2,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Crate",
+        "count": 2,
+        "iconKey": "crate"
+      },
+      {
+        "name": "Mast",
+        "count": 1,
+        "iconKey": "mast"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "22"
   },
   {
     "index": "23",
@@ -650,7 +1422,36 @@
       "flamefruit": 1,
       "corpsecap": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "11-F",
+      "12-A",
+      "15-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Door",
+        "count": 2,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Trap",
+        "count": 4,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Large Debris",
+        "count": 3,
+        "iconKey": "debris-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "23"
   },
   {
     "index": "24",
@@ -677,7 +1478,26 @@
       "axenut": 2,
       "flamefruit": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "04-B",
+      "08-A",
+      "15-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Corridor",
+        "count": 4,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 4,
+        "iconKey": "cave-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "24"
   },
   {
     "index": "25",
@@ -700,7 +1520,26 @@
       "metal": 4,
       "rockroot": 1,
       "arrowvine": 1
-    }
+    },
+    "mapTiles": [
+      "07-H",
+      "11-F",
+      "12-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Debris",
+        "count": 2,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "25"
   },
   {
     "index": "26",
@@ -724,7 +1563,45 @@
       "metal": 4,
       "rockroot": 1,
       "arrowvine": 1
-    }
+    },
+    "mapTiles": [
+      "13-F",
+      "16-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Metal Corridor",
+        "count": 4,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Metal Corridor",
+        "count": 3,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Pressure Plate",
+        "count": 1,
+        "iconKey": "pressure-plate"
+      },
+      {
+        "name": "Bookshelf",
+        "count": 6,
+        "iconKey": "bookshelf"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 3,
+        "iconKey": "supply-shelf"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "26"
   },
   {
     "index": "27",
@@ -748,7 +1625,34 @@
       "metal": 2,
       "hide": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-A",
+      "02-C",
+      "02-I",
+      "02-K",
+      "09-B",
+      "12-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 5,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Altar",
+        "count": 6,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "27"
   },
   {
     "index": "28",
@@ -776,7 +1680,27 @@
       "rockroot": 2,
       "arrowvine": 1,
       "axenut": 1
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Large Cave Corridor",
+        "count": 3,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 5,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "28"
   },
   {
     "index": "29",
@@ -804,7 +1728,62 @@
       "snowthistle": 2,
       "arrowvine": 1,
       "axenut": 1
-    }
+    },
+    "mapTiles": [
+      "04-A",
+      "06-C",
+      "07-B",
+      "07-C",
+      "11-D",
+      "13-A",
+      "13-C",
+      "15-B",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 6,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Ice Core",
+        "count": 3,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 5,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 9,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 7,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Large Ice Crystal",
+        "count": 1,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 2,
+        "iconKey": "stalagmites"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "29"
   },
   {
     "index": "30",
@@ -833,7 +1812,57 @@
       "axenut": 1,
       "arrowvine": 1,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "07-B",
+      "13-A",
+      "13-C",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 6,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 2,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 5,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Ice Core",
+        "count": 3,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 7,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 9,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Large Ice Crystal",
+        "count": 1,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "30"
   },
   {
     "index": "31",
@@ -859,7 +1888,26 @@
       "rockroot": 2,
       "arrowvine": 1,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "07-F",
+      "07-H",
+      "11-F"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Power Conduit",
+        "count": 3,
+        "iconKey": "power-conduit"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "31"
   },
   {
     "index": "32",
@@ -882,7 +1930,51 @@
       "axenut": 2,
       "flamefruit": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "05-B",
+      "13-A",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 1,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 4,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Trap",
+        "count": 5,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Tree",
+        "count": 1,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "32"
   },
   {
     "index": "33",
@@ -906,7 +1998,30 @@
       "axenut": 2,
       "rockroot": 1,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "11-C",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Status Trap",
+        "count": 2,
+        "iconKey": "poison-trap"
+      },
+      {
+        "name": "Tree",
+        "count": 1,
+        "iconKey": "tree"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "33"
   },
   {
     "index": "34",
@@ -923,7 +2038,25 @@
     ],
     "allies": [],
     "unlocks": [],
-    "lootDeck": {}
+    "lootDeck": {},
+    "mapTiles": [
+      "02-F",
+      "04-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Metal Corridor",
+        "count": 3,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Metal Corridor",
+        "count": 3,
+        "iconKey": "metal-corridor-small"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "34"
   },
   {
     "index": "35",
@@ -950,7 +2083,35 @@
       "hide": 2,
       "rockroot": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "15-B",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Large Debris",
+        "count": 4,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Debris",
+        "count": 4,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "35"
   },
   {
     "index": "36",
@@ -976,7 +2137,29 @@
       "metal": 5,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "16-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Large Debris",
+        "count": 4,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Metal Door",
+        "count": 4,
+        "iconKey": "metal-door-closed"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "36"
   },
   {
     "index": "37",
@@ -1002,7 +2185,45 @@
       "rockroot": 1,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "07-F",
+      "07-H"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Rubble",
+        "count": 6,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Large Debris",
+        "count": 4,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Debris",
+        "count": 1,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Metal Door",
+        "count": 3,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Status Trap",
+        "count": 4,
+        "iconKey": "poison-trap"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "37"
   },
   {
     "index": "38",
@@ -1029,7 +2250,69 @@
       "axenut": 2,
       "arrowvine": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-F",
+      "02-J",
+      "02-L",
+      "11-A",
+      "11-C",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Status Trap",
+        "count": 4,
+        "iconKey": "poison-trap"
+      },
+      {
+        "name": "Log",
+        "count": 2,
+        "iconKey": "log"
+      },
+      {
+        "name": "Stairs",
+        "count": 4,
+        "iconKey": "stairs"
+      },
+      {
+        "name": "Altar",
+        "count": 1,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 4,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "38"
   },
   {
     "index": "39",
@@ -1060,7 +2343,59 @@
       "hide": 3,
       "flamefruit": 1,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "02-A",
+      "02-C",
+      "02-I",
+      "02-K",
+      "13-C",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 4,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Large Debris",
+        "count": 4,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 4,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 2,
+        "iconKey": "supply-shelf"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Status Trap",
+        "count": 6,
+        "iconKey": "poison-trap"
+      },
+      {
+        "name": "Bookshelf",
+        "count": 2,
+        "iconKey": "bookshelf"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "39"
   },
   {
     "index": "40",
@@ -1090,7 +2425,31 @@
       "hide": 2,
       "flamefruit": 1,
       "arrowvine": 2
-    }
+    },
+    "mapTiles": [
+      "05-B",
+      "11-A",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "40"
   },
   {
     "index": "41",
@@ -1116,7 +2475,35 @@
       "rockroot": 2,
       "corpsecap": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "07-E",
+      "15-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Corridor",
+        "count": 1,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 2,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Altar",
+        "count": 1,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Shadow Wall",
+        "count": 3,
+        "iconKey": "barricade"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "41"
   },
   {
     "index": "42",
@@ -1140,7 +2527,42 @@
       "flamefruit": 1,
       "snowthistle": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "03-A",
+      "11-B",
+      "11-D",
+      "12-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 3,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 6,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Trap",
+        "count": 5,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 5,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Rubble",
+        "count": 6,
+        "iconKey": "rubble"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "42"
   },
   {
     "index": "43",
@@ -1167,7 +2589,36 @@
       "rockroot": 1,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "03-B",
+      "10-A",
+      "12-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Door",
+        "count": 2,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Barricade",
+        "count": 1,
+        "iconKey": "barricade"
+      },
+      {
+        "name": "Debris",
+        "count": 2,
+        "iconKey": "debris-small"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "43"
   },
   {
     "index": "44",
@@ -1193,7 +2644,31 @@
       "rockroot": 1,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "03-B",
+      "08-A",
+      "16-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Door",
+        "count": 2,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 4,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "44"
   },
   {
     "index": "45",
@@ -1220,7 +2695,71 @@
       "hide": 5,
       "rockroot": 1,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "07-B",
+      "14-A",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Water",
+        "count": 4,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Barrel",
+        "count": 3,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 4,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 5,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Snow Door",
+        "count": 1,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 1,
+        "iconKey": "supply-shelf"
+      },
+      {
+        "name": "Stairs",
+        "count": 1,
+        "iconKey": "stairs"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 1,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Huge Water",
+        "count": 2,
+        "iconKey": "water-huge"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Large Water",
+        "count": 3,
+        "iconKey": "water-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "45"
   },
   {
     "index": "46",
@@ -1246,7 +2785,20 @@
       "hide": 3,
       "rockroot": 1,
       "corpsecap": 1
-    }
+    },
+    "mapTiles": [
+      "07-B",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 1,
+        "iconKey": "snow-door"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "46"
   },
   {
     "index": "47",
@@ -1272,7 +2824,46 @@
       "hide": 2,
       "rockroot": 2,
       "flamefruit": 2
-    }
+    },
+    "mapTiles": [
+      "04-A",
+      "06-A",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Log",
+        "count": 2,
+        "iconKey": "log"
+      },
+      {
+        "name": "Rubble",
+        "count": 5,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Tree",
+        "count": 1,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "47"
   },
   {
     "index": "48",
@@ -1298,7 +2889,36 @@
       "hide": 5,
       "corpsecap": 2,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "03-D",
+      "11-A",
+      "11-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Status Trap",
+        "count": 4,
+        "iconKey": "poison-trap"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 10,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "48"
   },
   {
     "index": "49",
@@ -1321,7 +2941,46 @@
       "metal": 3,
       "hide": 2,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "04-A",
+      "11-D",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 3,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 9,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Large Cave Rock",
+        "count": 6,
+        "iconKey": "cave-rock"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 5,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Large Ice Crystal",
+        "count": 1,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "49"
   },
   {
     "index": "50",
@@ -1347,7 +3006,19 @@
       "lumber": 2,
       "hide": 3,
       "arrowvine": 2
-    }
+    },
+    "mapTiles": [
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Cabinet",
+        "count": 1,
+        "iconKey": "metal-cabinet"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "50"
   },
   {
     "index": "51",
@@ -1373,7 +3044,47 @@
       "metal": 4,
       "flamefruit": 1,
       "arrowvine": 1
-    }
+    },
+    "mapTiles": [
+      "06-B",
+      "08-A",
+      "10-A",
+      "10-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Metal Corridor",
+        "count": 3,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Control Console",
+        "count": 4,
+        "iconKey": "control-console"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 4,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Metal Door",
+        "count": 3,
+        "iconKey": "metal-door-closed"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "51"
   },
   {
     "index": "52",
@@ -1400,7 +3111,17 @@
       "corpsecap": 2,
       "snowthistle": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-A",
+      "02-E",
+      "02-G",
+      "11-C",
+      "16-A"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "52"
   },
   {
     "index": "53",
@@ -1429,7 +3150,30 @@
       "arrowvine": 2,
       "axenut": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "07-A",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Cave Rock",
+        "count": 2,
+        "iconKey": "cave-rock"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "53"
   },
   {
     "index": "54",
@@ -1459,7 +3203,47 @@
       "axenut": 2,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-J",
+      "02-L",
+      "04-A",
+      "13-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 2,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 9,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Large Cave Rock",
+        "count": 6,
+        "iconKey": "cave-rock"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "54"
   },
   {
     "index": "55",
@@ -1485,7 +3269,35 @@
       "rockroot": 2,
       "corpsecap": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "15-A",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 3,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Large Ice Crystal",
+        "count": 1,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "55"
   },
   {
     "index": "56",
@@ -1510,7 +3322,42 @@
       "hide": 2,
       "rockroot": 2,
       "flamefruit": 2
-    }
+    },
+    "mapTiles": [
+      "03-A",
+      "04-A",
+      "08-B",
+      "15-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Altar",
+        "count": 3,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Cave Door",
+        "count": 2,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Large Cave Rock",
+        "count": 1,
+        "iconKey": "cave-rock"
+      },
+      {
+        "name": "Nest",
+        "count": 3,
+        "iconKey": "nest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "56"
   },
   {
     "index": "57",
@@ -1527,7 +3374,45 @@
     ],
     "allies": [],
     "unlocks": [],
-    "lootDeck": {}
+    "lootDeck": {},
+    "mapTiles": [
+      "07-B",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 6,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Tree",
+        "count": 3,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "57"
   },
   {
     "index": "58",
@@ -1552,7 +3437,51 @@
       "corpsecap": 1,
       "flamefruit": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-F",
+      "02-H",
+      "16-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Door",
+        "count": 1,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Large Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Power Conduit",
+        "count": 4,
+        "iconKey": "power-conduit"
+      },
+      {
+        "name": "Control Console",
+        "count": 3,
+        "iconKey": "control-console"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "58"
   },
   {
     "index": "59",
@@ -1577,7 +3506,37 @@
       "snowthistle": 2,
       "axenut": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-D",
+      "04-B",
+      "08-A",
+      "15-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Power Conduit",
+        "count": 5,
+        "iconKey": "power-conduit"
+      },
+      {
+        "name": "Control Console",
+        "count": 3,
+        "iconKey": "control-console"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "59"
   },
   {
     "index": "60",
@@ -1606,7 +3565,31 @@
       "flamefruit": 1,
       "snowthistle": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "13-B",
+      "13-D",
+      "15-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Rubble",
+        "count": 5,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Altar",
+        "count": 2,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 3,
+        "iconKey": "stalagmites"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "60"
   },
   {
     "index": "61",
@@ -1631,7 +3614,57 @@
       "rockroot": 2,
       "corpsecap": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "03-A",
+      "08-B",
+      "11-B",
+      "14-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Water",
+        "count": 4,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Ice",
+        "count": 10,
+        "iconKey": "ice-corridor-small"
+      },
+      {
+        "name": "Large Cave Rock",
+        "count": 2,
+        "iconKey": "cave-rock"
+      },
+      {
+        "name": "Cave Door",
+        "count": 3,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 5,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Huge Water",
+        "count": 2,
+        "iconKey": "water-huge"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "61"
   },
   {
     "index": "62",
@@ -1659,7 +3692,40 @@
       "snowthistle": 2,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "12-A",
+      "12-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 4,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Large Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "62"
   },
   {
     "index": "63",
@@ -1690,7 +3756,36 @@
       "rockroot": 2,
       "corpsecap": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "03-A",
+      "05-A",
+      "11-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Corridor",
+        "count": 4,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 4,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 4,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "63"
   },
   {
     "index": "64",
@@ -1720,7 +3815,34 @@
       "axenut": 2,
       "flamefruit": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-A",
+      "02-C",
+      "07-E",
+      "11-E",
+      "13-E",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Corridor",
+        "count": 2,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 2,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Tree",
+        "count": 1,
+        "iconKey": "tree"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "64"
   },
   {
     "index": "65",
@@ -1745,7 +3867,61 @@
       "hide": 4,
       "snowthistle": 2,
       "arrowvine": 2
-    }
+    },
+    "mapTiles": [
+      "11-C",
+      "15-A",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Ice Spikes",
+        "count": 10,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Ice",
+        "count": 7,
+        "iconKey": "ice-corridor-small"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Large Ice",
+        "count": 4,
+        "iconKey": "ice-corridor-large"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Snow Door",
+        "count": 3,
+        "iconKey": "snow-door"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "65"
   },
   {
     "index": "66",
@@ -1770,7 +3946,82 @@
       "flamefruit": 1,
       "snowthistle": 1,
       "corpsecap": 1
-    }
+    },
+    "mapTiles": [
+      "01-E",
+      "01-G",
+      "02-E",
+      "02-G",
+      "11-B",
+      "11-C",
+      "12-B",
+      "12-D",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Trap",
+        "count": 6,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 6,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Lava",
+        "count": 4,
+        "iconKey": "lava"
+      },
+      {
+        "name": "Ice",
+        "count": 4,
+        "iconKey": "ice-corridor-small"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 4,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Snow Door",
+        "count": 6,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Large Cave Rock",
+        "count": 2,
+        "iconKey": "cave-rock"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 4,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "66"
   },
   {
     "index": "67",
@@ -1800,7 +4051,36 @@
       "metal": 3,
       "hide": 3,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "11-A",
+      "11-C",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Portal",
+        "count": 6,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 6,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 4,
+        "iconKey": "ice-pillar"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "67"
   },
   {
     "index": "68",
@@ -1828,7 +4108,50 @@
       "metal": 5,
       "hide": 5,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "10-D",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Portal",
+        "count": 3,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Altar",
+        "count": 2,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 4,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "68"
   },
   {
     "index": "69",
@@ -1852,7 +4175,31 @@
       "hide": 4,
       "axenut": 2,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "08-B",
+      "11-A",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Rock",
+        "count": 5,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Tree",
+        "count": 2,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 3,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "69"
   },
   {
     "index": "70",
@@ -1876,7 +4223,16 @@
       "axenut": 2,
       "flamefruit": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-G",
+      "03-D",
+      "07-D",
+      "16-A"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "70"
   },
   {
     "index": "71",
@@ -1898,7 +4254,68 @@
       "lumber": 4,
       "metal": 4,
       "hide": 4
-    }
+    },
+    "mapTiles": [
+      "01-H",
+      "02-D",
+      "09-D",
+      "10-B",
+      "14-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 3,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Barrel",
+        "count": 2,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Dungeon Corridor",
+        "count": 2,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Crate",
+        "count": 3,
+        "iconKey": "crate"
+      },
+      {
+        "name": "Trap",
+        "count": 2,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Mast",
+        "count": 1,
+        "iconKey": "mast"
+      },
+      {
+        "name": "Rubble",
+        "count": 6,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 2,
+        "iconKey": "supply-shelf"
+      },
+      {
+        "name": "Water",
+        "count": 4,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "71"
   },
   {
     "index": "72",
@@ -1922,7 +4339,67 @@
       "metal": 5,
       "corpsecap": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-H",
+      "02-L",
+      "13-D",
+      "15-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Rubble",
+        "count": 5,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Stairs",
+        "count": 1,
+        "iconKey": "stairs"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 1,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 3,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Cave Door",
+        "count": 4,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Sarcophagus",
+        "count": 4,
+        "iconKey": "sarcophagus-closed"
+      },
+      {
+        "name": "Dungeon Door",
+        "count": 1,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 4,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 4,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "72"
   },
   {
     "index": "73",
@@ -1944,7 +4421,67 @@
       "hide": 3,
       "flamefruit": 1,
       "arrowvine": 2
-    }
+    },
+    "mapTiles": [
+      "02-B",
+      "13-B",
+      "13-D",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 4,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Door",
+        "count": 3,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 2,
+        "iconKey": "supply-shelf"
+      },
+      {
+        "name": "Barrel",
+        "count": 2,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Trap",
+        "count": 6,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Bookshelf",
+        "count": 3,
+        "iconKey": "bookshelf"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 6,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "73"
   },
   {
     "index": "74A",
@@ -1972,7 +4509,72 @@
       "hide": 3,
       "arrowvine": 2,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "04-D",
+      "07-B",
+      "09-A",
+      "13-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 1,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Debris",
+        "count": 2,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Large Debris",
+        "count": 2,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Trap",
+        "count": 5,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Log",
+        "count": 2,
+        "iconKey": "log"
+      },
+      {
+        "name": "Tree",
+        "count": 2,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Rubble",
+        "count": 2,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Small Tree",
+        "count": 2,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Altar",
+        "count": 1,
+        "iconKey": "altar"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "74"
   },
   {
     "index": "74B",
@@ -1997,7 +4599,72 @@
       "hide": 3,
       "arrowvine": 2,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "04-D",
+      "07-B",
+      "09-A",
+      "13-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 1,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Debris",
+        "count": 2,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Large Debris",
+        "count": 2,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Trap",
+        "count": 5,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Log",
+        "count": 2,
+        "iconKey": "log"
+      },
+      {
+        "name": "Tree",
+        "count": 2,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Rubble",
+        "count": 2,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Small Tree",
+        "count": 2,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Altar",
+        "count": 1,
+        "iconKey": "altar"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "74"
   },
   {
     "index": "75",
@@ -2024,7 +4691,63 @@
       "axenut": 1,
       "snowthistle": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-F",
+      "04-A",
+      "07-A",
+      "11-D",
+      "13-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Dungeon Door",
+        "count": 4,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Trap",
+        "count": 4,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Water",
+        "count": 5,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Debris",
+        "count": 2,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 4,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 2,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 3,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "75"
   },
   {
     "index": "76",
@@ -2054,7 +4777,57 @@
       "axenut": 1,
       "snowthistle": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-F",
+      "04-A",
+      "10-B",
+      "15-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Corridor",
+        "count": 1,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Water",
+        "count": 7,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Altar",
+        "count": 3,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Barricade",
+        "count": 4,
+        "iconKey": "barricade"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 2,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "76"
   },
   {
     "index": "77",
@@ -2079,7 +4852,40 @@
       "corpsecap": 2,
       "flamefruit": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "04-A",
+      "16-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Ice Spikes",
+        "count": 3,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Rubble",
+        "count": 3,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Dark Fog",
+        "count": 4,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Debris",
+        "count": 3,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "77"
   },
   {
     "index": "78",
@@ -2104,7 +4910,69 @@
       "hide": 4,
       "rockroot": 2,
       "arrowvine": 2
-    }
+    },
+    "mapTiles": [
+      "02-C",
+      "02-J",
+      "04-A",
+      "10-B",
+      "13-B",
+      "13-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 3,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Dungeon Door",
+        "count": 3,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Status Trap",
+        "count": 3,
+        "iconKey": "poison-trap"
+      },
+      {
+        "name": "Huge Water",
+        "count": 1,
+        "iconKey": "water-huge"
+      },
+      {
+        "name": "Large Water",
+        "count": 3,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Water",
+        "count": 7,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Altar",
+        "count": 2,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Debris",
+        "count": 3,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "78"
   },
   {
     "index": "79",
@@ -2127,7 +4995,78 @@
       "metal": 5,
       "hide": 2,
       "corpsecap": 2
-    }
+    },
+    "mapTiles": [
+      "01-F",
+      "02-J",
+      "04-A",
+      "11-D",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Cave Corridor",
+        "count": 3,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Pressure Plate",
+        "count": 1,
+        "iconKey": "pressure-plate"
+      },
+      {
+        "name": "Trap",
+        "count": 2,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Ice",
+        "count": 3,
+        "iconKey": "ice-corridor-small"
+      },
+      {
+        "name": "Barricade",
+        "count": 1,
+        "iconKey": "barricade"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 4,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 1,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 6,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Ice Block",
+        "count": 2,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "79"
   },
   {
     "index": "80",
@@ -2154,7 +5093,31 @@
       "rockroot": 1,
       "axenut": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "04-B",
+      "12-A",
+      "15-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Debris",
+        "count": 1,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 4,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "80"
   },
   {
     "index": "81",
@@ -2181,7 +5144,63 @@
       "hide": 2,
       "rockroot": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "02-F",
+      "07-F",
+      "11-F",
+      "16-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Door",
+        "count": 3,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Large Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Pressure Plate",
+        "count": 2,
+        "iconKey": "pressure-plate"
+      },
+      {
+        "name": "Trap",
+        "count": 6,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Rubble",
+        "count": 6,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Debris",
+        "count": 4,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Large Debris",
+        "count": 4,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Barricade",
+        "count": 5,
+        "iconKey": "barricade"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "81"
   },
   {
     "index": "82",
@@ -2204,7 +5223,19 @@
       "arrowvine": 1,
       "snowthistle": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-A",
+      "01-C",
+      "01-E",
+      "01-G",
+      "02-G",
+      "02-J",
+      "02-L"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "82"
   },
   {
     "index": "83",
@@ -2232,7 +5263,56 @@
       "flamefruit": 1,
       "arrowvine": 2,
       "snowthistle": 1
-    }
+    },
+    "mapTiles": [
+      "13-B",
+      "13-D",
+      "13-E"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Corridor",
+        "count": 3,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Dungeon Corridor",
+        "count": 3,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 4,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 4,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Water",
+        "count": 7,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Barrel",
+        "count": 1,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Debris",
+        "count": 4,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Large Debris",
+        "count": 3,
+        "iconKey": "debris-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "83"
   },
   {
     "index": "84",
@@ -2255,7 +5335,19 @@
       "metal": 3,
       "corpsecap": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "14-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Trap",
+        "count": 5,
+        "iconKey": "bear-trap"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "84"
   },
   {
     "index": "85",
@@ -2280,7 +5372,72 @@
       "rockroot": 2,
       "snowthistle": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-F",
+      "01-G",
+      "02-E",
+      "02-J",
+      "02-L",
+      "04-A",
+      "05-A",
+      "07-A",
+      "07-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Lava",
+        "count": 2,
+        "iconKey": "lava"
+      },
+      {
+        "name": "Water",
+        "count": 2,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Rubble",
+        "count": 3,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 6,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 3,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 5,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Cave Door",
+        "count": 3,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Snow Door",
+        "count": 1,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Stairs",
+        "count": 1,
+        "iconKey": "stairs"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "85"
   },
   {
     "index": "86",
@@ -2305,7 +5462,56 @@
       "axenut": 1,
       "arrowvine": 2,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "13-A",
+      "15-A",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Ice Spikes",
+        "count": 5,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Log",
+        "count": 3,
+        "iconKey": "log"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 1,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Snow Door",
+        "count": 1,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Tree",
+        "count": 3,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-small"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "86"
   },
   {
     "index": "87",
@@ -2332,7 +5538,43 @@
       "rockroot": 1,
       "arrowvine": 1,
       "corpsecap": 1
-    }
+    },
+    "mapTiles": [
+      "02-F",
+      "02-H",
+      "10-A",
+      "10-C",
+      "15-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Cabinet",
+        "count": 2,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 1,
+        "iconKey": "supply-shelf"
+      },
+      {
+        "name": "Metal Door",
+        "count": 4,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Trap",
+        "count": 5,
+        "iconKey": "bear-trap"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "87"
   },
   {
     "index": "88",
@@ -2361,7 +5603,31 @@
       "rockroot": 1,
       "corpsecap": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-H",
+      "04-B",
+      "10-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Cabinet",
+        "count": 1,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Metal Door",
+        "count": 2,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Trap",
+        "count": 2,
+        "iconKey": "bear-trap"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "88"
   },
   {
     "index": "89",
@@ -2385,7 +5651,69 @@
       "flamefruit": 1,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-A",
+      "01-G",
+      "05-A",
+      "07-B",
+      "10-D",
+      "11-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 1,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Stairs",
+        "count": 2,
+        "iconKey": "stairs"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Water",
+        "count": 4,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Altar",
+        "count": 2,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Barricade",
+        "count": 1,
+        "iconKey": "barricade"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Crate",
+        "count": 2,
+        "iconKey": "crate"
+      },
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "89"
   },
   {
     "index": "90",
@@ -2409,7 +5737,16 @@
       "lumber": 4,
       "hide": 4,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "03-D",
+      "04-C",
+      "08-B",
+      "15-A"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "90"
   },
   {
     "index": "91",
@@ -2434,7 +5771,66 @@
       "hide": 4,
       "flamefruit": 1,
       "snowthistle": 1
-    }
+    },
+    "mapTiles": [
+      "07-B",
+      "07-D",
+      "07-G"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 4,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 4,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Barrel",
+        "count": 1,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Log",
+        "count": 3,
+        "iconKey": "log"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Water",
+        "count": 10,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 3,
+        "iconKey": "cave-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "91"
   },
   {
     "index": "92",
@@ -2461,7 +5857,32 @@
       "flamefruit": 1,
       "axenut": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-B",
+      "02-D",
+      "07-G",
+      "14-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Water Corridor",
+        "count": 2,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Water Corridor",
+        "count": 2,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Crate",
+        "count": 4,
+        "iconKey": "crate"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "92"
   },
   {
     "index": "93A",
@@ -2491,7 +5912,35 @@
       "axenut": 1,
       "flamefruit": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "13-B",
+      "13-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Barrel",
+        "count": 2,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 2,
+        "iconKey": "supply-shelf"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "93"
   },
   {
     "index": "93B",
@@ -2521,7 +5970,35 @@
       "axenut": 1,
       "flamefruit": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "13-B",
+      "13-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Barrel",
+        "count": 2,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 2,
+        "iconKey": "supply-shelf"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "93"
   },
   {
     "index": "94",
@@ -2545,7 +6022,47 @@
       "rockroot": 1,
       "arrowvine": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "01-D",
+      "13-F",
+      "16-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Debris",
+        "count": 4,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Large Debris",
+        "count": 3,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Trap",
+        "count": 4,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 3,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Control Console",
+        "count": 1,
+        "iconKey": "control-console"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "94"
   },
   {
     "index": "95",
@@ -2567,7 +6084,47 @@
       "metal": 2,
       "corpsecap": 2,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "01-E",
+      "02-E",
+      "11-A",
+      "11-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 3,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Sarcophagus",
+        "count": 1,
+        "iconKey": "sarcophagus-closed"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Tree",
+        "count": 3,
+        "iconKey": "tree"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "95"
   },
   {
     "index": "96",
@@ -2592,7 +6149,70 @@
       "metal": 3,
       "axenut": 1,
       "rockroot": 1
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "01-F",
+      "05-A",
+      "07-C",
+      "11-B",
+      "11-F",
+      "13-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Stairs",
+        "count": 2,
+        "iconKey": "stairs"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 6,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Debris",
+        "count": 5,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Metal Door",
+        "count": 2,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Large Debris",
+        "count": 4,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 3,
+        "iconKey": "cave-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "96"
   },
   {
     "index": "97",
@@ -2619,7 +6239,37 @@
       "lumber": 2,
       "metal": 4,
       "random_item": 1
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Large Metal Corridor",
+        "count": 3,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Metal Corridor",
+        "count": 1,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Pressure Plate",
+        "count": 4,
+        "iconKey": "pressure-plate"
+      },
+      {
+        "name": "Trap",
+        "count": 6,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Control Console",
+        "count": 2,
+        "iconKey": "control-console"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "97"
   },
   {
     "index": "98",
@@ -2643,7 +6293,61 @@
       "metal": 4,
       "hide": 3,
       "rockroot": 2
-    }
+    },
+    "mapTiles": [
+      "01-F",
+      "02-G",
+      "06-B",
+      "07-H",
+      "08-A",
+      "11-B",
+      "11-F",
+      "15-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Door",
+        "count": 3,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Rubble",
+        "count": 6,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Debris",
+        "count": 3,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 6,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Trap",
+        "count": 2,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "98"
   },
   {
     "index": "99",
@@ -2668,7 +6372,54 @@
       "metal": 4,
       "hide": 2,
       "arrowvine": 2
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "01-C",
+      "01-E",
+      "01-H",
+      "05-A",
+      "13-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Door",
+        "count": 1,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Pressure Plate",
+        "count": 2,
+        "iconKey": "pressure-plate"
+      },
+      {
+        "name": "Trap",
+        "count": 3,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Rubble",
+        "count": 3,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Stairs",
+        "count": 4,
+        "iconKey": "stairs"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 4,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "99"
   },
   {
     "index": "100",
@@ -2689,7 +6440,58 @@
     ],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [
+      "01-C",
+      "01-F",
+      "03-D",
+      "04-C",
+      "09-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 4,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Trap",
+        "count": 6,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Rubble",
+        "count": 2,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Bookshelf",
+        "count": 1,
+        "iconKey": "bookshelf"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 7,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 1,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "100"
   },
   {
     "index": "101",
@@ -2716,7 +6518,17 @@
       "rockroot": 1,
       "arrowvine": 1,
       "snowthistle": 1
-    }
+    },
+    "mapTiles": [
+      "01-H",
+      "05-A",
+      "07-E",
+      "13-E",
+      "15-C"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "101"
   },
   {
     "index": "102",
@@ -2739,7 +6551,22 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 2,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "102"
   },
   {
     "index": "103",
@@ -2761,7 +6588,37 @@
     "lootDeck": {
       "money": 15,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "01-H",
+      "09-B",
+      "09-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 2,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 2,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Large Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 6,
+        "iconKey": "ice-pillar"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "103"
   },
   {
     "index": "104",
@@ -2786,7 +6643,36 @@
       "hide": 2,
       "axenut": 1,
       "snowthistle": 1
-    }
+    },
+    "mapTiles": [
+      "07-E",
+      "09-B",
+      "16-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 2,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 6,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Tree",
+        "count": 2,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "104"
   },
   {
     "index": "105",
@@ -2812,7 +6698,42 @@
       "hide": 2,
       "corpsecap": 1,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "02-C",
+      "02-I",
+      "07-E",
+      "16-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Corridor",
+        "count": 4,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 3,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Status Trap",
+        "count": 6,
+        "iconKey": "poison-trap"
+      },
+      {
+        "name": "Lava",
+        "count": 6,
+        "iconKey": "lava"
+      },
+      {
+        "name": "Rubble",
+        "count": 6,
+        "iconKey": "rubble"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "105"
   },
   {
     "index": "106",
@@ -2834,7 +6755,18 @@
       "rockroot": 2,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-A",
+      "02-C",
+      "02-I",
+      "02-K",
+      "07-E",
+      "10-B"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "106"
   },
   {
     "index": "107",
@@ -2856,7 +6788,18 @@
       "axenut": 1,
       "arrowvine": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "01-D",
+      "06-B",
+      "10-B",
+      "13-E",
+      "16-C"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "107"
   },
   {
     "index": "108",
@@ -2881,7 +6824,52 @@
       "rockroot": 1,
       "arrowvine": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "04-A",
+      "11-B",
+      "11-D",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Status Trap",
+        "count": 6,
+        "iconKey": "poison-trap"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 5,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 4,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 4,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 4,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Cave Door",
+        "count": 4,
+        "iconKey": "cave-door"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "108"
   },
   {
     "index": "109",
@@ -2903,7 +6891,53 @@
       "metal": 4,
       "rockroot": 2,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "04-B",
+      "04-D",
+      "08-A",
+      "12-A",
+      "12-D"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 3,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Metal Door",
+        "count": 3,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Debris",
+        "count": 6,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Power Conduit",
+        "count": 6,
+        "iconKey": "power-conduit"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 4,
+        "iconKey": "metal-cabinet"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "109"
   },
   {
     "index": "110",
@@ -2928,7 +6962,45 @@
       "hide": 2,
       "rockroot": 1,
       "corpsecap": 1
-    }
+    },
+    "mapTiles": [
+      "01-F",
+      "16-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 6,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Water",
+        "count": 4,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 6,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "110"
   },
   {
     "index": "111",
@@ -2952,7 +7024,16 @@
       "hide": 3,
       "corpsecap": 1,
       "arrowvine": 2
-    }
+    },
+    "mapTiles": [
+      "11-B",
+      "11-D",
+      "15-B",
+      "16-B"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "111"
   },
   {
     "index": "112",
@@ -2979,7 +7060,36 @@
       "hide": 5,
       "rockroot": 2,
       "axenut": 1
-    }
+    },
+    "mapTiles": [
+      "07-A",
+      "14-B",
+      "15-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Water",
+        "count": 6,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Trap",
+        "count": 3,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 5,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "112"
   },
   {
     "index": "113",
@@ -3005,7 +7115,17 @@
       "snowthistle": 2,
       "axenut": 1,
       "corpsecap": 1
-    }
+    },
+    "mapTiles": [
+      "02-E",
+      "04-C",
+      "06-A",
+      "07-B",
+      "13-C"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "113"
   },
   {
     "index": "114",
@@ -3029,7 +7149,14 @@
       "hide": 4,
       "axenut": 1,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "13-A",
+      "13-C"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "114"
   },
   {
     "index": "115",
@@ -3055,7 +7182,36 @@
       "arrowvine": 1,
       "rockroot": 1,
       "snowthistle": 1
-    }
+    },
+    "mapTiles": [
+      "02-G",
+      "11-C",
+      "13-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 6,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Rubble",
+        "count": 6,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 7,
+        "iconKey": "ice-pillar"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "115"
   },
   {
     "index": "116",
@@ -3082,7 +7238,45 @@
       "rockroot": 1,
       "arrowvine": 1,
       "axenut": 1
-    }
+    },
+    "mapTiles": [
+      "13-C",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Corridor",
+        "count": 4,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 4,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 3,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 4,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "116"
   },
   {
     "index": "117",
@@ -3108,7 +7302,42 @@
       "axenut": 1,
       "arrowvine": 2,
       "flamefruit": 1
-    }
+    },
+    "mapTiles": [
+      "02-E",
+      "02-G",
+      "10-D",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Bear Trap",
+        "count": 3,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-small"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "117"
   },
   {
     "index": "118",
@@ -3134,7 +7363,36 @@
       "hide": 3,
       "rockroot": 1,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "03-D",
+      "12-B",
+      "15-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 2,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Rubble",
+        "count": 5,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 1,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 4,
+        "iconKey": "stalagmites"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "118"
   },
   {
     "index": "119",
@@ -3152,7 +7410,48 @@
     ],
     "allies": [],
     "unlocks": [],
-    "lootDeck": {}
+    "lootDeck": {},
+    "mapTiles": [
+      "02-E",
+      "04-C",
+      "13-A",
+      "13-C",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Water",
+        "count": 4,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Ice",
+        "count": 7,
+        "iconKey": "ice-corridor-small"
+      },
+      {
+        "name": "Large Ice",
+        "count": 4,
+        "iconKey": "ice-corridor-large"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "119"
   },
   {
     "index": "120",
@@ -3174,7 +7473,42 @@
       "lumber": 4,
       "metal": 4,
       "hide": 4
-    }
+    },
+    "mapTiles": [
+      "02-A",
+      "04-D",
+      "07-E",
+      "10-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 2,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 1,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Barrel",
+        "count": 3,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "120"
   },
   {
     "index": "121",
@@ -3199,7 +7533,42 @@
       "rockroot": 1,
       "axenut": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "07-E",
+      "10-B",
+      "13-E",
+      "15-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Door",
+        "count": 2,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Dark Pit",
+        "count": 2,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Status Trap",
+        "count": 2,
+        "iconKey": "poison-trap"
+      },
+      {
+        "name": "Large Debris",
+        "count": 2,
+        "iconKey": "debris-large"
+      },
+      {
+        "name": "Sarcophagus",
+        "count": 3,
+        "iconKey": "sarcophagus-closed"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "121"
   },
   {
     "index": "122",
@@ -3221,7 +7590,79 @@
       "rockroot": 2,
       "axenut": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-F",
+      "02-K",
+      "07-A",
+      "11-B",
+      "12-B",
+      "15-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Ice Spikes",
+        "count": 9,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Ice",
+        "count": 8,
+        "iconKey": "ice-corridor-small"
+      },
+      {
+        "name": "Large Ice",
+        "count": 4,
+        "iconKey": "ice-corridor-large"
+      },
+      {
+        "name": "Cave Door",
+        "count": 4,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Altar",
+        "count": 1,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Dungeon Door",
+        "count": 2,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 6,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 1,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Cave Wall",
+        "count": 3,
+        "iconKey": "cave-rock"
+      },
+      {
+        "name": "Trap",
+        "count": 6,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 2,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "122"
   },
   {
     "index": "123",
@@ -3244,7 +7685,17 @@
       "flamefruit": 1,
       "snowthistle": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "03-B",
+      "04-B",
+      "11-F",
+      "12-C",
+      "15-D"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "123"
   },
   {
     "index": "124",
@@ -3270,7 +7721,36 @@
       "hide": 2,
       "snowthistle": 1,
       "arrowvine": 1
-    }
+    },
+    "mapTiles": [
+      "04-C",
+      "09-A",
+      "13-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 8,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 8,
+        "iconKey": "snowdrift"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "124"
   },
   {
     "index": "125",
@@ -3295,7 +7775,15 @@
       "rockroot": 1,
       "corpsecap": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-F",
+      "12-C",
+      "16-D"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "125"
   },
   {
     "index": "126",
@@ -3320,7 +7808,55 @@
       "hide": 2,
       "flamefruit": 1,
       "snowthistle": 2
-    }
+    },
+    "mapTiles": [
+      "07-B",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Trap",
+        "count": 5,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 3,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 1,
+        "iconKey": "supply-shelf"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Barrel",
+        "count": 3,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Crate",
+        "count": 2,
+        "iconKey": "crate"
+      },
+      {
+        "name": "Large Ice",
+        "count": 2,
+        "iconKey": "ice-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "126"
   },
   {
     "index": "127",
@@ -3343,7 +7879,57 @@
       "metal": 4,
       "hide": 4,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "02-B",
+      "02-D",
+      "07-G",
+      "14-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Corridor",
+        "count": 1,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Stairs",
+        "count": 4,
+        "iconKey": "stairs"
+      },
+      {
+        "name": "Barrel",
+        "count": 2,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Barricade",
+        "count": 1,
+        "iconKey": "barricade"
+      },
+      {
+        "name": "Crate",
+        "count": 4,
+        "iconKey": "crate"
+      },
+      {
+        "name": "Mast",
+        "count": 1,
+        "iconKey": "mast"
+      },
+      {
+        "name": "Supply Shelf",
+        "count": 3,
+        "iconKey": "supply-shelf"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "127"
   },
   {
     "index": "128",
@@ -3369,7 +7955,53 @@
       "snowthistle": 1,
       "arrowvine": 1,
       "flamefruit": 2
-    }
+    },
+    "mapTiles": [
+      "01-A",
+      "01-C",
+      "02-G",
+      "02-I",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Huge Water",
+        "count": 2,
+        "iconKey": "water-huge"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Tree",
+        "count": 1,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Snow Door",
+        "count": 4,
+        "iconKey": "snow-door"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "128"
   },
   {
     "index": "129",
@@ -3396,7 +8028,74 @@
       "hide": 2,
       "axenut": 1,
       "snowthistle": 1
-    }
+    },
+    "mapTiles": [
+      "01-G",
+      "02-G",
+      "03-D",
+      "06-C",
+      "10-D",
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 3,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Ice",
+        "count": 6,
+        "iconKey": "ice-corridor-small"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 6,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Trap",
+        "count": 6,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 6,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Log",
+        "count": 4,
+        "iconKey": "log"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 1,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Tree",
+        "count": 3,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "129"
   },
   {
     "index": "130",
@@ -3422,7 +8121,62 @@
       "flamefruit": 1,
       "arrowvine": 2,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-C",
+      "01-E",
+      "02-J",
+      "16-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Ice",
+        "count": 10,
+        "iconKey": "ice-corridor-small"
+      },
+      {
+        "name": "Huge Water",
+        "count": 2,
+        "iconKey": "water-huge"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Water",
+        "count": 10,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Tree",
+        "count": 3,
+        "iconKey": "tree"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "130"
   },
   {
     "index": "131",
@@ -3439,7 +8193,19 @@
     ],
     "allies": [],
     "unlocks": [],
-    "lootDeck": {}
+    "lootDeck": {},
+    "mapTiles": [
+      "15-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Rock",
+        "count": 4,
+        "iconKey": "snow-rock-small"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "131"
   },
   {
     "index": "132",
@@ -3465,7 +8231,15 @@
       "hide": 2,
       "corpsecap": 1,
       "arrowvine": 1
-    }
+    },
+    "mapTiles": [
+      "07-E",
+      "10-B",
+      "16-C"
+    ],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "132"
   },
   {
     "index": "133",
@@ -3491,7 +8265,37 @@
       "rockroot": 2,
       "corpsecap": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "04-D",
+      "09-B",
+      "10-B",
+      "13-E"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Trap",
+        "count": 5,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Debris",
+        "count": 5,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "133"
   },
   {
     "index": "134",
@@ -3516,7 +8320,64 @@
       "hide": 2,
       "arrowvine": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "01-D",
+      "01-E",
+      "01-G",
+      "12-A",
+      "12-C"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Door",
+        "count": 4,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Large Metal Corridor",
+        "count": 1,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Metal Corridor",
+        "count": 1,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Pressure Plate",
+        "count": 4,
+        "iconKey": "pressure-plate"
+      },
+      {
+        "name": "Altar",
+        "count": 1,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Nest",
+        "count": 4,
+        "iconKey": "nest"
+      },
+      {
+        "name": "Crate",
+        "count": 4,
+        "iconKey": "crate"
+      },
+      {
+        "name": "Barrel",
+        "count": 2,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "134"
   },
   {
     "index": "135",
@@ -3543,7 +8404,59 @@
       "corpsecap": 1,
       "flamefruit": 1,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "01-B",
+      "04-A",
+      "04-B",
+      "06-B",
+      "07-E",
+      "12-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Dungeon Door",
+        "count": 1,
+        "iconKey": "dungeon-door-closed"
+      },
+      {
+        "name": "Metal Door",
+        "count": 2,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Pressure Plate",
+        "count": 4,
+        "iconKey": "pressure-plate"
+      },
+      {
+        "name": "Trap",
+        "count": 4,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Bookshelf",
+        "count": 3,
+        "iconKey": "bookshelf"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 5,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "135"
   },
   {
     "index": "136",
@@ -3566,7 +8479,56 @@
       "hide": 4,
       "snowthistle": 1,
       "arrowvine": 1
-    }
+    },
+    "mapTiles": [
+      "10-B",
+      "11-B",
+      "16-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Large Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Large Metal Corridor",
+        "count": 3,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Trap",
+        "count": 6,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Barrel",
+        "count": 2,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Bookshelf",
+        "count": 1,
+        "iconKey": "bookshelf"
+      },
+      {
+        "name": "Treasure Chest",
+        "count": 1,
+        "iconKey": "treasure-chest"
+      },
+      {
+        "name": "Cave Door",
+        "count": 1,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Dungeon Door",
+        "count": 1,
+        "iconKey": "dungeon-door-closed"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "136"
   },
   {
     "index": "137",
@@ -3590,7 +8552,82 @@
       "metal": 4,
       "hide": 4,
       "random_item": 1
-    }
+    },
+    "mapTiles": [
+      "04-A",
+      "11-B",
+      "12-B",
+      "14-A"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Trap",
+        "count": 5,
+        "iconKey": "bear-trap"
+      },
+      {
+        "name": "Water",
+        "count": 9,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Barrel",
+        "count": 2,
+        "iconKey": "barrels"
+      },
+      {
+        "name": "Barricade",
+        "count": 2,
+        "iconKey": "barricade"
+      },
+      {
+        "name": "Crate",
+        "count": 2,
+        "iconKey": "crate"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 2,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Cave Door",
+        "count": 2,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Large Ice Crystal",
+        "count": 1,
+        "iconKey": "ice-crystal"
+      },
+      {
+        "name": "Dungeon Corridor",
+        "count": 1,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Mast",
+        "count": 1,
+        "iconKey": "mast"
+      },
+      {
+        "name": "Ice",
+        "count": 1,
+        "iconKey": "ice-corridor-small"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 6,
+        "iconKey": "stalagmites"
+      },
+      {
+        "name": "Large Ice",
+        "count": 4,
+        "iconKey": "ice-corridor-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "137"
   },
   {
     "index": "S20",
@@ -3609,7 +8646,39 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [
+      "05-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Log",
+        "count": 1,
+        "iconKey": "log"
+      },
+      {
+        "name": "Snowdrift",
+        "count": 3,
+        "iconKey": "snowdrift"
+      },
+      {
+        "name": "Nest",
+        "count": 2,
+        "iconKey": "nest"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 1,
+        "iconKey": "snow-rock-small"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S20"
   },
   {
     "index": "S21",
@@ -3628,7 +8697,29 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [
+      "11-F"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Metal Corridor",
+        "count": 1,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Control Console",
+        "count": 3,
+        "iconKey": "control-console"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 2,
+        "iconKey": "metal-cabinet"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S21"
   },
   {
     "index": "S22",
@@ -3650,7 +8741,32 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Rubble",
+        "count": 3,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Debris",
+        "count": 5,
+        "iconKey": "debris-small"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 3,
+        "iconKey": "ice-spikes"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S22"
   },
   {
     "index": "S23",
@@ -3669,7 +8785,32 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Large Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 4,
+        "iconKey": "snow-rock-large"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 5,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S23"
   },
   {
     "index": "S24",
@@ -3689,7 +8830,11 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "S24"
   },
   {
     "index": "S25",
@@ -3712,7 +8857,42 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Large Water",
+        "count": 4,
+        "iconKey": "water-large"
+      },
+      {
+        "name": "Rubble",
+        "count": 2,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Water",
+        "count": 2,
+        "iconKey": "water-small"
+      },
+      {
+        "name": "Large Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S25"
   },
   {
     "index": "S26",
@@ -3730,7 +8910,32 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Corridor",
+        "count": 4,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Altar",
+        "count": 4,
+        "iconKey": "altar"
+      },
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 3,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Large Debris",
+        "count": 4,
+        "iconKey": "debris-large"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S26"
   },
   {
     "index": "S27",
@@ -3750,7 +8955,26 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [
+      "11-B",
+      "13-D",
+      "15-B"
+    ],
+    "terrainPieces": [
+      {
+        "name": "Lava",
+        "count": 4,
+        "iconKey": "lava"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 2,
+        "iconKey": "stalagmites"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S27"
   },
   {
     "index": "S28",
@@ -3768,7 +8992,32 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Snow Door",
+        "count": 2,
+        "iconKey": "snow-door"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Ice Pillar",
+        "count": 6,
+        "iconKey": "ice-pillar"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 6,
+        "iconKey": "stalagmites"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S28"
   },
   {
     "index": "S29",
@@ -3788,7 +9037,42 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Damage Trap",
+        "count": 4,
+        "iconKey": "spike-pit-trap"
+      },
+      {
+        "name": "Log",
+        "count": 3,
+        "iconKey": "log"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 3,
+        "iconKey": "snow-rock-small"
+      },
+      {
+        "name": "Tree",
+        "count": 3,
+        "iconKey": "tree"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S29"
   },
   {
     "index": "S30",
@@ -3809,7 +9093,32 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Cave Corridor",
+        "count": 3,
+        "iconKey": "cave-corridor-small"
+      },
+      {
+        "name": "Large Cave Corridor",
+        "count": 2,
+        "iconKey": "cave-corridor-large"
+      },
+      {
+        "name": "Lava",
+        "count": 4,
+        "iconKey": "lava"
+      },
+      {
+        "name": "Glowing Orb",
+        "count": 1,
+        "iconKey": "glowing-orb"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S30"
   },
   {
     "index": "S31",
@@ -3829,7 +9138,37 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Large Snow Corridor",
+        "count": 3,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Snow Corridor",
+        "count": 1,
+        "iconKey": "snow-corridor-small"
+      },
+      {
+        "name": "Ice Spikes",
+        "count": 3,
+        "iconKey": "ice-spikes"
+      },
+      {
+        "name": "Log",
+        "count": 2,
+        "iconKey": "log"
+      },
+      {
+        "name": "Snow Rock",
+        "count": 2,
+        "iconKey": "snow-rock-small"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S31"
   },
   {
     "index": "S32",
@@ -3850,7 +9189,27 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Large Metal Corridor",
+        "count": 2,
+        "iconKey": "metal-corridor-large"
+      },
+      {
+        "name": "Metal Corridor",
+        "count": 1,
+        "iconKey": "metal-corridor-small"
+      },
+      {
+        "name": "Ice",
+        "count": 3,
+        "iconKey": "ice-corridor-small"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S32"
   },
   {
     "index": "S33",
@@ -3871,7 +9230,37 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Dungeon Corridor",
+        "count": 1,
+        "iconKey": "dungeon-corridor-small"
+      },
+      {
+        "name": "Large Dungeon Corridor",
+        "count": 3,
+        "iconKey": "dungeon-corridor-large"
+      },
+      {
+        "name": "Large Snow Corridor",
+        "count": 2,
+        "iconKey": "snow-corridor-large"
+      },
+      {
+        "name": "Rubble",
+        "count": 5,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Metal Cabinet",
+        "count": 3,
+        "iconKey": "metal-cabinet"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S33"
   },
   {
     "index": "S34",
@@ -3892,7 +9281,47 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Metal Door",
+        "count": 2,
+        "iconKey": "metal-door-closed"
+      },
+      {
+        "name": "Lava",
+        "count": 4,
+        "iconKey": "lava"
+      },
+      {
+        "name": "Power Conduit",
+        "count": 4,
+        "iconKey": "power-conduit"
+      },
+      {
+        "name": "Rubble",
+        "count": 4,
+        "iconKey": "rubble"
+      },
+      {
+        "name": "Cave Door",
+        "count": 2,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Nest",
+        "count": 3,
+        "iconKey": "nest"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 3,
+        "iconKey": "stalagmites"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S34"
   },
   {
     "index": "S35",
@@ -3913,7 +9342,27 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [
+      {
+        "name": "Cave Door",
+        "count": 2,
+        "iconKey": "cave-door"
+      },
+      {
+        "name": "Nest",
+        "count": 3,
+        "iconKey": "nest"
+      },
+      {
+        "name": "Stalagmites",
+        "count": 3,
+        "iconKey": "stalagmites"
+      }
+    ],
+    "hasMapImage": true,
+    "mapImageKey": "S35"
   },
   {
     "index": "S36",
@@ -3932,7 +9381,11 @@
     "unlocks": [],
     "lootDeck": {
       "money": 15
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [],
+    "hasMapImage": true,
+    "mapImageKey": "S36"
   },
   {
     "index": "RND",
@@ -3957,6 +9410,10 @@
       "flamefruit": 1,
       "corpsecap": 1,
       "rockroot": 1
-    }
+    },
+    "mapTiles": [],
+    "terrainPieces": [],
+    "hasMapImage": false,
+    "mapImageKey": ""
   }
 ]

@@ -33,16 +33,18 @@ import com.frosthaven.companion.ui.theme.FrostColors
 
 object FrostAssetBitmapCache {
     private val cache = object : LruCache<String, ImageBitmap>(180) {}
+    private val largeMapCache = object : LruCache<String, ImageBitmap>(4) {}
 
     fun load(context: Context, relativePath: String, fallbackRelativePath: String? = null): ImageBitmap? {
-        cache.get(relativePath)?.let { return it }
+        val targetCache = if (relativePath.startsWith("scenario_maps/")) largeMapCache else cache
+        targetCache.get(relativePath)?.let { return it }
         val decoded = decodeAsset(context, "frosthaven/images/$relativePath")
             ?: fallbackRelativePath?.let { fb ->
                 cache.get(fb)?.let { return it }
                 decodeAsset(context, "frosthaven/images/$fb")?.also { cache.put(fb, it) }
             }
         if (decoded != null) {
-            cache.put(relativePath, decoded)
+            targetCache.put(relativePath, decoded)
         }
         return decoded
     }
@@ -427,4 +429,29 @@ fun FullCardLightboxDialog(
             Button(onClick = onDismiss) { Text("Close") }
         },
     )
+}
+
+@Composable
+fun TerrainPieceIcon(
+    iconKey: String,
+    size: Dp = 36.dp,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(8.dp))
+            .background(FrostColors.DeepNight)
+            .border(1.dp, FrostColors.CardBorder, RoundedCornerShape(8.dp))
+            .padding(3.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        FrostAssetImage(
+            relativePath = "terrain/${iconKey.ifBlank { "rubble" }}.webp",
+            fallbackRelativePath = "terrain/rubble.webp",
+            contentDescription = iconKey,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
