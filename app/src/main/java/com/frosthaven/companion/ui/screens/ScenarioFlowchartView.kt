@@ -9,12 +9,15 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +38,8 @@ import androidx.compose.ui.unit.sp
 import com.frosthaven.companion.model.CampaignState
 import com.frosthaven.companion.model.FrosthavenCatalog
 import com.frosthaven.companion.model.ScenarioDef
+import com.frosthaven.companion.ui.components.FoldableCreaseDivider
+import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
 import com.frosthaven.companion.ui.components.MonsterPortraitBadge
 import com.frosthaven.companion.ui.theme.FrostColors
 import kotlin.math.atan2
@@ -167,8 +172,9 @@ fun ScenarioFlowchartView(
     onToggleScenarioStatus: (String, Boolean) -> Unit,
 ) {
     var selectedArc by remember { mutableStateOf(FlowchartArc.MAIN) }
-    var revealLockedNames by remember { mutableStateOf(campaign.showSpoilers) }
-    var inspectedScenarioId by remember { mutableStateOf<String?>(null) }
+    val layout = LocalFrostLayoutInfo.current
+    var revealLockedNames by rememberSaveable { mutableStateOf(campaign.showSpoilers) }
+    var inspectedScenarioId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val arcScenarios = remember(selectedArc, catalog.scenarios) {
         catalog.scenarios.filter { it.flowChartGroup in selectedArc.groups }
@@ -188,8 +194,11 @@ fun ScenarioFlowchartView(
 
     var scale by remember(selectedArc) { mutableFloatStateOf(0.85f) }
     var offset by remember(selectedArc) { mutableStateOf(Offset.Zero) }
+    var boardSetupScenario by remember { mutableStateOf<ScenarioDef?>(null) }
 
     val density = LocalDensity.current
+    val inspectedScenario = inspectedScenarioId?.let { catalog.scenariosByIndex[it] }
+    val showDockedInspector = layout.isMasterDetail && inspectedScenario != null
 
     Column(modifier = Modifier.fillMaxSize()) {
         // Storyline Arc Filter Strip
@@ -249,11 +258,17 @@ fun ScenarioFlowchartView(
             }
         }
 
+        // Main Area: Flowchart Canvas (+ Docked Right-Hand Inspector Panel on Foldables/Tablets)
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        ) {
         // Pannable & Pinch-Zoomable 2D Graph Viewport
         Box(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
+                .weight(if (showDockedInspector) 0.60f else 1f)
+                .fillMaxHeight()
                 .padding(horizontal = 8.dp, vertical = 4.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(Color(0xFF080E14))
@@ -438,154 +453,148 @@ fun ScenarioFlowchartView(
                 }
             }
         }
-    }
 
-    var boardSetupScenario by remember { mutableStateOf<ScenarioDef?>(null) }
+        // Docked Right-Hand Inspector Panel on Foldables & Tablets
+        if (showDockedInspector && inspectedScenario != null) {
+            FoldableCreaseDivider(gap = layout.creaseGap)
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier
+                    .weight(0.40f)
+                    .fillMaxHeight()
+                    .padding(end = 8.dp, top = 4.dp, bottom = 4.dp),
+            ) {
+                val sc = inspectedScenario
+                val isDone = sc.index in campaign.completedScenarios
+                val isUnlocked = sc.initial || sc.index in campaign.unlockedScenarios
+                val parents = unlockedByMap[sc.index].orEmpty()
+                val children = sc.unlocks.mapNotNull { catalog.scenariosByIndex[it] }
 
-    // Node Inspector Dialog
-    inspectedScenarioId?.let { scId ->
-        val sc = catalog.scenariosByIndex[scId]
-        if (sc != null) {
-            val isDone = sc.index in campaign.completedScenarios
-            val isUnlocked = sc.initial || sc.index in campaign.unlockedScenarios
-            val parents = unlockedByMap[sc.index].orEmpty()
-            val children = sc.unlocks.mapNotNull { catalog.scenariosByIndex[it] }
-
-            AlertDialog(
-                onDismissRequest = { inspectedScenarioId = null },
-                containerColor = FrostColors.SlateSurface,
-                title = {
-                    Column {
-                        Text(
-                            "#${sc.index} • ${sc.flowChartGroup.replace("-", " ").uppercase()}" +
-                                if (sc.gridLocation.isNotBlank()) " • Map ${sc.gridLocation}" else "",
-                            fontSize = 11.sp,
-                            color = FrostColors.IceCyan,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            if (isDone || isUnlocked || revealLockedNames) sc.name else "Locked Scenario #${sc.index}",
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                    }
-                },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            "Status: ${if (isDone) "Completed ✓" else if (isUnlocked) "Unlocked" else "Locked"}  •  Complexity ${sc.complexity}",
-                            fontSize = 12.sp,
-                            color = if (isDone) FrostColors.PineGreen else FrostColors.HearthGold,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-
-                        if (sc.hasMapImage || sc.mapTiles.isNotEmpty() || sc.terrainPieces.isNotEmpty()) {
-                            OutlinedButton(
-                                onClick = {
-                                    inspectedScenarioId = null
-                                    boardSetupScenario = sc
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                border = BorderStroke(1.dp, FrostColors.IceCyan.copy(alpha = 0.7f)),
-                            ) {
-                                Icon(Icons.Default.Map, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = buildString {
-                                        append("Map & Pieces")
-                                        if (sc.mapTiles.isNotEmpty()) append(" (${sc.mapTiles.size} tiles")
-                                        if (sc.terrainPieces.isNotEmpty()) {
-                                            append(if (sc.mapTiles.isNotEmpty()) ", ${sc.terrainPieces.size} terrain)" else " (${sc.terrainPieces.size} terrain)")
-                                        } else if (sc.mapTiles.isNotEmpty()) {
-                                            append(")")
-                                        }
-                                    },
-                                    fontSize = 12.sp,
-                                    color = FrostColors.IceCyan,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "#${sc.index} • ${sc.flowChartGroup.replace("-", " ").uppercase()}" +
+                                    if (sc.gridLocation.isNotBlank()) " • Map ${sc.gridLocation}" else "",
+                                fontSize = 11.sp,
+                                color = FrostColors.IceCyan,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                if (isDone || isUnlocked || revealLockedNames) sc.name else "Locked Scenario #${sc.index}",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = FrostColors.TextPrimary,
+                            )
                         }
-
-                        if (sc.monsters.isNotEmpty()) {
-                            Text("MONSTERS (${sc.monsters.size})", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(sc.monsters.distinct()) { mid ->
-                                    val mdef = catalog.monstersById[mid]
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(56.dp)) {
-                                        MonsterPortraitBadge(mid, isBoss = mdef?.isBoss == true, size = 38.dp)
-                                        Text(
-                                            mdef?.name ?: mid,
-                                            fontSize = 9.sp,
-                                            color = FrostColors.TextSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        if (parents.isNotEmpty()) {
-                            Text("UNLOCKED BY", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                items(parents, key = { it.index }) { p ->
-                                    AssistChip(
-                                        onClick = { inspectedScenarioId = p.index },
-                                        label = { Text("#${p.index}", fontSize = 11.sp) },
-                                    )
-                                }
-                            }
-                        }
-
-                        if (children.isNotEmpty()) {
-                            Text("UNLOCKS ON COMPLETION", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                items(children, key = { it.index }) { c ->
-                                    AssistChip(
-                                        onClick = { inspectedScenarioId = c.index },
-                                        label = { Text("→ #${c.index}", fontSize = 11.sp) },
-                                    )
-                                }
-                            }
-                        }
-
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(
-                                onClick = { onToggleScenarioStatus(sc.index, false) },
-                                modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                            ) {
-                                Text(if (isUnlocked) "Lock" else "Unlock", fontSize = 12.sp)
-                            }
-                            FilledTonalButton(
-                                onClick = { onToggleScenarioStatus(sc.index, true) },
-                                modifier = Modifier.weight(1.2f),
-                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                            ) {
-                                Text(if (isDone) "Uncomplete" else "Mark Done", fontSize = 12.sp, color = FrostColors.PineGreen)
-                            }
+                        IconButton(
+                            onClick = { inspectedScenarioId = null },
+                            modifier = Modifier.size(30.dp),
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = "Close inspector", tint = FrostColors.TextMuted, modifier = Modifier.size(18.dp))
                         }
                     }
-                },
-                confirmButton = {
+
+                    ScenarioInspectorBody(
+                        sc = sc,
+                        catalog = catalog,
+                        isDone = isDone,
+                        isUnlocked = isUnlocked,
+                        parents = parents,
+                        children = children,
+                        onOpenBoardSetup = { boardSetupScenario = sc },
+                        onInspectOther = { inspectedScenarioId = it },
+                        onToggleScenarioStatus = onToggleScenarioStatus,
+                    )
+
+                    Spacer(Modifier.height(4.dp))
+
                     Button(
                         onClick = {
                             inspectedScenarioId = null
                             onPlayScenario(sc.index)
                         },
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Play in Tracker")
                     }
-                },
-                dismissButton = {
-                    TextButton(onClick = { inspectedScenarioId = null }) { Text("Close") }
-                },
-            )
+                }
+            }
         }
+        }
+    }
+
+    // Node Inspector Modal Dialog (Compact Phones only; Foldables/Tablets use Docked Panel above)
+    if (!layout.isMasterDetail && inspectedScenario != null) {
+        val sc = inspectedScenario
+        val isDone = sc.index in campaign.completedScenarios
+        val isUnlocked = sc.initial || sc.index in campaign.unlockedScenarios
+        val parents = unlockedByMap[sc.index].orEmpty()
+        val children = sc.unlocks.mapNotNull { catalog.scenariosByIndex[it] }
+
+        AlertDialog(
+            onDismissRequest = { inspectedScenarioId = null },
+            containerColor = FrostColors.SlateSurface,
+            title = {
+                Column {
+                    Text(
+                        "#${sc.index} • ${sc.flowChartGroup.replace("-", " ").uppercase()}" +
+                            if (sc.gridLocation.isNotBlank()) " • Map ${sc.gridLocation}" else "",
+                        fontSize = 11.sp,
+                        color = FrostColors.IceCyan,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        if (isDone || isUnlocked || revealLockedNames) sc.name else "Locked Scenario #${sc.index}",
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                }
+            },
+            text = {
+                ScenarioInspectorBody(
+                    sc = sc,
+                    catalog = catalog,
+                    isDone = isDone,
+                    isUnlocked = isUnlocked,
+                    parents = parents,
+                    children = children,
+                    onOpenBoardSetup = {
+                        inspectedScenarioId = null
+                        boardSetupScenario = sc
+                    },
+                    onInspectOther = { inspectedScenarioId = it },
+                    onToggleScenarioStatus = onToggleScenarioStatus,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        inspectedScenarioId = null
+                        onPlayScenario(sc.index)
+                    },
+                ) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Play in Tracker")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { inspectedScenarioId = null }) { Text("Close") }
+            },
+        )
     }
 
     boardSetupScenario?.let { sc ->
@@ -596,6 +605,117 @@ fun ScenarioFlowchartView(
             partySize = activePartyCount,
             onDismiss = { boardSetupScenario = null },
         )
+    }
+}
+
+@Composable
+private fun ScenarioInspectorBody(
+    sc: ScenarioDef,
+    catalog: FrosthavenCatalog,
+    isDone: Boolean,
+    isUnlocked: Boolean,
+    parents: List<ScenarioDef>,
+    children: List<ScenarioDef>,
+    onOpenBoardSetup: () -> Unit,
+    onInspectOther: (String) -> Unit,
+    onToggleScenarioStatus: (String, Boolean) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            "Status: ${if (isDone) "Completed ✓" else if (isUnlocked) "Unlocked" else "Locked"}  •  Complexity ${sc.complexity}",
+            fontSize = 12.sp,
+            color = if (isDone) FrostColors.PineGreen else FrostColors.HearthGold,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        if (sc.hasMapImage || sc.mapTiles.isNotEmpty() || sc.terrainPieces.isNotEmpty()) {
+            OutlinedButton(
+                onClick = onOpenBoardSetup,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                border = BorderStroke(1.dp, FrostColors.IceCyan.copy(alpha = 0.7f)),
+            ) {
+                Icon(Icons.Default.Map, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = buildString {
+                        append("Map & Pieces")
+                        if (sc.mapTiles.isNotEmpty()) append(" (${sc.mapTiles.size} tiles")
+                        if (sc.stages.size > 1) {
+                            append(if (sc.mapTiles.isNotEmpty()) ", ${sc.stages.size} stages)" else " (${sc.stages.size} stages)")
+                        } else if (sc.terrainPieces.isNotEmpty()) {
+                            append(if (sc.mapTiles.isNotEmpty()) ", ${sc.terrainPieces.size} terrain)" else " (${sc.terrainPieces.size} terrain)")
+                        } else if (sc.mapTiles.isNotEmpty()) {
+                            append(")")
+                        }
+                    },
+                    fontSize = 12.sp,
+                    color = FrostColors.IceCyan,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        if (sc.monsters.isNotEmpty()) {
+            Text("MONSTERS (${sc.monsters.size})", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(sc.monsters.distinct()) { mid ->
+                    val mdef = catalog.monstersById[mid]
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(56.dp)) {
+                        MonsterPortraitBadge(mid, isBoss = mdef?.isBoss == true, size = 38.dp)
+                        Text(
+                            mdef?.name ?: mid,
+                            fontSize = 9.sp,
+                            color = FrostColors.TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+
+        if (parents.isNotEmpty()) {
+            Text("UNLOCKED BY", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(parents, key = { it.index }) { p ->
+                    AssistChip(
+                        onClick = { onInspectOther(p.index) },
+                        label = { Text("#${p.index}", fontSize = 11.sp) },
+                    )
+                }
+            }
+        }
+
+        if (children.isNotEmpty()) {
+            Text("UNLOCKS ON COMPLETION", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(children, key = { it.index }) { c ->
+                    AssistChip(
+                        onClick = { onInspectOther(c.index) },
+                        label = { Text("→ #${c.index}", fontSize = 11.sp) },
+                    )
+                }
+            }
+        }
+
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { onToggleScenarioStatus(sc.index, false) },
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+            ) {
+                Text(if (isUnlocked) "Lock" else "Unlock", fontSize = 12.sp)
+            }
+            FilledTonalButton(
+                onClick = { onToggleScenarioStatus(sc.index, true) },
+                modifier = Modifier.weight(1.2f),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+            ) {
+                Text(if (isDone) "Uncomplete" else "Mark Done", fontSize = 12.sp, color = FrostColors.PineGreen)
+            }
+        }
     }
 }
 

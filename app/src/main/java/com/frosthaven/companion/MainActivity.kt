@@ -1,22 +1,33 @@
 package com.frosthaven.companion
 
+import android.app.Activity
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.BrightnessHigh
+import androidx.compose.material.icons.filled.BrightnessLow
 import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.frosthaven.companion.ui.components.ContextualHelpSheet
+import com.frosthaven.companion.ui.components.FrostLayoutInfo
+import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
+import com.frosthaven.companion.ui.components.classifyWindowWidth
 import com.frosthaven.companion.ui.screens.CampaignScreen
 import com.frosthaven.companion.ui.screens.DecksScreen
 import com.frosthaven.companion.ui.screens.IntroGuideScreen
@@ -50,15 +61,39 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
     val appState by viewModel.state.collectAsState()
-    var currentDest by remember { mutableStateOf(AppDestination.TRACKER) }
-    var setupStep by remember {
-        mutableStateOf(if (appState.hasCompletedOnboarding) SetupFlowStep.NONE else SetupFlowStep.INTRO)
+    var currentDestName by rememberSaveable { mutableStateOf(AppDestination.TRACKER.name) }
+    var setupStepName by rememberSaveable {
+        mutableStateOf(
+            if (appState.hasCompletedOnboarding) SetupFlowStep.NONE.name else SetupFlowStep.INTRO.name,
+        )
+    }
+    var keepScreenAwake by rememberSaveable { mutableStateOf(false) }
+
+    val currentDest = remember(currentDestName) {
+        runCatching { AppDestination.valueOf(currentDestName) }.getOrDefault(AppDestination.TRACKER)
+    }
+    val setupStep = remember(setupStepName) {
+        runCatching { SetupFlowStep.valueOf(setupStepName) }.getOrDefault(SetupFlowStep.NONE)
+    }
+
+    // Apply Keep Screen Awake flag for tabletop play on tablets & foldables
+    val context = LocalContext.current
+    DisposableEffect(keepScreenAwake) {
+        val window = (context as? Activity)?.window
+        if (keepScreenAwake) {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
     }
 
     // Re-enter onboarding automatically when progress is reset
     LaunchedEffect(appState.hasCompletedOnboarding) {
         if (!appState.hasCompletedOnboarding && setupStep == SetupFlowStep.NONE) {
-            setupStep = SetupFlowStep.INTRO
+            setupStepName = SetupFlowStep.INTRO.name
         }
     }
 
@@ -73,80 +108,167 @@ private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
         }
     }
 
-    Scaffold(
-        containerColor = FrostColors.DeepNight,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
-            if (setupStep == SetupFlowStep.NONE) {
-                NavigationBar(
-                    containerColor = FrostColors.SlateSurface,
-                    contentColor = FrostColors.TextPrimary,
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FrostColors.DeepNight),
+    ) {
+        val layoutInfo = remember(maxWidth) {
+            FrostLayoutInfo(
+                widthDp = maxWidth,
+                widthClass = classifyWindowWidth(maxWidth.value.toInt()),
+            )
+        }
+        val useNavRail = layoutInfo.isMediumOrWider && setupStep == SetupFlowStep.NONE
+
+        CompositionLocalProvider(LocalFrostLayoutInfo provides layoutInfo) {
+            Scaffold(
+                containerColor = FrostColors.DeepNight,
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                bottomBar = {
+                    if (setupStep == SetupFlowStep.NONE && !useNavRail) {
+                        NavigationBar(
+                            containerColor = FrostColors.SlateSurface,
+                            contentColor = FrostColors.TextPrimary,
+                        ) {
+                            AppDestination.entries.forEach { dest ->
+                                NavigationBarItem(
+                                    selected = currentDest == dest,
+                                    onClick = { currentDestName = dest.name },
+                                    icon = { Icon(dest.icon, contentDescription = dest.label) },
+                                    label = { Text(dest.label) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = FrostColors.IceCyan,
+                                        selectedTextColor = FrostColors.IceCyan,
+                                        indicatorColor = FrostColors.IceCyan.copy(alpha = 0.16f),
+                                        unselectedIconColor = FrostColors.TextMuted,
+                                        unselectedTextColor = FrostColors.TextMuted,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                },
+            ) { innerPadding ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
                 ) {
-                    AppDestination.entries.forEach { dest ->
-                        NavigationBarItem(
-                            selected = currentDest == dest,
-                            onClick = { currentDest = dest },
-                            icon = { Icon(dest.icon, contentDescription = dest.label) },
-                            label = { Text(dest.label) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = FrostColors.IceCyan,
-                                selectedTextColor = FrostColors.IceCyan,
-                                indicatorColor = FrostColors.IceCyan.copy(alpha = 0.16f),
-                                unselectedIconColor = FrostColors.TextMuted,
-                                unselectedTextColor = FrostColors.TextMuted,
-                            ),
+                    if (useNavRail) {
+                        NavigationRail(
+                            containerColor = FrostColors.SlateSurface,
+                            contentColor = FrostColors.TextPrimary,
+                            modifier = Modifier.fillMaxHeight(),
+                        ) {
+                            Spacer(Modifier.height(12.dp))
+                            AppDestination.entries.forEach { dest ->
+                                NavigationRailItem(
+                                    selected = currentDest == dest,
+                                    onClick = { currentDestName = dest.name },
+                                    icon = { Icon(dest.icon, contentDescription = dest.label) },
+                                    label = { Text(dest.label, fontSize = 11.sp) },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = FrostColors.IceCyan,
+                                        selectedTextColor = FrostColors.IceCyan,
+                                        indicatorColor = FrostColors.IceCyan.copy(alpha = 0.16f),
+                                        unselectedIconColor = FrostColors.TextMuted,
+                                        unselectedTextColor = FrostColors.TextMuted,
+                                    ),
+                                )
+                            }
+                            Spacer(Modifier.weight(1f))
+                            // Tabletop Keep-Screen-Awake toggle at bottom of rail
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.padding(bottom = 12.dp),
+                            ) {
+                                IconButton(onClick = { keepScreenAwake = !keepScreenAwake }) {
+                                    Icon(
+                                        imageVector = if (keepScreenAwake) Icons.Default.BrightnessHigh else Icons.Default.BrightnessLow,
+                                        contentDescription = if (keepScreenAwake) "Screen awake ON" else "Screen awake OFF",
+                                        tint = if (keepScreenAwake) FrostColors.HearthGold else FrostColors.TextMuted,
+                                    )
+                                }
+                                Text(
+                                    text = if (keepScreenAwake) "Awake" else "Sleep",
+                                    fontSize = 10.sp,
+                                    color = if (keepScreenAwake) FrostColors.HearthGold else FrostColors.TextMuted,
+                                )
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .width(1.dp)
+                                .background(FrostColors.CardBorder),
                         )
                     }
-                }
-            }
-        },
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
-            when (setupStep) {
-                SetupFlowStep.INTRO -> IntroGuideScreen(
-                    isFirstTime = !appState.hasCompletedOnboarding,
-                    onContinueToPartySetup = { setupStep = SetupFlowStep.PARTY_SETUP },
-                    onSkipOrClose = {
-                        if (!appState.hasCompletedOnboarding) {
-                            viewModel.completeOnboarding()
+
+                    // Provide inner content width (minus NavigationRail) to child screens
+                    BoxWithConstraints(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                    ) {
+                        val contentLayout = remember(maxWidth) {
+                            FrostLayoutInfo(
+                                widthDp = maxWidth,
+                                widthClass = classifyWindowWidth(maxWidth.value.toInt()),
+                            )
                         }
-                        setupStep = SetupFlowStep.NONE
-                    },
-                    onOpenQuickRule = { viewModel.openHelp(it) },
-                )
-                SetupFlowStep.PARTY_SETUP -> PartySetupScreen(
-                    catalog = viewModel.catalog,
-                    initialCampaignName = appState.campaign.campaignName,
-                    initialHeroes = appState.campaign.characters,
-                    initialScenarioIndex = appState.tracker.scenarioIndex,
-                    showSpoilersInitially = appState.campaign.showSpoilers,
-                    isFirstTime = !appState.hasCompletedOnboarding,
-                    onBack = {
-                        setupStep = if (!appState.hasCompletedOnboarding) SetupFlowStep.INTRO else SetupFlowStep.NONE
-                    },
-                    onCompleteSetup = { name, heroes, scenarioIdx ->
-                        viewModel.applyPartySetup(name, heroes, scenarioIdx)
-                        currentDest = AppDestination.TRACKER
-                        setupStep = SetupFlowStep.NONE
-                    },
-                )
-                SetupFlowStep.NONE -> when (currentDest) {
-                    AppDestination.TRACKER -> TrackerScreen(
-                        viewModel = viewModel,
-                        onJumpToDecks = { currentDest = AppDestination.DECKS },
-                    )
-                    AppDestination.DECKS -> DecksScreen(viewModel = viewModel)
-                    AppDestination.RULES -> RulesScreen(viewModel = viewModel)
-                    AppDestination.CAMPAIGN -> CampaignScreen(
-                        viewModel = viewModel,
-                        onPlayScenarioInTracker = { currentDest = AppDestination.TRACKER },
-                        onOpenIntro = { setupStep = SetupFlowStep.INTRO },
-                        onOpenPartySetup = { setupStep = SetupFlowStep.PARTY_SETUP },
-                    )
+                        CompositionLocalProvider(LocalFrostLayoutInfo provides contentLayout) {
+                            when (setupStep) {
+                                SetupFlowStep.INTRO -> IntroGuideScreen(
+                                    isFirstTime = !appState.hasCompletedOnboarding,
+                                    onContinueToPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
+                                    onSkipOrClose = {
+                                        if (!appState.hasCompletedOnboarding) {
+                                            viewModel.completeOnboarding()
+                                        }
+                                        setupStepName = SetupFlowStep.NONE.name
+                                    },
+                                    onOpenQuickRule = { viewModel.openHelp(it) },
+                                )
+                                SetupFlowStep.PARTY_SETUP -> PartySetupScreen(
+                                    catalog = viewModel.catalog,
+                                    initialCampaignName = appState.campaign.campaignName,
+                                    initialHeroes = appState.campaign.characters,
+                                    initialScenarioIndex = appState.tracker.scenarioIndex,
+                                    showSpoilersInitially = appState.campaign.showSpoilers,
+                                    isFirstTime = !appState.hasCompletedOnboarding,
+                                    onBack = {
+                                        setupStepName = if (!appState.hasCompletedOnboarding) {
+                                            SetupFlowStep.INTRO.name
+                                        } else {
+                                            SetupFlowStep.NONE.name
+                                        }
+                                    },
+                                    onCompleteSetup = { name, heroes, scenarioIdx ->
+                                        viewModel.applyPartySetup(name, heroes, scenarioIdx)
+                                        currentDestName = AppDestination.TRACKER.name
+                                        setupStepName = SetupFlowStep.NONE.name
+                                    },
+                                )
+                                SetupFlowStep.NONE -> when (currentDest) {
+                                    AppDestination.TRACKER -> TrackerScreen(
+                                        viewModel = viewModel,
+                                        keepScreenAwake = keepScreenAwake,
+                                        onToggleKeepScreenAwake = { keepScreenAwake = !keepScreenAwake },
+                                        onJumpToDecks = { currentDestName = AppDestination.DECKS.name },
+                                    )
+                                    AppDestination.DECKS -> DecksScreen(viewModel = viewModel)
+                                    AppDestination.RULES -> RulesScreen(viewModel = viewModel)
+                                    AppDestination.CAMPAIGN -> CampaignScreen(
+                                        viewModel = viewModel,
+                                        onPlayScenarioInTracker = { currentDestName = AppDestination.TRACKER.name },
+                                        onOpenIntro = { setupStepName = SetupFlowStep.INTRO.name },
+                                        onOpenPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
