@@ -243,4 +243,120 @@ object FrosthavenRulesEngine {
         }
         return LootDeckState(drawPile = cards.shuffled(rng), drawnPile = emptyList())
     }
+
+    /**
+     * Builds initial monster groups for Stage 1 (Start) of a scenario,
+     * automatically selecting Normal/Elite/Boss standees for the exact party size (2P/3P/4P).
+     * Falls back to 1 standee per scenario monster when no room spawn table exists (e.g. Random Dungeon).
+     */
+    fun buildInitialMonsterGroupsForScenario(
+        scenario: ScenarioDef,
+        catalog: FrosthavenCatalog,
+        scenarioLevel: Int,
+        partySize: Int,
+        rng: Random = Random.Default,
+    ): List<ActiveMonsterGroup> {
+        val effectiveParty = partySize.coerceIn(2, 4)
+        val startStage = scenario.stages.firstOrNull()
+        if (startStage != null && startStage.spawns.isNotEmpty()) {
+            val (groups, count) = mergeStageSpawnsIntoGroups(
+                existing = emptyList(),
+                stage = startStage,
+                catalog = catalog,
+                scenarioLevel = scenarioLevel,
+                partySize = effectiveParty,
+                rng = rng,
+            )
+            if (count > 0) return groups
+        }
+        return scenario.monsters.take(6).mapNotNull { mid ->
+            val def = catalog.monstersById[mid] ?: return@mapNotNull null
+            val deckIds = catalog.monsterDecks[def.deckId]?.map { it.id }?.shuffled(rng).orEmpty()
+            val tier = if (def.isBoss) MonsterTier.BOSS else MonsterTier.NORMAL
+            val hp = def.statFor(tier, scenarioLevel).evaluateHp(effectiveParty)
+            ActiveMonsterGroup(
+                monsterId = mid,
+                standees = listOf(MonsterStandeeState(1, tier, hp, hp)),
+                remainingCardIds = deckIds,
+            )
+        }
+    }
+
+    /**
+     * Spawns all enemies (and allies) defined for a scenario stage for the given party size (2P/3P/4P),
+     * merging into existing monster groups with the lowest unused standee numbers.
+     */
+    fun mergeStageSpawnsIntoGroups(
+        existing: List<ActiveMonsterGroup>,
+        stage: ScenarioStageDef,
+        catalog: FrosthavenCatalog,
+        scenarioLevel: Int,
+        partySize: Int,
+        rng: Random = Random.Default,
+    ): Pair<List<ActiveMonsterGroup>, Int> {
+        val effectiveParty = partySize.coerceIn(2, 4)
+        val mutableGroups = existing.toMutableList()
+        var spawnedCount = 0
+
+        for (spawn in stage.spawns) {
+            val tier = spawn.tierForPartySize(effectiveParty) ?: continue
+            val def = catalog.monstersById[spawn.monsterId] ?: continue
+            val hp = def.statFor(tier, scenarioLevel).evaluateHp(effectiveParty)
+
+            val existingIdx = mutableGroups.indexOfFirst { it.monsterId == spawn.monsterId }
+            if (existingIdx >= 0) {
+                val grp = mutableGroups[existingIdx]
+                val usedNums = grp.standees.map { it.number }.toSet()
+                val limit = maxOf(def.count, usedNums.size + 4, 12)
+                val nextNum = (1..limit).firstOrNull { it !in usedNums } ?: (usedNums.maxOrNull()?.plus(1) ?: 1)
+                val nextStandee = MonsterStandeeState(nextNum, tier, hp, hp)
+                mutableGroups[existingIdx] = grp.copy(
+                    standees = (grp.standees + nextStandee).sortedBy { it.number },
+                )
+            } else {
+                val deckIds = catalog.monsterDecks[def.deckId]?.map { it.id }?.shuffled(rng).orEmpty()
+                mutableGroups.add(
+                    ActiveMonsterGroup(
+                        monsterId = spawn.monsterId,
+                        standees = listOf(MonsterStandeeState(1, tier, hp, hp)),
+                        remainingCardIds = deckIds,
+                    ),
+                )
+            }
+            spawnedCount++
+        }
+
+        return mutableGroups to spawnedCount
+    }
+
+    /**
+     * Human-readable per-monster spawn summary for a stage at the given party size.
+     * Example: ["Algox Archer: 1 Elite, 2 Normal", "Algox Guard: 1 Elite, 2 Normal"]
+     */
+    fun summarizeStageSpawns(
+        stage: ScenarioStageDef,
+        catalog: FrosthavenCatalog,
+        partySize: Int,
+    ): List<String> {
+        val effectiveParty = partySize.coerceIn(2, 4)
+        val grouped = linkedMapOf<String, MutableList<Pair<MonsterTier, Boolean>>>()
+        for (sp in stage.spawns) {
+            val tier = sp.tierForPartySize(effectiveParty) ?: continue
+            grouped.getOrPut(sp.monsterId) { mutableListOf() }.add(tier to sp.isAlly)
+        }
+        return grouped.map { (mid, entries) ->
+            val name = catalog.monstersById[mid]?.name ?: mid
+            val isAlly = entries.any { it.second }
+            val bosses = entries.count { it.first == MonsterTier.BOSS }
+            val elites = entries.count { it.first == MonsterTier.ELITE }
+            val normals = entries.count { it.first == MonsterTier.NORMAL }
+            val parts = buildList {
+                if (bosses > 0) add("$bosses Boss")
+                if (elites > 0) add("$elites Elite")
+                if (normals > 0) add("$normals Normal")
+            }.joinToString(", ")
+            val suffix = if (isAlly) " (Ally)" else ""
+            "$name$suffix: $parts"
+        }
+    }
 }

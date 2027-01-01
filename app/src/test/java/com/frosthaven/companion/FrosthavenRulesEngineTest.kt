@@ -278,4 +278,58 @@ class FrosthavenRulesEngineTest {
         val s20 = byIndex["S20"]!!
         assertTrue(s20.terrainPieces.any { it.name == "Snowdrift" && it.count == 3 })
     }
+
+    @Test
+    fun partySizeAutoSpawnAndNextStageRevealsWorkAccurately() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val assetsDir = java.io.File("src/main/assets/frosthaven")
+        val catalog = FrosthavenCatalog(
+            characters = json.decodeFromString(java.io.File(assetsDir, "characters.json").readText()),
+            monsters = json.decodeFromString(java.io.File(assetsDir, "monsters.json").readText()),
+            monsterDecks = json.decodeFromString(java.io.File(assetsDir, "monster_decks.json").readText()),
+            scenarios = json.decodeFromString(java.io.File(assetsDir, "scenarios.json").readText()),
+            buildings = json.decodeFromString(java.io.File(assetsDir, "buildings.json").readText()),
+            battleGoals = json.decodeFromString(java.io.File(assetsDir, "battle_goals.json").readText()),
+            items = json.decodeFromString(java.io.File(assetsDir, "items.json").readText()),
+            eventTemplates = json.decodeFromString(java.io.File(assetsDir, "events.json").readText()),
+            rulesGuide = json.decodeFromString(java.io.File(assetsDir, "rules_guide.json").readText()),
+        )
+
+        val secMapsDir = java.io.File(assetsDir, "images/section_maps")
+        assertTrue("Expected >= 250 cropped section maps", (secMapsDir.listFiles()?.size ?: 0) >= 250)
+
+        // Scenario #1 (A Town in Flames): verify 2P vs 3P vs 4P Stage 1 spawns
+        val s1 = catalog.scenariosByIndex["1"]!!
+        assertEquals(2, s1.stages.size)
+
+        val groups2p = FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(s1, catalog, scenarioLevel = 1, partySize = 2, rng = Random(1))
+        val priest2p = groups2p.first { it.monsterId == "algox-priest" }
+        assertEquals(MonsterTier.NORMAL, priest2p.standees.single().tier)
+        assertEquals(1, groups2p.first { it.monsterId == "algox-archer" }.standees.size)
+
+        val groups3p = FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(s1, catalog, scenarioLevel = 1, partySize = 3, rng = Random(1))
+        val priest3p = groups3p.first { it.monsterId == "algox-priest" }
+        assertEquals(MonsterTier.ELITE, priest3p.standees.single().tier)
+
+        val groups4p = FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(s1, catalog, scenarioLevel = 1, partySize = 4, rng = Random(1))
+        assertEquals(2, groups4p.first { it.monsterId == "algox-archer" }.standees.size)
+
+        // Reveal Stage 2 (Door 1 -> §5.3) for 3P and verify standees merge without duplicate standee numbers
+        val stage2 = s1.stages[1]
+        assertEquals("section_maps/5_3.webp", stage2.mapImagePath)
+        assertTrue(java.io.File(assetsDir, "images/${stage2.mapImagePath}").exists())
+
+        val (merged3p, addedCount) = FrosthavenRulesEngine.mergeStageSpawnsIntoGroups(
+            existing = groups3p,
+            stage = stage2,
+            catalog = catalog,
+            scenarioLevel = 1,
+            partySize = 3,
+            rng = Random(2),
+        )
+        assertEquals(10, addedCount)
+        for (grp in merged3p) {
+            assertEquals("No duplicate standee numbers in ${grp.monsterId}", grp.standees.size, grp.standees.map { it.number }.toSet().size)
+        }
+    }
 }
