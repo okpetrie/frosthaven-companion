@@ -35,14 +35,32 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Build APK (Signed Release if secrets configured, else Debug)
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            echo "Building signed Release APK..."
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
+            export RELEASE_STORE_FILE="$RUNNER_TEMP/release-keystore.jks"
+            ./gradlew assembleRelease --no-daemon
+            echo "APK_PATH=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
+            echo "APK_VARIANT=release" >> "$GITHUB_ENV"
+          else
+            echo "Release keystore secrets not set; building Debug APK..."
+            ./gradlew assembleDebug --no-daemon
+            echo "APK_PATH=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
+            echo "APK_VARIANT=debug" >> "$GITHUB_ENV"
+          fi
 
-      - name: Upload debug APK artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: frosthaven-companion-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: frosthaven-companion-${{ env.APK_VARIANT }}-apk
+          path: ${{ env.APK_PATH }}
           if-no-files-found: error
 
       - name: Upload test report on failure
@@ -58,7 +76,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          cp app/build/outputs/apk/debug/app-debug.apk "frosthaven-companion-${TAG}-debug.apk"
-          gh release create "$TAG" "frosthaven-companion-${TAG}-debug.apk" \
+          OUT_APK="frosthaven-companion-${TAG}-${APK_VARIANT}.apk"
+          cp "$APK_PATH" "$OUT_APK"
+          gh release create "$TAG" "$OUT_APK" \
             --title "Frosthaven Companion ${TAG}" \
             --generate-notes

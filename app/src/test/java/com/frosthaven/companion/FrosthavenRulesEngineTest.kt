@@ -242,4 +242,40 @@ class FrosthavenRulesEngineTest {
         )
         assertTrue(xpAns.headline.contains("210 XP"))
     }
+
+    @Test
+    fun scenarioBoardSetupTilesTerrainAndMapsAreBundled() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val assetsDir = java.io.File("src/main/assets/frosthaven")
+        val scenarios = json.decodeFromString<List<ScenarioDef>>(java.io.File(assetsDir, "scenarios.json").readText())
+        val byIndex = scenarios.associateBy { it.index }
+
+        val terrainDir = java.io.File(assetsDir, "images/terrain")
+        val mapsDir = java.io.File(assetsDir, "images/scenario_maps")
+        assertTrue("Expected >= 50 terrain icons", (terrainDir.listFiles()?.size ?: 0) >= 50)
+        assertTrue("Expected >= 150 scenario placement maps", (mapsDir.listFiles()?.size ?: 0) >= 150)
+
+        // All campaign and solo scenarios (158 total) must have a bundled placement map file
+        val mapped = scenarios.filter { it.category != "random" }
+        assertEquals(158, mapped.size)
+        for (sc in mapped) {
+            assertTrue("Scenario ${sc.index} should have hasMapImage=true", sc.hasMapImage)
+            val mapFile = java.io.File(mapsDir, "${sc.resolvedMapImageKey}.webp")
+            assertTrue("Missing map image file ${mapFile.name} for scenario ${sc.index}", mapFile.exists())
+        }
+
+        // Verify Scenario #1 (A Town in Flames) tiles and terrain pieces
+        val s1 = byIndex["1"]!!
+        assertTrue(s1.mapTiles.containsAll(listOf("09-A", "13-A", "13-C")))
+        assertTrue(s1.terrainPieces.any { it.name == "Snow Door" && it.count == 1 })
+        assertTrue(s1.terrainPieces.any { it.name == "Rubble" && it.count == 6 })
+        assertTrue(s1.terrainPieces.any { it.name == "Log" && it.count == 1 })
+
+        // Verify Scenario #135 (Belara's Keep) and Solo S20
+        val s135 = byIndex["135"]!!
+        assertTrue(s135.mapTiles.containsAll(listOf("04-A", "06-B", "12-B")))
+        assertTrue(s135.terrainPieces.any { it.name == "Pressure Plate" && it.count == 4 })
+        val s20 = byIndex["S20"]!!
+        assertTrue(s20.terrainPieces.any { it.name == "Snowdrift" && it.count == 3 })
+    }
 }

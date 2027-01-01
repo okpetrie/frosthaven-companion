@@ -104,6 +104,13 @@ data class MonsterAbilityCard(
 )
 
 @Serializable
+data class TerrainPieceDef(
+    val name: String,
+    val count: Int = 1,
+    val iconKey: String = "",
+)
+
+@Serializable
 data class ScenarioDef(
     val index: String,
     val name: String,
@@ -117,7 +124,14 @@ data class ScenarioDef(
     val allies: List<String> = emptyList(),
     val unlocks: List<String> = emptyList(),
     val lootDeck: Map<String, Int> = emptyMap(),
-)
+    val mapTiles: List<String> = emptyList(),
+    val terrainPieces: List<TerrainPieceDef> = emptyList(),
+    val hasMapImage: Boolean = false,
+    val mapImageKey: String = "",
+) {
+    val resolvedMapImageKey: String
+        get() = mapImageKey.ifBlank { index }
+}
 
 @Serializable
 data class BuildingDef(

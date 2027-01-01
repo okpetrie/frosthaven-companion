@@ -1,0 +1,605 @@
+package com.frosthaven.companion.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.frosthaven.companion.model.ScenarioDef
+import com.frosthaven.companion.model.TerrainPieceDef
+import com.frosthaven.companion.ui.components.FrostAssetImage
+import com.frosthaven.companion.ui.components.TerrainPieceIcon
+import com.frosthaven.companion.ui.theme.FrostColors
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ScenarioBoardSetupDialog(
+    scenario: ScenarioDef,
+    onDismiss: () -> Unit,
+) {
+    var selectedTab by remember(scenario.index) {
+        mutableIntStateOf(if (scenario.mapTiles.isNotEmpty() || scenario.terrainPieces.isNotEmpty()) 0 else 1)
+    }
+    var checkedTiles by remember(scenario.index) { mutableStateOf(setOf<String>()) }
+    var checkedPieces by remember(scenario.index) { mutableStateOf(setOf<String>()) }
+
+    val totalItems = scenario.mapTiles.size + scenario.terrainPieces.size
+    val checkedItems = checkedTiles.size + checkedPieces.size
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(FrostColors.DeepNight)
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            color = FrostColors.DeepNight,
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Top Header Bar
+                Surface(
+                    color = FrostColors.SlateSurface,
+                    border = BorderStroke(1.dp, FrostColors.CardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "BOARD SETUP • #${scenario.index}" +
+                                        if (scenario.gridLocation.isNotBlank()) " (${scenario.gridLocation})" else "",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = FrostColors.IceCyan,
+                                )
+                                Text(
+                                    text = scenario.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = FrostColors.TextPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            IconButton(onClick = onDismiss) {
+                                Icon(Icons.Default.Close, contentDescription = "Close", tint = FrostColors.TextPrimary)
+                            }
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        // Two-tab switcher (small-screen safe)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            val piecesLabel = if (totalItems > 0) "Tiles & Pieces ($checkedItems/$totalItems)" else "Tiles & Pieces"
+                            if (selectedTab == 0) {
+                                Button(
+                                    onClick = { selectedTab = 0 },
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                ) {
+                                    Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(piecesLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { selectedTab = 0 },
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                ) {
+                                    Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(piecesLabel, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+
+                            if (selectedTab == 1) {
+                                Button(
+                                    onClick = { selectedTab = 1 },
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                ) {
+                                    Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("Placement Map", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { selectedTab = 1 },
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                ) {
+                                    Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("Placement Map", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Body Content
+                if (selectedTab == 0) {
+                    BoardPiecesChecklistTab(
+                        scenario = scenario,
+                        checkedTiles = checkedTiles,
+                        checkedPieces = checkedPieces,
+                        onToggleTile = { code ->
+                            checkedTiles = if (code in checkedTiles) checkedTiles - code else checkedTiles + code
+                        },
+                        onTogglePiece = { name ->
+                            checkedPieces = if (name in checkedPieces) checkedPieces - name else checkedPieces + name
+                        },
+                        onResetChecks = {
+                            checkedTiles = emptySet()
+                            checkedPieces = emptySet()
+                        },
+                        onOpenMap = { selectedTab = 1 },
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    PlacementMapViewerTab(
+                        scenario = scenario,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BoardPiecesChecklistTab(
+    scenario: ScenarioDef,
+    checkedTiles: Set<String>,
+    checkedPieces: Set<String>,
+    onToggleTile: (String) -> Unit,
+    onTogglePiece: (String) -> Unit,
+    onResetChecks: () -> Unit,
+    onOpenMap: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val hasChecks = checkedTiles.isNotEmpty() || checkedPieces.isNotEmpty()
+
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        // Quick CTA to view the official placement diagram
+        if (scenario.hasMapImage) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = FrostColors.IceCyan.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, FrostColors.IceCyan.copy(alpha = 0.65f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpenMap() },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                Icons.Default.Map,
+                                contentDescription = null,
+                                tint = FrostColors.IceCyan,
+                                modifier = Modifier.size(22.dp),
+                            )
+                            Column {
+                                Text(
+                                    "Official Board Placement Diagram",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp,
+                                    color = FrostColors.TextPrimary,
+                                )
+                                Text(
+                                    "Tap to view zoomable tile layout & hex placement",
+                                    fontSize = 11.sp,
+                                    color = FrostColors.TextSecondary,
+                                )
+                            }
+                        }
+                        Icon(
+                            Icons.Default.ChevronRight,
+                            contentDescription = null,
+                            tint = FrostColors.IceCyan,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Map Tiles Section
+        item {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "MAP TILES (${scenario.mapTiles.size})",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = FrostColors.HearthGold,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        if (hasChecks) {
+                            TextButton(
+                                onClick = onResetChecks,
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                            ) {
+                                Text("Reset Checks", fontSize = 11.sp, color = FrostColors.IceCyan)
+                            }
+                        }
+                    }
+
+                    if (scenario.mapTiles.isEmpty()) {
+                        Text(
+                            if (scenario.hasMapImage) {
+                                "Check the Placement Map tab for this scenario's map tiles and room assembly."
+                            } else {
+                                "Random Dungeon uses randomly drawn room tiles from the Random Dungeon deck."
+                            },
+                            fontSize = 12.sp,
+                            color = FrostColors.TextSecondary,
+                        )
+                    } else {
+                        Text(
+                            "Tap tiles to check them off as you pull them from the box:",
+                            fontSize = 11.sp,
+                            color = FrostColors.TextMuted,
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            scenario.mapTiles.forEach { code ->
+                                val isChecked = code in checkedTiles
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isChecked) FrostColors.PineGreen.copy(alpha = 0.22f) else FrostColors.ElevatedCard,
+                                    border = BorderStroke(
+                                        1.2.dp,
+                                        if (isChecked) FrostColors.PineGreen else FrostColors.HearthGold.copy(alpha = 0.7f),
+                                    ),
+                                    modifier = Modifier.clickable { onToggleTile(code) },
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isChecked) Icons.Default.CheckCircle else Icons.Default.GridView,
+                                            contentDescription = null,
+                                            tint = if (isChecked) FrostColors.PineGreen else FrostColors.HearthGold,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                        Text(
+                                            text = code,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (isChecked) FrostColors.PineGreen else FrostColors.TextPrimary,
+                                            textDecoration = if (isChecked) TextDecoration.LineThrough else TextDecoration.None,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Terrain & Overlay Pieces Header
+        item {
+            Text(
+                "TERRAIN & OVERLAY PIECES (${scenario.terrainPieces.size})",
+                style = MaterialTheme.typography.labelMedium,
+                color = FrostColors.IceCyan,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 2.dp, start = 2.dp),
+            )
+        }
+
+        if (scenario.terrainPieces.isEmpty()) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = FrostColors.SlateSurface,
+                    border = BorderStroke(1.dp, FrostColors.CardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = if (scenario.hasMapImage) {
+                            "No standard terrain pieces were parsed for this scenario. See the Placement Map tab for full visual details."
+                        } else {
+                            "Overlay tiles for Random Dungeons are determined by the drawn room cards."
+                        },
+                        fontSize = 12.sp,
+                        color = FrostColors.TextSecondary,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+            }
+        } else {
+            items(scenario.terrainPieces, key = { it.name }) { piece ->
+                TerrainPieceChecklistRow(
+                    piece = piece,
+                    checked = piece.name in checkedPieces,
+                    onToggle = { onTogglePiece(piece.name) },
+                )
+            }
+        }
+
+        item { Spacer(Modifier.height(16.dp)) }
+    }
+}
+
+@Composable
+private fun TerrainPieceChecklistRow(
+    piece: TerrainPieceDef,
+    checked: Boolean,
+    onToggle: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = if (checked) FrostColors.PineGreen.copy(alpha = 0.14f) else FrostColors.SlateSurface,
+        border = BorderStroke(1.dp, if (checked) FrostColors.PineGreen else FrostColors.CardBorder),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onToggle() },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            TerrainPieceIcon(
+                iconKey = piece.iconKey,
+                size = 38.dp,
+            )
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = piece.name,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (checked) FrostColors.TextMuted else FrostColors.TextPrimary,
+                    textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = if (piece.count == 1) "1 piece needed" else "${piece.count} pieces needed",
+                    fontSize = 11.sp,
+                    color = FrostColors.TextSecondary,
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (checked) FrostColors.PineGreen.copy(alpha = 0.2f) else FrostColors.IceCyan.copy(alpha = 0.15f),
+                border = BorderStroke(1.dp, if (checked) FrostColors.PineGreen else FrostColors.IceCyan.copy(alpha = 0.6f)),
+            ) {
+                Text(
+                    text = "×${piece.count}",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (checked) FrostColors.PineGreen else FrostColors.IceCyan,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
+
+            Icon(
+                imageVector = if (checked) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank,
+                contentDescription = if (checked) "Checked" else "Unchecked",
+                tint = if (checked) FrostColors.PineGreen else FrostColors.TextMuted,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlacementMapViewerTab(
+    scenario: ScenarioDef,
+    modifier: Modifier = Modifier,
+) {
+    var scale by remember(scenario.index) { mutableFloatStateOf(1f) }
+    var offset by remember(scenario.index) { mutableStateOf(Offset.Zero) }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (!scenario.hasMapImage) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "No fixed placement map for Random Dungeon — assemble tiles as drawn from the Random Dungeon Room Deck.",
+                    color = FrostColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+            }
+            return
+        }
+
+        // Compact map tiles bar at top for quick reference while setting up
+        if (scenario.mapTiles.isNotEmpty()) {
+            Surface(
+                color = FrostColors.SlateSurface.copy(alpha = 0.9f),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        "TILES:",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = FrostColors.HearthGold,
+                    )
+                    Text(
+                        scenario.mapTiles.joinToString("  •  "),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = FrostColors.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        "Pinch / Drag",
+                        fontSize = 10.sp,
+                        color = FrostColors.TextMuted,
+                    )
+                }
+            }
+        }
+
+        // Pinch-to-Zoom & Drag-to-Pan Map Viewport
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(Color(0xFF070C12))
+                .clipToBounds()
+                .pointerInput(scenario.index) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        val newScale = (scale * zoom).coerceIn(1f, 4.0f)
+                        scale = newScale
+                        offset = if (newScale <= 1.01f) {
+                            Offset.Zero
+                        } else {
+                            Offset(offset.x + pan.x, offset.y + pan.y)
+                        }
+                    }
+                }
+                .pointerInput(scenario.index) {
+                    detectTapGestures(
+                        onDoubleTap = {
+                            if (scale > 1.2f) {
+                                scale = 1f
+                                offset = Offset.Zero
+                            } else {
+                                scale = 2.2f
+                            }
+                        },
+                    )
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            FrostAssetImage(
+                relativePath = "scenario_maps/${scenario.resolvedMapImageKey}.webp",
+                contentDescription = "Board placement map for ${scenario.name}",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(6.dp)
+                    .graphicsLayer(
+                        scaleX = scale,
+                        scaleY = scale,
+                        translationX = offset.x,
+                        translationY = offset.y,
+                    ),
+            )
+
+            // Floating Zoom Controls (Bottom-Right)
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = FrostColors.SlateSurface.copy(alpha = 0.94f),
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = {
+                            val next = (scale - 0.4f).coerceAtLeast(1f)
+                            scale = next
+                            if (next <= 1.01f) offset = Offset.Zero
+                        },
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(Icons.Default.ZoomOut, contentDescription = "Zoom out", tint = FrostColors.TextPrimary, modifier = Modifier.size(18.dp))
+                    }
+                    TextButton(
+                        onClick = {
+                            scale = 1f
+                            offset = Offset.Zero
+                        },
+                        contentPadding = PaddingValues(horizontal = 6.dp),
+                    ) {
+                        Text("${(scale * 100).roundToInt()}%", fontSize = 11.sp, color = FrostColors.IceCyan)
+                    }
+                    IconButton(
+                        onClick = { scale = (scale + 0.4f).coerceAtMost(4.0f) },
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(Icons.Default.ZoomIn, contentDescription = "Zoom in", tint = FrostColors.TextPrimary, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
+    }
+}

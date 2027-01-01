@@ -440,6 +440,8 @@ fun ScenarioFlowchartView(
         }
     }
 
+    var boardSetupScenario by remember { mutableStateOf<ScenarioDef?>(null) }
+
     // Node Inspector Dialog
     inspectedScenarioId?.let { scId ->
         val sc = catalog.scenariosByIndex[scId]
@@ -475,6 +477,36 @@ fun ScenarioFlowchartView(
                             color = if (isDone) FrostColors.PineGreen else FrostColors.HearthGold,
                             fontWeight = FontWeight.SemiBold,
                         )
+
+                        if (sc.hasMapImage || sc.mapTiles.isNotEmpty() || sc.terrainPieces.isNotEmpty()) {
+                            OutlinedButton(
+                                onClick = {
+                                    inspectedScenarioId = null
+                                    boardSetupScenario = sc
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                border = BorderStroke(1.dp, FrostColors.IceCyan.copy(alpha = 0.7f)),
+                            ) {
+                                Icon(Icons.Default.Map, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = buildString {
+                                        append("Map & Pieces")
+                                        if (sc.mapTiles.isNotEmpty()) append(" (${sc.mapTiles.size} tiles")
+                                        if (sc.terrainPieces.isNotEmpty()) {
+                                            append(if (sc.mapTiles.isNotEmpty()) ", ${sc.terrainPieces.size} terrain)" else " (${sc.terrainPieces.size} terrain)")
+                                        } else if (sc.mapTiles.isNotEmpty()) {
+                                            append(")")
+                                        }
+                                    },
+                                    fontSize = 12.sp,
+                                    color = FrostColors.IceCyan,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
 
                         if (sc.monsters.isNotEmpty()) {
                             Text("MONSTERS (${sc.monsters.size})", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
@@ -554,6 +586,13 @@ fun ScenarioFlowchartView(
                 },
             )
         }
+    }
+
+    boardSetupScenario?.let { sc ->
+        ScenarioBoardSetupDialog(
+            scenario = sc,
+            onDismiss = { boardSetupScenario = null },
+        )
     }
 }
 
