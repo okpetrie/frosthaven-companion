@@ -654,6 +654,232 @@
       ]
     }
   ],
+  "algox-snowspeaker-trap-solo": [
+    {
+      "id": "738",
+      "name": "Blinding Vortex",
+      "initiative": 22,
+      "shuffle": false,
+      "lines": [
+        {
+          "kind": "move",
+          "mod": 0,
+          "isRelative": true,
+          "text": "Move +0",
+          "subLines": []
+        },
+        {
+          "kind": "attack",
+          "mod": -1,
+          "isRelative": true,
+          "text": "Attack -1",
+          "subLines": [
+            "Area (0,1,target)|(1,0,target)|(1,1,target)|(1,2,target)|(2,0,target)|(2,1,target)|(2,2,target)",
+            "Range 2",
+            "Muddle"
+          ]
+        },
+        {
+          "kind": "element",
+          "mod": 0,
+          "isRelative": false,
+          "text": "Infuse Air",
+          "subLines": []
+        }
+      ]
+    },
+    {
+      "id": "739",
+      "name": "Cold Winds",
+      "initiative": 18,
+      "shuffle": false,
+      "lines": [
+        {
+          "kind": "attack",
+          "mod": 0,
+          "isRelative": true,
+          "text": "Attack +0",
+          "subLines": [
+            "Target 2",
+            "Range 4",
+            "Infuse Ice"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "740",
+      "name": "Sleet",
+      "initiative": 43,
+      "shuffle": false,
+      "lines": [
+        {
+          "kind": "move",
+          "mod": 0,
+          "isRelative": true,
+          "text": "Move +0",
+          "subLines": []
+        },
+        {
+          "kind": "attack",
+          "mod": 1,
+          "isRelative": true,
+          "text": "Attack +1",
+          "subLines": [
+            "Range 3"
+          ]
+        },
+        {
+          "kind": "element",
+          "mod": 0,
+          "isRelative": false,
+          "text": "Infuse Ice",
+          "subLines": []
+        }
+      ]
+    },
+    {
+      "id": "741",
+      "name": "Blistering Assault",
+      "initiative": 30,
+      "shuffle": false,
+      "lines": [
+        {
+          "kind": "move",
+          "mod": 1,
+          "isRelative": true,
+          "text": "Move +1",
+          "subLines": []
+        },
+        {
+          "kind": "attack",
+          "mod": -1,
+          "isRelative": true,
+          "text": "Attack -1",
+          "subLines": [
+            "Range 3",
+            "Push 1",
+            "Infuse Air"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "742",
+      "name": "Snowstorm",
+      "initiative": 6,
+      "shuffle": true,
+      "lines": [
+        {
+          "kind": "custom",
+          "mod": 0,
+          "isRelative": false,
+          "text": "All enemies within\n%game.action.range:2% suffer %game.damage:2%",
+          "subLines": []
+        },
+        {
+          "kind": "push",
+          "mod": 0,
+          "isRelative": false,
+          "text": "Push 2",
+          "subLines": [
+            "Target %game.target.all%",
+            "Range 2"
+          ]
+        },
+        {
+          "kind": "element",
+          "mod": 0,
+          "isRelative": false,
+          "text": "Infuse Ice:air",
+          "subLines": []
+        }
+      ]
+    },
+    {
+      "id": "743",
+      "name": "Hail",
+      "initiative": 59,
+      "shuffle": false,
+      "lines": [
+        {
+          "kind": "move",
+          "mod": -1,
+          "isRelative": true,
+          "text": "Move -1",
+          "subLines": []
+        },
+        {
+          "kind": "attack",
+          "mod": 1,
+          "isRelative": true,
+          "text": "Attack +1",
+          "subLines": [
+            "Range 3",
+            "Infuse Ice"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "744",
+      "name": "Nothing Special",
+      "initiative": 27,
+      "shuffle": true,
+      "lines": [
+        {
+          "kind": "move",
+          "mod": 0,
+          "isRelative": true,
+          "text": "Move +0",
+          "subLines": []
+        },
+        {
+          "kind": "attack",
+          "mod": 0,
+          "isRelative": true,
+          "text": "Attack +0",
+          "subLines": [
+            "Range 4"
+          ]
+        },
+        {
+          "kind": "element",
+          "mod": 0,
+          "isRelative": false,
+          "text": "Infuse Air",
+          "subLines": []
+        }
+      ]
+    },
+    {
+      "id": "745",
+      "name": "Snow Drifts",
+      "initiative": 66,
+      "shuffle": false,
+      "lines": [
+        {
+          "kind": "condition",
+          "mod": 0,
+          "isRelative": false,
+          "text": "Immobilize",
+          "subLines": [
+            "Target %game.target.all%",
+            "Range 5"
+          ]
+        },
+        {
+          "kind": "element",
+          "mod": 0,
+          "isRelative": false,
+          "text": "Infuse Air",
+          "subLines": [
+            "Muddle"
+          ]
+        }
+      ]
+    }
+  ],
   "ancient-artillery": [
     {
       "id": "626",
@@ -1852,6 +2078,23 @@
           "mod": 0,
           "isRelative": false,
           "text": "where T is the number of damage tokens on the target's character mat",
+          "subLines": []
+        }
+      ]
+    }
+  ],
+  "city-guard-banner-spear-solo": [
+    {
+      "id": "752",
+      "name": "Nothing Special",
+      "initiative": 50,
+      "shuffle": true,
+      "lines": [
+        {
+          "kind": "attack",
+          "mod": 0,
+          "isRelative": false,
+          "text": "Attack [Math.ceil(L/2)]",
           "subLines": []
         }
       ]

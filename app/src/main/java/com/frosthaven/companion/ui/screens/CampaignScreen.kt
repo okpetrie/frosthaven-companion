@@ -97,7 +97,8 @@ fun CampaignScreen(
             )
             3 -> ScenariosLogTab(
                 campaign = campaign,
-                scenarios = catalog.scenarios,
+                activeScenarioIndex = appState.tracker.scenarioIndex,
+                catalog = catalog,
                 onPlay = { idx ->
                     viewModel.loadScenario(idx)
                     onPlayScenarioInTracker()
@@ -610,64 +611,176 @@ private fun BuildingsTab(
 @Composable
 private fun ScenariosLogTab(
     campaign: CampaignState,
-    scenarios: List<ScenarioDef>,
+    activeScenarioIndex: String,
+    catalog: FrosthavenCatalog,
     onPlay: (String) -> Unit,
     onToggleStatus: (String, Boolean) -> Unit,
 ) {
+    val scenarios = catalog.scenarios
+    var viewMode by remember { mutableStateOf("Flowchart") }
     var query by remember { mutableStateOf("") }
-    val filtered = remember(query, scenarios, campaign.unlockedScenarios, campaign.showSpoilers) {
+    var filterMode by remember { mutableStateOf("All") }
+    val filters = listOf("All", "Unlocked", "Campaign", "Solo", "Completed")
+
+    val filtered = remember(query, filterMode, scenarios, campaign.unlockedScenarios, campaign.completedScenarios) {
         scenarios.filter { sc ->
-            val visible = campaign.showSpoilers || sc.initial || sc.index in campaign.unlockedScenarios || query.isNotBlank()
-            val matches = query.isBlank() || sc.index.contains(query, true) || sc.name.contains(query, true)
-            visible && matches
+            val modeOk = when (filterMode) {
+                "Unlocked" -> sc.initial || sc.index in campaign.unlockedScenarios
+                "Campaign" -> sc.category == "campaign"
+                "Solo" -> sc.category == "solo"
+                "Completed" -> sc.index in campaign.completedScenarios
+                else -> true
+            }
+            val matches = query.isBlank() ||
+                sc.index.contains(query, true) ||
+                sc.name.contains(query, true) ||
+                (sc.soloClassId?.contains(query, true) == true)
+            modeOk && matches
         }
     }
     Column(modifier = Modifier.fillMaxSize()) {
+        // Flowchart / List Switcher
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = viewMode == "Flowchart",
+                onClick = { viewMode = "Flowchart" },
+                leadingIcon = { Icon(Icons.Default.AccountTree, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                label = { Text("Flowchart", fontWeight = FontWeight.SemiBold) },
+                modifier = Modifier.weight(1f),
+            )
+            FilterChip(
+                selected = viewMode == "List",
+                onClick = { viewMode = "List" },
+                leadingIcon = { Icon(Icons.Default.FormatListBulleted, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                label = { Text("All Scenarios (${scenarios.size})", fontWeight = FontWeight.SemiBold) },
+                modifier = Modifier.weight(1.3f),
+            )
+        }
+
+        if (viewMode == "Flowchart") {
+            ScenarioFlowchartView(
+                campaign = campaign,
+                activeScenarioIndex = activeScenarioIndex,
+                catalog = catalog,
+                onPlayScenario = onPlay,
+                onToggleScenarioStatus = onToggleStatus,
+            )
+            return@Column
+        }
+
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Search Frosthaven scenarios (# or name)...") },
+            placeholder = { Text("Search all ${scenarios.size} Frosthaven scenarios (#, name, class)...") },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 12.dp, vertical = 4.dp),
         )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            items(filters) { f ->
+                val count = when (f) {
+                    "All" -> scenarios.size
+                    "Unlocked" -> scenarios.count { it.initial || it.index in campaign.unlockedScenarios }
+                    "Campaign" -> scenarios.count { it.category == "campaign" }
+                    "Solo" -> scenarios.count { it.category == "solo" }
+                    "Completed" -> campaign.completedScenarios.size
+                    else -> 0
+                }
+                FilterChip(
+                    selected = filterMode == f,
+                    onClick = { filterMode = f },
+                    label = { Text("$f ($count)", fontSize = 11.sp) },
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(filtered.take(80), key = { it.index }) { sc ->
+            items(filtered, key = { it.index }) { sc ->
                 val isDone = sc.index in campaign.completedScenarios
                 val isUnlocked = sc.index in campaign.unlockedScenarios || sc.initial
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = FrostColors.SlateSurface,
-                    border = BorderStroke(1.dp, if (isDone) FrostColors.PineGreen.copy(alpha = 0.6f) else FrostColors.CardBorder),
+                    border = BorderStroke(
+                        1.dp,
+                        when {
+                            isDone -> FrostColors.PineGreen.copy(alpha = 0.65f)
+                            isUnlocked -> FrostColors.IceCyan.copy(alpha = 0.45f)
+                            else -> FrostColors.CardBorder
+                        },
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier.padding(10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("#${sc.index} — ${sc.name}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            Text(
-                                when {
-                                    isDone -> "Completed • Unlocks: ${sc.unlocks.joinToString(", ").ifBlank { "None" }}"
-                                    isUnlocked -> "Unlocked • Complexity ${sc.complexity}"
-                                    else -> "Locked"
-                                },
-                                fontSize = 11.sp,
-                                color = if (isDone) FrostColors.PineGreen else FrostColors.TextMuted,
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            if (sc.soloClassId != null) {
+                                com.frosthaven.companion.ui.components.ClassPortraitBadge(
+                                    classId = sc.soloClassId,
+                                    accent = FrostColors.HearthGold,
+                                    showPortrait = campaign.showSpoilers,
+                                    size = 36.dp,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            Column {
+                                Text("#${sc.index} — ${sc.name}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                val extra = when (sc.category) {
+                                    "solo" -> "Solo Scenario"
+                                    "random" -> "Random Dungeon"
+                                    else -> "Complexity ${sc.complexity}"
+                                }
+                                Text(
+                                    when {
+                                        isDone -> "Completed • Unlocks: ${sc.unlocks.joinToString(", ").ifBlank { "None" }}"
+                                        isUnlocked -> "Unlocked • $extra"
+                                        else -> "Locked • $extra"
+                                    },
+                                    fontSize = 11.sp,
+                                    color = when {
+                                        isDone -> FrostColors.PineGreen
+                                        isUnlocked -> FrostColors.IceCyan
+                                        else -> FrostColors.TextMuted
+                                    },
+                                )
+                            }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            IconButton(onClick = { onToggleStatus(sc.index, true) }) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = { onToggleStatus(sc.index, false) },
+                                modifier = Modifier.size(34.dp),
+                            ) {
+                                Icon(
+                                    if (isUnlocked) Icons.Default.LockOpen else Icons.Default.Lock,
+                                    contentDescription = if (isUnlocked) "Lock scenario" else "Unlock scenario",
+                                    tint = if (isUnlocked) FrostColors.IceCyan else FrostColors.TextMuted,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            IconButton(
+                                onClick = { onToggleStatus(sc.index, true) },
+                                modifier = Modifier.size(34.dp),
+                            ) {
                                 Icon(
                                     if (isDone) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                                     contentDescription = "Toggle completed",
                                     tint = if (isDone) FrostColors.PineGreen else FrostColors.TextMuted,
+                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                             FilledTonalButton(

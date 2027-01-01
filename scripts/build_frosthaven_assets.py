@@ -309,9 +309,6 @@ def build_monsters_and_decks():
     for p in sorted(glob.glob(str(SRC_FH / "monster/*.json"))):
         raw = json.loads(Path(p).read_text(encoding="utf-8"))
         mid = raw["name"]
-        # Skip single-scenario solo overrides to keep catalog clean, unless needed
-        if "-solo" in mid:
-            continue
         mname = monster_labels.get(mid) or spoiler_monster_labels.get(mid) or titleize(mid)
         if isinstance(mname, dict):
             mname = mname.get("", titleize(mid))
@@ -497,19 +494,61 @@ def parse_monster_action(act: dict):
 
 def build_scenarios():
     scenarios = []
+    seen_indices = set()
     for p in sorted(glob.glob(str(SRC_FH / "scenarios/*.json"))):
+        stem = Path(p).stem
         raw = json.loads(Path(p).read_text(encoding="utf-8"))
-        idx = str(raw.get("index", Path(p).stem))
-        name = raw.get("name", f"Scenario {idx}")
+        raw_idx = str(raw.get("index", stem))
+        name = raw.get("name", f"Scenario {raw_idx}")
         loot_cfg = raw.get("lootDeckConfig", {})
         clean_loot = {k: int(v) for k, v in loot_cfg.items() if isinstance(v, (int, float)) and int(v) > 0}
         monsters = [m for m in raw.get("monsters", []) if isinstance(m, str)]
         allies = [a for a in raw.get("allies", []) if isinstance(a, str)]
         unlocks = [str(u) for u in raw.get("unlocks", [])]
+
+        solo_match = re.match(r"^solo(\d+)_(.+)$", stem, re.IGNORECASE)
+        if solo_match:
+            solo_num = solo_match.group(1)
+            solo_cls = solo_match.group(2)
+            idx = f"S{solo_num}"
+            category = "solo"
+            solo_class_id = solo_cls
+        elif stem.lower() == "rnd" or raw_idx.lower() == "rnd":
+            idx = "RND"
+            category = "random"
+            solo_class_id = None
+        else:
+            idx = raw_idx
+            category = "campaign"
+            solo_class_id = None
+
+        if idx in seen_indices:
+            idx = f"{idx}_{stem}"
+        seen_indices.add(idx)
+
+        raw_group = str(raw.get("flowChartGroup") or "")
+        if category == "solo":
+            fc_group = "solo"
+        elif category == "random":
+            fc_group = "random"
+        elif raw_group:
+            fc_group = raw_group
+        else:
+            fc_group = "other"
+
+        grid_loc = ""
+        coords = raw.get("coordinates")
+        if isinstance(coords, dict) and coords.get("gridLocation"):
+            grid_loc = str(coords["gridLocation"])
+
         scenarios.append(
             {
                 "index": idx,
                 "name": name,
+                "category": category,
+                "flowChartGroup": fc_group,
+                "gridLocation": grid_loc,
+                "soloClassId": solo_class_id,
                 "initial": bool(raw.get("initial", idx in ("0", "1"))),
                 "complexity": int(raw.get("complexity", 1)),
                 "monsters": monsters,
@@ -520,14 +559,20 @@ def build_scenarios():
         )
 
     def sort_key(sc):
-        m = re.match(r"^(\d+)(.*)$", sc["index"])
-        if m:
-            return (0, int(m.group(1)), m.group(2))
-        return (1, 0, sc["index"])
+        if sc["category"] == "campaign":
+            m = re.match(r"^(\d+)(.*)$", sc["index"])
+            if m:
+                return (0, int(m.group(1)), m.group(2))
+            return (0, 999, sc["index"])
+        if sc["category"] == "solo":
+            m = re.match(r"^S(\d+)", sc["index"])
+            return (1, int(m.group(1)) if m else 999, sc["index"])
+        return (2, 0, sc["index"])
 
     scenarios.sort(key=sort_key)
+    assert len(scenarios) == len({s["index"] for s in scenarios}), "Duplicate scenario index detected!"
     (OUT_DIR / "scenarios.json").write_text(json.dumps(scenarios, indent=2), encoding="utf-8")
-    print(f"Wrote {len(scenarios)} scenarios")
+    print(f"Wrote {len(scenarios)} unique scenarios")
 
 
 def build_buildings():

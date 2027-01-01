@@ -1030,33 +1030,64 @@ private fun ScenarioPickerDialog(
     onDismiss: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    val filtered = remember(query, scenarios, unlocked, showSpoilers) {
+    var filterMode by remember { mutableStateOf("All") }
+    val filters = listOf("All", "Unlocked", "Campaign", "Solo", "Completed")
+
+    val filtered = remember(query, filterMode, scenarios, unlocked, completed) {
         scenarios.filter { sc ->
-            val visible = showSpoilers || sc.initial || sc.index in unlocked || query.isNotBlank()
-            val matches = query.isBlank() || sc.index.contains(query, true) || sc.name.contains(query, true)
-            visible && matches
-        }.take(60)
+            val modeOk = when (filterMode) {
+                "Unlocked" -> sc.initial || sc.index in unlocked
+                "Campaign" -> sc.category == "campaign"
+                "Solo" -> sc.category == "solo"
+                "Completed" -> sc.index in completed
+                else -> true
+            }
+            val matches = query.isBlank() ||
+                sc.index.contains(query, true) ||
+                sc.name.contains(query, true) ||
+                (sc.soloClassId?.contains(query, true) == true)
+            modeOk && matches
+        }
     }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = FrostColors.SlateSurface,
-        title = { Text("Load Frosthaven Scenario") },
+        title = { Text("Load Frosthaven Scenario (${filtered.size}/${scenarios.size})", fontSize = 16.sp) },
         text = {
-            Column(modifier = Modifier.heightIn(max = 420.dp)) {
+            Column(modifier = Modifier.heightIn(max = 460.dp)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("Search scenario # or name...") },
+                    placeholder = { Text("Search #, name, or solo class...") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(filters) { f ->
+                        FilterChip(
+                            selected = filterMode == f,
+                            onClick = { filterMode = f },
+                            label = { Text(f, fontSize = 11.sp) },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(filtered, key = { it.index }) { sc ->
                         val isDone = sc.index in completed
+                        val isUnlocked = sc.initial || sc.index in unlocked
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = FrostColors.ElevatedCard,
+                            border = BorderStroke(
+                                1.dp,
+                                when {
+                                    isDone -> FrostColors.PineGreen.copy(alpha = 0.5f)
+                                    isUnlocked -> FrostColors.IceCyan.copy(alpha = 0.35f)
+                                    else -> FrostColors.CardBorder
+                                },
+                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onSelect(sc.index) },
@@ -1066,9 +1097,29 @@ private fun ScenarioPickerDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("#${sc.index} — ${sc.name}", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                    Text("${sc.monsters.size} monster types", fontSize = 11.sp, color = FrostColors.TextMuted)
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                    if (sc.soloClassId != null) {
+                                        com.frosthaven.companion.ui.components.ClassPortraitBadge(
+                                            classId = sc.soloClassId,
+                                            accent = FrostColors.HearthGold,
+                                            showPortrait = showSpoilers,
+                                            size = 32.dp,
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                    }
+                                    Column {
+                                        Text("#${sc.index} — ${sc.name}", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                        val tag = when (sc.category) {
+                                            "solo" -> "Solo (${sc.soloClassId?.replace("-", " ")?.replaceFirstChar { it.uppercase() } ?: "Class"})"
+                                            "random" -> "Random Dungeon"
+                                            else -> "${sc.monsters.size} monster types"
+                                        }
+                                        Text(
+                                            "$tag • ${if (isDone) "Completed" else if (isUnlocked) "Unlocked" else "Locked"}",
+                                            fontSize = 11.sp,
+                                            color = if (isDone) FrostColors.PineGreen else FrostColors.TextMuted,
+                                        )
+                                    }
                                 }
                                 if (isDone) {
                                     Icon(Icons.Default.CheckCircle, contentDescription = "Completed", tint = FrostColors.PineGreen, modifier = Modifier.size(18.dp))

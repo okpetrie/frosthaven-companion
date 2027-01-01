@@ -173,4 +173,25 @@ class FrosthavenRulesEngineTest {
         assertTrue((java.io.File(imgDir, "loot_cards").listFiles()?.size ?: 0) >= 11)
         assertTrue((java.io.File(imgDir, "loot_icons").listFiles()?.size ?: 0) >= 11)
     }
+
+    @Test
+    fun allFrosthavenScenariosAreUniqueAndComplete() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val scenarios = json.decodeFromString<List<ScenarioDef>>(
+            java.io.File("src/main/assets/frosthaven/scenarios.json").readText(),
+        )
+        assertEquals(159, scenarios.size)
+        assertEquals("Every scenario must have a unique index key", scenarios.size, scenarios.map { it.index }.toSet().size)
+        assertEquals(141, scenarios.count { it.category == "campaign" })
+        assertEquals(17, scenarios.count { it.category == "solo" })
+        assertEquals(1, scenarios.count { it.category == "random" })
+
+        val campaignNums = scenarios
+            .filter { it.category == "campaign" }
+            .mapNotNull { Regex("""^(\d+)""").find(it.index)?.groupValues?.get(1)?.toIntOrNull() }
+            .toSet()
+        for (n in 0..137) {
+            assertTrue("Missing campaign scenario #$n", n in campaignNums)
+        }
+    }
 }

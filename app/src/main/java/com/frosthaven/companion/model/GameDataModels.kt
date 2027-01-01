@@ -107,6 +107,10 @@ data class MonsterAbilityCard(
 data class ScenarioDef(
     val index: String,
     val name: String,
+    val category: String = "campaign",
+    val flowChartGroup: String = "other",
+    val gridLocation: String = "",
+    val soloClassId: String? = null,
     val initial: Boolean = false,
     val complexity: Int = 1,
     val monsters: List<String> = emptyList(),

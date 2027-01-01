@@ -2,6 +2,10 @@
   {
     "index": "0",
     "name": "Howling in the Snow",
+    "category": "campaign",
+    "flowChartGroup": "intro",
+    "gridLocation": "N6",
+    "soloClassId": null,
     "initial": true,
     "complexity": 1,
     "monsters": [
@@ -19,6 +23,10 @@
   {
     "index": "1",
     "name": "A Town in Flames",
+    "category": "campaign",
+    "flowChartGroup": "intro",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": true,
     "complexity": 1,
     "monsters": [
@@ -46,6 +54,10 @@
   {
     "index": "2",
     "name": "Algox Scouting",
+    "category": "campaign",
+    "flowChartGroup": "intro",
+    "gridLocation": "K8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -71,6 +83,10 @@
   {
     "index": "3",
     "name": "Algox Offensive",
+    "category": "campaign",
+    "flowChartGroup": "intro",
+    "gridLocation": "L7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -96,6 +112,10 @@
   {
     "index": "4A",
     "name": "Heart of Ice A",
+    "category": "campaign",
+    "flowChartGroup": "intro",
+    "gridLocation": "M8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -117,6 +137,10 @@
   {
     "index": "4B",
     "name": "Heart of Ice B",
+    "category": "campaign",
+    "flowChartGroup": "intro",
+    "gridLocation": "M8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -138,6 +162,10 @@
   {
     "index": "5",
     "name": "Frozen Crypt",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "I6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -160,6 +188,10 @@
   {
     "index": "6",
     "name": "Avalanche",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "L8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -184,6 +216,10 @@
   {
     "index": "7",
     "name": "Edge of the World",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "K3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -207,6 +243,10 @@
   {
     "index": "8",
     "name": "Crystal Trench",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "G8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -230,6 +270,10 @@
   {
     "index": "9",
     "name": "Glowing Catacombs",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "J6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -252,6 +296,10 @@
   {
     "index": "10",
     "name": "Crystal Enclosure",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "F6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -274,6 +322,10 @@
   {
     "index": "11",
     "name": "Snowscorn Peak",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "M6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -298,6 +350,10 @@
   {
     "index": "12",
     "name": "Temple Entrance",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "K8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -319,6 +375,10 @@
   {
     "index": "13",
     "name": "Frozen Fjord",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "O2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -342,6 +402,10 @@
   {
     "index": "14",
     "name": "Jagged Shoals",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "L2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -364,6 +428,10 @@
   {
     "index": "15",
     "name": "Ancient Spire",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "D7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -389,6 +457,10 @@
   {
     "index": "16",
     "name": "Derelict Elevator",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "F10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -411,6 +483,10 @@
   {
     "index": "17",
     "name": "Haunted Vault",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "H6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [],
@@ -429,6 +505,10 @@
   {
     "index": "18",
     "name": "Crystal Fields",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "E7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -451,6 +531,10 @@
   {
     "index": "19",
     "name": "Skyhall",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "N7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -473,6 +557,10 @@
   {
     "index": "20",
     "name": "Temple of Liberation",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "L9",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -491,23 +579,12 @@
     }
   },
   {
-    "index": "20",
-    "name": "Wonder of Nature",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "forest-imp",
-      "hound"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "21",
     "name": "Realm of Endless Frost",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "N1",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -527,23 +604,12 @@
     }
   },
   {
-    "index": "21",
-    "name": "Race Against the Clock",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "robotic-boltshooter",
-      "ruined-machine"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "22",
     "name": "Ice Floes",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "I2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -561,26 +627,12 @@
     }
   },
   {
-    "index": "22",
-    "name": "Scouting Ambush",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "city-guard-banner-spear-solo",
-      "polar-bear",
-      "vermling-scout"
-    ],
-    "allies": [
-      "city-guard-banner-spear-solo"
-    ],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "23",
     "name": "Spire Basement",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "B8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -601,23 +653,12 @@
     }
   },
   {
-    "index": "23",
-    "name": "The Dead of Night",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "black-imp-deathwalker-solo",
-      "night-demon-deathwalker-solo"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "24",
     "name": "Upper Spire",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "D6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -639,24 +680,12 @@
     }
   },
   {
-    "index": "24",
-    "name": "Bones in the Dirt",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "earth-demon",
-      "hollow-scholar",
-      "snow-imp"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "25",
     "name": "Rusted Tunnels",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "E10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -674,27 +703,12 @@
     }
   },
   {
-    "index": "25",
-    "name": "Divide and Conquer",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "flaming-bladespinner",
-      "ice-wraith",
-      "lightning-eel",
-      "lurker-soldier",
-      "lurker-wavethrower",
-      "robotic-boltshooter"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "26",
     "name": "Quatryl Library",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "E10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -713,22 +727,12 @@
     }
   },
   {
-    "index": "26",
-    "name": "Path of Ancestry",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "incarnation-of-ancestors"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "27",
     "name": "Depths of Delirium",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "H6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -747,24 +751,12 @@
     }
   },
   {
-    "index": "27",
-    "name": "Crumbling Descent",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "burrowing-blade",
-      "mountains-heart",
-      "rending-drake"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "28",
     "name": "Summit Meeting",
+    "category": "campaign",
+    "flowChartGroup": "algox-3",
+    "gridLocation": "J8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -787,22 +779,12 @@
     }
   },
   {
-    "index": "28",
-    "name": "Tuning the Resonance",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "algox-icespeaker-shards-solo"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "29",
     "name": "War of the Spire A",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "F8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -825,24 +807,12 @@
     }
   },
   {
-    "index": "29",
-    "name": "A Magnificent Trap",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "algox-guard",
-      "algox-snowspeaker-trap-solo",
-      "wind-demon"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "30",
     "name": "War of the Spire B",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "E8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -866,25 +836,12 @@
     }
   },
   {
-    "index": "30",
-    "name": "A Collection of Suffering",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "chaos-demon",
-      "earth-demon",
-      "flame-demon",
-      "sun-demon"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "31",
     "name": "Crackling Tunnel",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "F10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -905,24 +862,12 @@
     }
   },
   {
-    "index": "31",
-    "name": "Fighting Snow with Snow",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "algox-snowspeaker",
-      "frost-demon",
-      "wind-demon"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "32",
     "name": "Ravens' Roost",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "Q3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -940,25 +885,12 @@
     }
   },
   {
-    "index": "32",
-    "name": "Under the Ice",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "ancient-artillery",
-      "flaming-bladespinner",
-      "ruined-machine",
-      "steel-automaton"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "33",
     "name": "Thawed Wood",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "R2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -977,25 +909,12 @@
     }
   },
   {
-    "index": "33",
-    "name": "Recharge",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "energized-corpse",
-      "frozen-corpse",
-      "living-bones",
-      "living-spirit"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "34",
     "name": "Top of the Spire",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "C6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1007,25 +926,12 @@
     "lootDeck": {}
   },
   {
-    "index": "34",
-    "name": "Boiler Room",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "ancient-artillery",
-      "flaming-bladespinner",
-      "ruined-machine",
-      "steel-automaton"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "35",
     "name": "Scrap Pit",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "C10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1047,25 +953,12 @@
     }
   },
   {
-    "index": "35",
-    "name": "Wet Work",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "abael-scout",
-      "abael-warlord",
-      "burrowing-blade",
-      "piranha-pig"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "36",
     "name": "Buried Ducts",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "C9",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -1086,23 +979,12 @@
     }
   },
   {
-    "index": "36",
-    "name": "Crash Against the Waves",
-    "initial": true,
-    "complexity": 1,
-    "monsters": [
-      "lightning-eel",
-      "lost-in-seaweed"
-    ],
-    "allies": [],
-    "unlocks": [],
-    "lootDeck": {
-      "money": 15
-    }
-  },
-  {
     "index": "37",
     "name": "The Dead Mile",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "C11",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -1125,6 +1007,10 @@
   {
     "index": "38",
     "name": "The Way Forward",
+    "category": "campaign",
+    "flowChartGroup": "algox-3",
+    "gridLocation": "G8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1148,6 +1034,10 @@
   {
     "index": "39",
     "name": "Corrupted Camp",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "Q4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1175,6 +1065,10 @@
   {
     "index": "40",
     "name": "Relief Effort",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "H9",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1201,6 +1095,10 @@
   {
     "index": "41",
     "name": "Unfettered Shard",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "E12",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1223,6 +1121,10 @@
   {
     "index": "42",
     "name": "Sunless Trench",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "J1",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -1243,6 +1145,10 @@
   {
     "index": "43",
     "name": "Overrun Barricade",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "C9",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1266,6 +1172,10 @@
   {
     "index": "44",
     "name": "Nerve Center",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "B10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1288,6 +1198,10 @@
   {
     "index": "45",
     "name": "Living Glacier",
+    "category": "campaign",
+    "flowChartGroup": "algox-3",
+    "gridLocation": "C3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -1311,6 +1225,10 @@
   {
     "index": "46",
     "name": "Dead Pass",
+    "category": "campaign",
+    "flowChartGroup": "algox-3",
+    "gridLocation": "B12",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1333,6 +1251,10 @@
   {
     "index": "47",
     "name": "Carrion Ridge",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "Q5",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -1355,6 +1277,10 @@
   {
     "index": "48",
     "name": "Blizzard Island",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "D2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1377,6 +1303,10 @@
   {
     "index": "49",
     "name": "Beneath Sea and Stone",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "G3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1396,6 +1326,10 @@
   {
     "index": "50",
     "name": "Explosive Descent",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "G1",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1418,6 +1352,10 @@
   {
     "index": "51",
     "name": "Orphan's Halls",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "B9",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1440,6 +1378,10 @@
   {
     "index": "52",
     "name": "Fleeting Permanence",
+    "category": "campaign",
+    "flowChartGroup": "algox-3",
+    "gridLocation": "G7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1463,6 +1405,10 @@
   {
     "index": "53",
     "name": "Underwater Throne",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "E2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1488,6 +1434,10 @@
   {
     "index": "54",
     "name": "Among the Wreckage",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "F1",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1514,6 +1464,10 @@
   {
     "index": "55",
     "name": "Change of Heart",
+    "category": "campaign",
+    "flowChartGroup": "algox-3",
+    "gridLocation": "M8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1536,6 +1490,10 @@
   {
     "index": "56",
     "name": "Call of the Harbinger",
+    "category": "campaign",
+    "flowChartGroup": "algox-1",
+    "gridLocation": "R4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1557,6 +1515,10 @@
   {
     "index": "57",
     "name": "Sanctuary of Snow",
+    "category": "campaign",
+    "flowChartGroup": "algox-2",
+    "gridLocation": "D1",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1570,6 +1532,10 @@
   {
     "index": "58",
     "name": "Orphan's Core",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "A10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1591,6 +1557,10 @@
   {
     "index": "59",
     "name": "Automaton Uprising",
+    "category": "campaign",
+    "flowChartGroup": "unfettered",
+    "gridLocation": "A11",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1612,6 +1582,10 @@
   {
     "index": "60",
     "name": "Uniting the Crown",
+    "category": "campaign",
+    "flowChartGroup": "lurker",
+    "gridLocation": "G2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1637,6 +1611,10 @@
   {
     "index": "61",
     "name": "Life and Death",
+    "category": "campaign",
+    "flowChartGroup": "puzzle-book",
+    "gridLocation": "I11",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1658,6 +1636,10 @@
   {
     "index": "62",
     "name": "The Unfettered Seal",
+    "category": "campaign",
+    "flowChartGroup": "puzzle-book",
+    "gridLocation": "B8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1682,6 +1664,10 @@
   {
     "index": "63",
     "name": "The Savvas Seal",
+    "category": "campaign",
+    "flowChartGroup": "puzzle-book",
+    "gridLocation": "G12",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1709,6 +1695,10 @@
   {
     "index": "64",
     "name": "The Frosthaven Seal",
+    "category": "campaign",
+    "flowChartGroup": "puzzle-book",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1735,6 +1725,10 @@
   {
     "index": "65",
     "name": "A Strong Foundation",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "L4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -1756,6 +1750,10 @@
   {
     "index": "66",
     "name": "Elemental Cores",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "L4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [],
@@ -1777,6 +1775,10 @@
   {
     "index": "67",
     "name": "Core Attunement",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "K4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1803,6 +1805,10 @@
   {
     "index": "68",
     "name": "The Face of Torment",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "L3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1827,6 +1833,10 @@
   {
     "index": "69",
     "name": "Sacred Soil",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "P2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1847,6 +1857,10 @@
   {
     "index": "70",
     "name": "The True Oak",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "Q2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -1867,6 +1881,10 @@
   {
     "index": "71",
     "name": "Invasion of the Dock",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -1885,6 +1903,10 @@
   {
     "index": "72",
     "name": "A Giant Block of Ice",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "A5",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1905,6 +1927,10 @@
   {
     "index": "73",
     "name": "Flotsam",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "D3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1923,6 +1949,10 @@
   {
     "index": "74A",
     "name": "Gaps in the Road A",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "G6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1947,6 +1977,10 @@
   {
     "index": "74B",
     "name": "Gaps in the Road B",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "G6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1968,6 +2002,10 @@
   {
     "index": "75",
     "name": "Infiltrating the Lair",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "C2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -1991,6 +2029,10 @@
   {
     "index": "76",
     "name": "Apotheosis",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "B2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2017,6 +2059,10 @@
   {
     "index": "77",
     "name": "Fish King's Ascension",
+    "category": "campaign",
+    "flowChartGroup": "personal-quests",
+    "gridLocation": "B1",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2038,6 +2084,10 @@
   {
     "index": "78",
     "name": "The Lurker Problem",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "H5",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2059,6 +2109,10 @@
   {
     "index": "79",
     "name": "Relic",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "B5",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2078,6 +2132,10 @@
   {
     "index": "80",
     "name": "Relic Renewed",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2101,6 +2159,10 @@
   {
     "index": "81",
     "name": "Ruinous Research Lab",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "A12",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2124,6 +2186,10 @@
   {
     "index": "82",
     "name": "Expedition North",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "P8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2143,6 +2209,10 @@
   {
     "index": "83",
     "name": "Rising Brine",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "E3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2167,6 +2237,10 @@
   {
     "index": "84",
     "name": "Here There Be Oozes",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "R5",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2186,6 +2260,10 @@
   {
     "index": "85",
     "name": "Deadly Pastimes",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "O5",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2207,6 +2285,10 @@
   {
     "index": "86",
     "name": "The Lady in White",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2228,6 +2310,10 @@
   {
     "index": "87",
     "name": "The Collection",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "J7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -2251,6 +2337,10 @@
   {
     "index": "88",
     "name": "Collection's Capstone",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "I7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2276,6 +2366,10 @@
   {
     "index": "89",
     "name": "A Contained Fire",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "G10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2296,6 +2390,10 @@
   {
     "index": "90",
     "name": "Frozen Treasure",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "I3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2316,6 +2414,10 @@
   {
     "index": "91",
     "name": "Shoreline Scramble",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "J4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2337,6 +2439,10 @@
   {
     "index": "92",
     "name": "Sinking Ship",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "I4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2360,6 +2466,10 @@
   {
     "index": "93A",
     "name": "Midwinter Brawl A",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "H7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2386,6 +2496,10 @@
   {
     "index": "93B",
     "name": "Midwinter Brawl B",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "H7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2412,6 +2526,10 @@
   {
     "index": "94",
     "name": "A Grand View",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "B6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2432,6 +2550,10 @@
   {
     "index": "95",
     "name": "To Bury the Dead",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2450,6 +2572,10 @@
   {
     "index": "96",
     "name": "Underground Station",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "E11",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2471,6 +2597,10 @@
   {
     "index": "97",
     "name": "Program Control Nexus",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "D12",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2494,6 +2624,10 @@
   {
     "index": "98",
     "name": "Collapsing Vent",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "E12",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -2514,6 +2648,10 @@
   {
     "index": "99",
     "name": "Prison Break",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "A4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -2535,6 +2673,10 @@
   {
     "index": "100",
     "name": "Inside the Swarm",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "A3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2552,6 +2694,10 @@
   {
     "index": "101",
     "name": "Harrower Library",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "O3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -2575,6 +2721,10 @@
   {
     "index": "102",
     "name": "Into the Black",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "R7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2594,6 +2744,10 @@
   {
     "index": "103",
     "name": "The Lead Door",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "R8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2612,6 +2766,10 @@
   {
     "index": "104",
     "name": "Ruins of the Solstice",
+    "category": "campaign",
+    "flowChartGroup": "random-scenarios",
+    "gridLocation": "E5",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2633,6 +2791,10 @@
   {
     "index": "105",
     "name": "Ruins of the Equinox",
+    "category": "campaign",
+    "flowChartGroup": "random-scenarios",
+    "gridLocation": "H11",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2655,6 +2817,10 @@
   {
     "index": "106",
     "name": "The Tempus Forge",
+    "category": "campaign",
+    "flowChartGroup": "random-scenarios",
+    "gridLocation": "M5",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [],
@@ -2673,6 +2839,10 @@
   {
     "index": "107",
     "name": "My Private Empire",
+    "category": "campaign",
+    "flowChartGroup": "random-scenarios",
+    "gridLocation": "J10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [],
@@ -2691,6 +2861,10 @@
   {
     "index": "108",
     "name": "Lustrous Pit",
+    "category": "campaign",
+    "flowChartGroup": "random-scenarios",
+    "gridLocation": "C12",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2712,6 +2886,10 @@
   {
     "index": "109",
     "name": "Furious Factory",
+    "category": "campaign",
+    "flowChartGroup": "random-scenarios",
+    "gridLocation": "C8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2730,6 +2908,10 @@
   {
     "index": "110",
     "name": "Guardian's Temple",
+    "category": "campaign",
+    "flowChartGroup": "random-scenarios",
+    "gridLocation": "R6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2751,6 +2933,10 @@
   {
     "index": "111",
     "name": "Ice Cave",
+    "category": "campaign",
+    "flowChartGroup": "random-scenarios",
+    "gridLocation": "O1",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2771,6 +2957,10 @@
   {
     "index": "112",
     "name": "Raised by Wolves",
+    "category": "campaign",
+    "flowChartGroup": "random-scenarios",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -2794,6 +2984,10 @@
   {
     "index": "113",
     "name": "Lush Grotto",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "G9",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -2816,6 +3010,10 @@
   {
     "index": "114",
     "name": "Work Freeze",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "O7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2836,6 +3034,10 @@
   {
     "index": "115",
     "name": "Pylon Problems",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "O8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2858,6 +3060,10 @@
   {
     "index": "116",
     "name": "Caravan Guards",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "O8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2881,6 +3087,10 @@
   {
     "index": "117",
     "name": "A Waiting Game",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "F7",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2903,6 +3113,10 @@
   {
     "index": "118",
     "name": "Lurker Necromancy",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "F4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -2925,6 +3139,10 @@
   {
     "index": "119",
     "name": "Radiant Dust",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "Q1",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -2939,6 +3157,10 @@
   {
     "index": "120",
     "name": "Under the Influence",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -2957,6 +3179,10 @@
   {
     "index": "121",
     "name": "Black Memories",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "C13",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -2978,6 +3204,10 @@
   {
     "index": "122",
     "name": "The Eternal Crave",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "H10",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [],
@@ -2996,6 +3226,10 @@
   {
     "index": "123",
     "name": "The Titan",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "K5",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -3015,6 +3249,10 @@
   {
     "index": "124",
     "name": "A Growing Problem",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -3037,6 +3275,10 @@
   {
     "index": "125",
     "name": "The Longest Second",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -3058,6 +3300,10 @@
   {
     "index": "126",
     "name": "Joseph the Lion",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -3079,6 +3325,10 @@
   {
     "index": "127",
     "name": "Derelict Freighter",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -3098,6 +3348,10 @@
   {
     "index": "128",
     "name": "A Tall Drunken Tale",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "FR",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -3120,6 +3374,10 @@
   {
     "index": "129",
     "name": "How to Lay an Ambush",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "J9",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -3143,6 +3401,10 @@
   {
     "index": "130",
     "name": "And Then, a Stream",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "H8",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -3165,6 +3427,10 @@
   {
     "index": "131",
     "name": "The Dancing Iceberg",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "K2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -3178,6 +3444,10 @@
   {
     "index": "132",
     "name": "Temple of Feline Power",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "Q6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -3200,6 +3470,10 @@
   {
     "index": "133",
     "name": "Bolt",
+    "category": "campaign",
+    "flowChartGroup": "job-postings",
+    "gridLocation": "P6",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -3222,6 +3496,10 @@
   {
     "index": "134",
     "name": "Tower of Knowledge",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "R1",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -3243,6 +3521,10 @@
   {
     "index": "135",
     "name": "Belara's Keep",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "O4",
+    "soloClassId": null,
     "initial": false,
     "complexity": 3,
     "monsters": [
@@ -3266,6 +3548,10 @@
   {
     "index": "136",
     "name": "Abandoned Hideout",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "I2",
+    "soloClassId": null,
     "initial": false,
     "complexity": 2,
     "monsters": [
@@ -3285,6 +3571,10 @@
   {
     "index": "137",
     "name": "Pirate Queen's Haul",
+    "category": "campaign",
+    "flowChartGroup": "other",
+    "gridLocation": "D3",
+    "soloClassId": null,
     "initial": false,
     "complexity": 1,
     "monsters": [
@@ -3303,8 +3593,354 @@
     }
   },
   {
-    "index": "rnd",
+    "index": "S20",
+    "name": "Wonder of Nature",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "drifter",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "forest-imp",
+      "hound"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S21",
+    "name": "Race Against the Clock",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "blinkblade",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "robotic-boltshooter",
+      "ruined-machine"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S22",
+    "name": "Scouting Ambush",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "banner-spear",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "city-guard-banner-spear-solo",
+      "polar-bear",
+      "vermling-scout"
+    ],
+    "allies": [
+      "city-guard-banner-spear-solo"
+    ],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S23",
+    "name": "The Dead of Night",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "deathwalker",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "black-imp-deathwalker-solo",
+      "night-demon-deathwalker-solo"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S24",
+    "name": "Bones in the Dirt",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "boneshaper",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "earth-demon",
+      "hollow-scholar",
+      "snow-imp"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S25",
+    "name": "Divide and Conquer",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "geminate",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "flaming-bladespinner",
+      "ice-wraith",
+      "lightning-eel",
+      "lurker-soldier",
+      "lurker-wavethrower",
+      "robotic-boltshooter"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S26",
+    "name": "Path of Ancestry",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "astral",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "incarnation-of-ancestors"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S27",
+    "name": "Crumbling Descent",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "meteor",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "burrowing-blade",
+      "mountains-heart",
+      "rending-drake"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S28",
+    "name": "Tuning the Resonance",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "shards",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "algox-icespeaker-shards-solo"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S29",
+    "name": "A Magnificent Trap",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "trap",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "algox-guard",
+      "algox-snowspeaker-trap-solo",
+      "wind-demon"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S30",
+    "name": "A Collection of Suffering",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "shackles",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "chaos-demon",
+      "earth-demon",
+      "flame-demon",
+      "sun-demon"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S31",
+    "name": "Fighting Snow with Snow",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "snowflake",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "algox-snowspeaker",
+      "frost-demon",
+      "wind-demon"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S32",
+    "name": "Under the Ice",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "fist",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "ancient-artillery",
+      "flaming-bladespinner",
+      "ruined-machine",
+      "steel-automaton"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S33",
+    "name": "Recharge",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "prism",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "energized-corpse",
+      "frozen-corpse",
+      "living-bones",
+      "living-spirit"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S34",
+    "name": "Boiler Room",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "drill",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "ancient-artillery",
+      "flaming-bladespinner",
+      "ruined-machine",
+      "steel-automaton"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S35",
+    "name": "Wet Work",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "kelp",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "abael-scout",
+      "abael-warlord",
+      "burrowing-blade",
+      "piranha-pig"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "S36",
+    "name": "Crash Against the Waves",
+    "category": "solo",
+    "flowChartGroup": "solo",
+    "gridLocation": "",
+    "soloClassId": "coral",
+    "initial": true,
+    "complexity": 1,
+    "monsters": [
+      "lightning-eel",
+      "lost-in-seaweed"
+    ],
+    "allies": [],
+    "unlocks": [],
+    "lootDeck": {
+      "money": 15
+    }
+  },
+  {
+    "index": "RND",
     "name": "Random Dungeon",
+    "category": "random",
+    "flowChartGroup": "random",
+    "gridLocation": "",
+    "soloClassId": null,
     "initial": true,
     "complexity": 1,
     "monsters": [],
