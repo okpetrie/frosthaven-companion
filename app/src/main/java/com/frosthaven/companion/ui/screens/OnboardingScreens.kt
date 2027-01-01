@@ -31,6 +31,7 @@ import com.frosthaven.companion.ui.components.FrostAssetImage
 import com.frosthaven.companion.ui.components.StatStepper
 import com.frosthaven.companion.ui.theme.FrostColors
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IntroGuideScreen(
     isFirstTime: Boolean,
@@ -156,7 +157,10 @@ fun IntroGuideScreen(
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text("TRY QUICK CHEAT SHEETS", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
                             Spacer(Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
                                 AssistChip(
                                     onClick = { onOpenQuickRule("round-sequence") },
                                     label = { Text("Round Flow", fontSize = 12.sp) },
@@ -175,7 +179,7 @@ fun IntroGuideScreen(
                 }
             }
 
-            // Bottom Action Bar
+            // Bottom Action Bar (safe against system nav bar on small screens)
             Surface(
                 color = FrostColors.SlateSurface,
                 border = BorderStroke(1.dp, FrostColors.CardBorder),
@@ -183,6 +187,7 @@ fun IntroGuideScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .navigationBarsPadding()
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -639,7 +644,7 @@ fun PartySetupScreen(
                 }
             }
 
-            // Bottom Start CTA
+            // Bottom Start CTA (safe against system nav bar & keyboard)
             Surface(
                 color = FrostColors.SlateSurface,
                 border = BorderStroke(1.dp, FrostColors.CardBorder),
@@ -647,6 +652,8 @@ fun PartySetupScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
                         .padding(14.dp),
                 ) {
                     Text(

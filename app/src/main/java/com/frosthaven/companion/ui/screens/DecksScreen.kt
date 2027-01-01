@@ -219,44 +219,47 @@ private fun ModifierDeckCard(
 
             Spacer(Modifier.height(16.dp))
 
-            // Large Last Draw Display
+            // Large Last Draw Display with real Frosthaven Attack Modifier card artwork
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = FrostColors.DeepNight,
                 border = BorderStroke(1.5.dp, FrostColors.IceCyan.copy(alpha = 0.5f)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 110.dp),
+                    .heightIn(min = 128.dp),
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     if (deck.lastDraw.isEmpty()) {
-                        Text("Tap Draw to flip a modifier card", color = FrostColors.TextMuted)
+                        com.frosthaven.companion.ui.components.AttackModifierCardVisual(
+                            type = null,
+                            width = 126.dp,
+                            height = 84.dp,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text("Tap Draw to flip an Attack Modifier card", fontSize = 12.sp, color = FrostColors.TextMuted)
                     } else {
                         Text(deck.lastDrawMode.uppercase(), fontSize = 11.sp, color = FrostColors.IceCyan, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             deck.lastDraw.forEach { card ->
                                 val cardColor = modifierColor(card.type)
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = cardColor.copy(alpha = 0.2f),
-                                    border = BorderStroke(2.dp, cardColor),
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-                                    ) {
-                                        Text(card.label, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = cardColor)
-                                        if (card.extraText.isNotBlank()) {
-                                            Text(card.extraText, fontSize = 10.sp, color = FrostColors.TextSecondary)
-                                        }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    com.frosthaven.companion.ui.components.AttackModifierCardVisual(
+                                        type = card.type,
+                                        width = if (deck.lastDraw.size > 1) 118.dp else 150.dp,
+                                        height = if (deck.lastDraw.size > 1) 78.dp else 100.dp,
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(card.label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = cardColor)
+                                    if (card.extraText.isNotBlank()) {
+                                        Text(card.extraText, fontSize = 10.sp, color = FrostColors.TextSecondary)
                                     }
                                 }
                             }
@@ -516,9 +519,17 @@ private fun EventsDeckTab(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column {
-                            Text(deck.title, style = MaterialTheme.typography.titleMedium)
-                            Text("${deck.available.size} in deck • ${deck.removed.size} removed", fontSize = 11.sp, color = FrostColors.TextMuted)
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            com.frosthaven.companion.ui.components.EventDeckBackCard(
+                                deckKey = key,
+                                width = 50.dp,
+                                height = 74.dp,
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(deck.title, style = MaterialTheme.typography.titleMedium)
+                                Text("${deck.available.size} in deck • ${deck.removed.size} removed", fontSize = 11.sp, color = FrostColors.TextMuted)
+                            }
                         }
                         if (deck.currentCard == null) {
                             Button(
@@ -541,12 +552,23 @@ private fun EventsDeckTab(
                                 Text("DRAWN EVENT CARD", fontSize = 10.sp, color = FrostColors.TextMuted)
                                 Text(deck.currentCard, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = FrostColors.HearthGold)
                                 Spacer(Modifier.height(8.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedButton(onClick = { onResolveEvent(key, false) }) {
-                                        Text("Return to Bottom", fontSize = 12.sp)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    OutlinedButton(
+                                        onClick = { onResolveEvent(key, false) },
+                                        modifier = Modifier.weight(1.2f),
+                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                                    ) {
+                                        Text("To Bottom", fontSize = 12.sp, maxLines = 1, softWrap = false)
                                     }
-                                    Button(onClick = { onResolveEvent(key, true) }) {
-                                        Text("Remove", fontSize = 12.sp)
+                                    Button(
+                                        onClick = { onResolveEvent(key, true) },
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                                    ) {
+                                        Text("Remove", fontSize = 12.sp, maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
@@ -558,6 +580,7 @@ private fun EventsDeckTab(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BattleGoalsTab(
     tracker: ScenarioTrackerState,
@@ -566,6 +589,7 @@ private fun BattleGoalsTab(
     onAssign: (String, String) -> Unit,
 ) {
     var targetHeroId by remember(tracker.heroes) { mutableStateOf(tracker.heroes.firstOrNull()?.id ?: "") }
+    var zoomedGoal by remember { mutableStateOf<BattleGoalDef?>(null) }
     val dealt = remember(tracker.dealtBattleGoalIds, battleGoals) {
         tracker.dealtBattleGoalIds.mapNotNull { id -> battleGoals.find { it.id == id } }
     }
@@ -582,8 +606,17 @@ private fun BattleGoalsTab(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Battle Goal Dealer", style = MaterialTheme.typography.titleMedium)
-                    Text("Deal 2 Frosthaven Battle Goals and secretly assign 1 to a hero.", fontSize = 12.sp, color = FrostColors.TextSecondary)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        com.frosthaven.companion.ui.components.BattleGoalCardVisual(
+                            goalId = null,
+                            width = 56.dp,
+                            height = 82.dp,
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Battle Goal Dealer", style = MaterialTheme.typography.titleMedium)
+                            Text("Deal 2 Frosthaven Battle Goals, inspect full cards, and assign 1 secretly to a hero.", fontSize = 12.sp, color = FrostColors.TextSecondary)
+                        }
+                    }
                     Spacer(Modifier.height(10.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(tracker.heroes, key = { it.id }) { hero ->
@@ -609,24 +642,57 @@ private fun BattleGoalsTab(
                 shape = RoundedCornerShape(14.dp),
                 color = FrostColors.ElevatedCard,
                 border = BorderStroke(1.dp, FrostColors.HearthGold.copy(alpha = 0.7f)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(enabled = targetHeroId.isNotBlank()) { onAssign(targetHeroId, bg.id) },
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(bg.name, style = MaterialTheme.typography.titleMedium, color = FrostColors.HearthGold)
-                        Text("${"✓".repeat(bg.checks)} (${bg.checks})", fontWeight = FontWeight.Bold, color = FrostColors.PineGreen)
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    com.frosthaven.companion.ui.components.BattleGoalCardVisual(
+                        goalId = bg.id,
+                        width = 80.dp,
+                        height = 116.dp,
+                        onClick = { zoomedGoal = bg },
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(bg.name, style = MaterialTheme.typography.titleMedium, color = FrostColors.HearthGold, modifier = Modifier.weight(1f))
+                            Text("${"✓".repeat(bg.checks)}", fontWeight = FontWeight.Bold, color = FrostColors.PineGreen)
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(bg.description, style = MaterialTheme.typography.bodySmall, color = FrostColors.TextPrimary)
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Button(
+                                onClick = { onAssign(targetHeroId, bg.id) },
+                                enabled = targetHeroId.isNotBlank(),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            ) { Text("Keep Goal", fontSize = 12.sp, maxLines = 1) }
+                            OutlinedButton(
+                                onClick = { zoomedGoal = bg },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            ) { Text("Zoom", fontSize = 12.sp, maxLines = 1) }
+                        }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(bg.description, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextPrimary)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Tap card to keep for selected hero", fontSize = 11.sp, color = FrostColors.IceCyan)
                 }
             }
         }
+    }
+
+    zoomedGoal?.let { bg ->
+        com.frosthaven.companion.ui.components.FullCardLightboxDialog(
+            title = bg.name,
+            subtitle = "Battle Goal • ${bg.checks} Checkmark${if (bg.checks > 1) "s" else ""}",
+            relativePath = "battle_goals/${bg.id}.webp",
+            fallbackRelativePath = "battle_goals/back.webp",
+            onDismiss = { zoomedGoal = null },
+        )
     }
 }

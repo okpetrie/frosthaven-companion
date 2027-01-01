@@ -172,6 +172,12 @@ class FrosthavenRulesEngineTest {
         assertTrue((java.io.File(imgDir, "monsters").listFiles()?.size ?: 0) >= 100)
         assertTrue((java.io.File(imgDir, "loot_cards").listFiles()?.size ?: 0) >= 11)
         assertTrue((java.io.File(imgDir, "loot_icons").listFiles()?.size ?: 0) >= 11)
+        assertTrue((java.io.File(imgDir, "buildings").listFiles()?.size ?: 0) >= 20)
+        assertTrue((java.io.File(imgDir, "items").listFiles()?.size ?: 0) >= 240)
+        assertTrue((java.io.File(imgDir, "battle_goals").listFiles()?.size ?: 0) >= 55)
+        assertEquals(12, java.io.File(imgDir, "attack_modifiers").listFiles()?.size ?: 0)
+        assertEquals(5, java.io.File(imgDir, "event_backs").listFiles()?.size ?: 0)
+        assertEquals(12, java.io.File(imgDir, "ui_icons").listFiles()?.size ?: 0)
     }
 
     @Test
@@ -193,5 +199,47 @@ class FrosthavenRulesEngineTest {
         for (n in 0..137) {
             assertTrue("Missing campaign scenario #$n", n in campaignNums)
         }
+    }
+
+    @Test
+    fun rulesQaEngineAnswersQuestionsFromAllSources() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val assetsDir = java.io.File("src/main/assets/frosthaven")
+        val catalog = FrosthavenCatalog(
+            characters = json.decodeFromString(java.io.File(assetsDir, "characters.json").readText()),
+            monsters = json.decodeFromString(java.io.File(assetsDir, "monsters.json").readText()),
+            monsterDecks = json.decodeFromString(java.io.File(assetsDir, "monster_decks.json").readText()),
+            scenarios = json.decodeFromString(java.io.File(assetsDir, "scenarios.json").readText()),
+            buildings = json.decodeFromString(java.io.File(assetsDir, "buildings.json").readText()),
+            battleGoals = json.decodeFromString(java.io.File(assetsDir, "battle_goals.json").readText()),
+            items = json.decodeFromString(java.io.File(assetsDir, "items.json").readText()),
+            eventTemplates = json.decodeFromString(java.io.File(assetsDir, "events.json").readText()),
+            rulesGuide = json.decodeFromString(java.io.File(assetsDir, "rules_guide.json").readText()),
+        )
+
+        val brittleAns = com.frosthaven.companion.data.FrosthavenRulesQaEngine.answer(
+            "How do Brittle, Shield, and Ward combine?",
+            catalog,
+        )
+        assertTrue(brittleAns.bullets.isNotEmpty())
+        assertTrue(brittleAns.citations.any { it.topicId in setOf("brittle", "ward", "damage-order") })
+
+        val moraleAns = com.frosthaven.companion.data.FrosthavenRulesQaEngine.answer(
+            "What is the defense bonus for morale 12?",
+            catalog,
+        )
+        assertTrue(moraleAns.headline.contains("+10"))
+
+        val levelAns = com.frosthaven.companion.data.FrosthavenRulesQaEngine.answer(
+            "What are trap and coin values at level 4?",
+            catalog,
+        )
+        assertTrue(levelAns.bullets.any { it.contains("Trap Damage = 6") && it.contains("4g") })
+
+        val xpAns = com.frosthaven.companion.data.FrosthavenRulesQaEngine.answer(
+            "How much XP do I need for level 5?",
+            catalog,
+        )
+        assertTrue(xpAns.headline.contains("210 XP"))
     }
 }

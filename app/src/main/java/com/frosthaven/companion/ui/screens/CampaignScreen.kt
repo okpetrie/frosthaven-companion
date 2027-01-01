@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -176,6 +177,7 @@ fun CampaignScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OutpostOverviewTab(
     campaign: CampaignState,
@@ -211,7 +213,7 @@ private fun OutpostOverviewTab(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(campaign.campaignName, style = MaterialTheme.typography.headlineSmall)
                             Text(
                                 "${campaign.season.name} • Week ${campaign.weekInSeason} of 10 • Year ${campaign.year}",
@@ -230,14 +232,17 @@ private fun OutpostOverviewTab(
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         OutlinedButton(
                             onClick = { onHelp("outpost-phase") },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         ) {
                             Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Outpost Phase Guide", fontSize = 12.sp)
+                            Text("Outpost Phase Guide", fontSize = 12.sp, maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = onOpenBackup,
@@ -245,7 +250,7 @@ private fun OutpostOverviewTab(
                         ) {
                             Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Backup JSON", fontSize = 12.sp)
+                            Text("Backup JSON", fontSize = 12.sp, maxLines = 1)
                         }
                     }
                 }
@@ -542,12 +547,14 @@ private fun PartyCharactersTab(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BuildingsTab(
     campaign: CampaignState,
     buildings: List<BuildingDef>,
     onUpdateBuilding: (String, Int, Boolean, Boolean) -> Unit,
 ) {
+    var zoomedBuilding by remember { mutableStateOf<BuildingDef?>(null) }
     val visible = remember(buildings, campaign.buildings, campaign.showSpoilers) {
         buildings.filter { b ->
             val st = campaign.buildings[b.slug]
@@ -556,7 +563,7 @@ private fun BuildingsTab(
     }
     LazyColumn(
         contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(visible, key = { it.slug }) { b ->
             val st = campaign.buildings[b.slug] ?: OutpostBuildingState(b.slug)
@@ -567,44 +574,74 @@ private fun BuildingsTab(
                 border = BorderStroke(1.dp, if (st.wrecked) FrostColors.EmberRed else FrostColors.CardBorder),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("#${b.id} ${b.name}", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                if (st.wrecked) "WRECKED (Level ${st.level}/${b.maxLevel})"
-                                else if (st.level == 0) "Unbuilt (Max Lv ${b.maxLevel})"
-                                else "Built — Level ${st.level}/${b.maxLevel}",
-                                fontSize = 11.sp,
-                                color = if (st.wrecked) FrostColors.EmberRed else FrostColors.HearthGold,
-                            )
-                            if (nextCost != null && st.level < b.maxLevel) {
-                                Text("Next Cost: $nextCost", fontSize = 11.sp, color = FrostColors.TextMuted)
-                            }
+                Row(
+                    modifier = Modifier.padding(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    com.frosthaven.companion.ui.components.BuildingCardThumb(
+                        slug = b.slug,
+                        wrecked = st.wrecked,
+                        width = 66.dp,
+                        height = 92.dp,
+                        onClick = { zoomedBuilding = b },
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("#${b.id} ${b.name}", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (st.wrecked) "WRECKED (Level ${st.level}/${b.maxLevel})"
+                            else if (st.level == 0) "Unbuilt (Max Lv ${b.maxLevel})"
+                            else "Built — Level ${st.level}/${b.maxLevel}",
+                            fontSize = 11.sp,
+                            color = if (st.wrecked) FrostColors.EmberRed else FrostColors.HearthGold,
+                        )
+                        if (nextCost != null && st.level < b.maxLevel) {
+                            Text("Next Cost: $nextCost", fontSize = 11.sp, color = FrostColors.TextMuted)
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { onUpdateBuilding(b.slug, -1, false, false) }, modifier = Modifier.size(30.dp)) {
-                                Icon(Icons.Default.Remove, contentDescription = "Downgrade", modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.height(6.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = { onUpdateBuilding(b.slug, -1, false, false) }, modifier = Modifier.size(28.dp)) {
+                                    Icon(Icons.Default.Remove, contentDescription = "Downgrade", modifier = Modifier.size(16.dp))
+                                }
+                                Text("Lv ${st.level}", fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 3.dp))
+                                IconButton(onClick = { onUpdateBuilding(b.slug, 1, false, true) }, modifier = Modifier.size(28.dp)) {
+                                    Icon(Icons.Default.Add, contentDescription = "Upgrade", modifier = Modifier.size(16.dp))
+                                }
                             }
-                            Text("Lv ${st.level}", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            IconButton(onClick = { onUpdateBuilding(b.slug, 1, false, true) }, modifier = Modifier.size(30.dp)) {
-                                Icon(Icons.Default.Add, contentDescription = "Upgrade", modifier = Modifier.size(16.dp))
-                            }
-                            TextButton(
+                            OutlinedButton(
                                 onClick = { onUpdateBuilding(b.slug, 0, true, false) },
-                                contentPadding = PaddingValues(horizontal = 6.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.height(30.dp),
                             ) {
-                                Text(if (st.wrecked) "Repair" else "Wreck", fontSize = 11.sp, color = if (st.wrecked) FrostColors.PineGreen else FrostColors.EmberRed)
+                                Text(if (st.wrecked) "Repair" else "Wreck", fontSize = 11.sp, color = if (st.wrecked) FrostColors.PineGreen else FrostColors.EmberRed, maxLines = 1)
+                            }
+                            FilledTonalButton(
+                                onClick = { zoomedBuilding = b },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.height(30.dp),
+                            ) {
+                                Text("Card", fontSize = 11.sp, color = FrostColors.IceCyan, maxLines = 1)
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    zoomedBuilding?.let { b ->
+        val st = campaign.buildings[b.slug] ?: OutpostBuildingState(b.slug)
+        com.frosthaven.companion.ui.components.FullCardLightboxDialog(
+            title = "#${b.id} ${b.name}",
+            subtitle = "Level ${st.level}/${b.maxLevel}" + if (st.wrecked) " • WRECKED" else "",
+            relativePath = "buildings/${b.slug}.webp",
+            fallbackRelativePath = "buildings/_fallback.webp",
+            onDismiss = { zoomedBuilding = null },
+        )
     }
 }
 
@@ -656,9 +693,9 @@ private fun ScenariosLogTab(
             FilterChip(
                 selected = viewMode == "List",
                 onClick = { viewMode = "List" },
-                leadingIcon = { Icon(Icons.Default.FormatListBulleted, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text("All Scenarios (${scenarios.size})", fontWeight = FontWeight.SemiBold) },
-                modifier = Modifier.weight(1.3f),
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.FormatListBulleted, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                label = { Text("All (${scenarios.size})", fontWeight = FontWeight.SemiBold, maxLines = 1) },
+                modifier = Modifier.weight(1.15f),
             )
         }
 
@@ -723,12 +760,8 @@ private fun ScenariosLogTab(
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                             if (sc.soloClassId != null) {
                                 com.frosthaven.companion.ui.components.ClassPortraitBadge(
                                     classId = sc.soloClassId,
@@ -738,7 +771,7 @@ private fun ScenariosLogTab(
                                 )
                                 Spacer(Modifier.width(8.dp))
                             }
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text("#${sc.index} — ${sc.name}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 val extra = when (sc.category) {
                                     "solo" -> "Solo Scenario"
@@ -760,34 +793,47 @@ private fun ScenariosLogTab(
                                 )
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            OutlinedButton(
                                 onClick = { onToggleStatus(sc.index, false) },
-                                modifier = Modifier.size(34.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.height(30.dp),
                             ) {
                                 Icon(
                                     if (isUnlocked) Icons.Default.LockOpen else Icons.Default.Lock,
-                                    contentDescription = if (isUnlocked) "Lock scenario" else "Unlock scenario",
+                                    contentDescription = null,
                                     tint = if (isUnlocked) FrostColors.IceCyan else FrostColors.TextMuted,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = Modifier.size(14.dp),
                                 )
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (isUnlocked) "Open" else "Unlock", fontSize = 11.sp, maxLines = 1)
                             }
-                            IconButton(
+                            Spacer(Modifier.width(6.dp))
+                            OutlinedButton(
                                 onClick = { onToggleStatus(sc.index, true) },
-                                modifier = Modifier.size(34.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.height(30.dp),
                             ) {
                                 Icon(
                                     if (isDone) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                                    contentDescription = "Toggle completed",
+                                    contentDescription = null,
                                     tint = if (isDone) FrostColors.PineGreen else FrostColors.TextMuted,
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = Modifier.size(14.dp),
                                 )
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (isDone) "Done" else "Complete", fontSize = 11.sp, maxLines = 1)
                             }
+                            Spacer(Modifier.width(6.dp))
                             FilledTonalButton(
                                 onClick = { onPlay(sc.index) },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
+                                modifier = Modifier.height(30.dp),
                             ) {
-                                Text("Play", fontSize = 12.sp)
+                                Text("Play", fontSize = 12.sp, maxLines = 1)
                             }
                         }
                     }
@@ -855,6 +901,12 @@ private fun CharacterDetailDialog(
 ) {
     var pqNote by remember(character.personalQuestNote) { mutableStateOf(character.personalQuestNote) }
     var showItemsPicker by remember { mutableStateOf(false) }
+    var itemQuery by remember { mutableStateOf("") }
+    var zoomedItem by remember { mutableStateOf<ItemDef?>(null) }
+
+    val equippedItems = remember(character.ownedItemIds, allItems) {
+        character.ownedItemIds.mapNotNull { id -> allItems.find { it.id == id } }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -862,7 +914,7 @@ private fun CharacterDetailDialog(
         title = { Text("${character.name} (${classDef?.displayName(showSpoilers) ?: character.classId})") },
         text = {
             LazyColumn(
-                modifier = Modifier.heightIn(max = 440.dp),
+                modifier = Modifier.heightIn(max = 460.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item {
@@ -897,12 +949,42 @@ private fun CharacterDetailDialog(
                     ) {
                         Text("Equipped Items (${character.ownedItemIds.size})", style = MaterialTheme.typography.labelMedium, color = FrostColors.IceCyan)
                         TextButton(onClick = { showItemsPicker = !showItemsPicker }) {
-                            Text(if (showItemsPicker) "Hide Catalog" else "+ Add/Edit Items", fontSize = 12.sp)
+                            Text(if (showItemsPicker) "Hide Catalog" else "+ Browse Items", fontSize = 12.sp)
+                        }
+                    }
+                }
+                if (equippedItems.isNotEmpty()) {
+                    item {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(equippedItems, key = { "eq_${it.id}" }) { eqItem ->
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(66.dp)) {
+                                    com.frosthaven.companion.ui.components.ItemCardThumb(
+                                        itemId = eqItem.id,
+                                        width = 62.dp,
+                                        height = 90.dp,
+                                        onClick = { zoomedItem = eqItem },
+                                    )
+                                    Text("#${eqItem.id}", fontSize = 10.sp, color = FrostColors.HearthGold)
+                                }
+                            }
                         }
                     }
                 }
                 if (showItemsPicker) {
-                    val catalogItems = allItems.filter { showSpoilers || it.starting }.take(40)
+                    item {
+                        OutlinedTextField(
+                            value = itemQuery,
+                            onValueChange = { itemQuery = it },
+                            placeholder = { Text("Search all ${allItems.size} Frosthaven items (# or name)...") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    val catalogItems = allItems.filter { it ->
+                        val visible = showSpoilers || it.starting || itemQuery.isNotBlank() || it.id in character.ownedItemIds
+                        val matches = itemQuery.isBlank() || it.name.contains(itemQuery, true) || it.id.toString().contains(itemQuery)
+                        visible && matches
+                    }.take(60)
                     items(catalogItems, key = { "it_${it.id}" }) { item ->
                         val owned = item.id in character.ownedItemIds
                         Row(
@@ -918,12 +1000,21 @@ private fun CharacterDetailDialog(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Checkbox(checked = owned, onCheckedChange = null)
-                            Spacer(Modifier.width(6.dp))
-                            com.frosthaven.companion.ui.components.ItemSlotIcon(item.slot, size = 18.dp)
-                            Spacer(Modifier.width(6.dp))
-                            Column {
-                                Text("#${item.id} ${item.name} (${item.slot})", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                Text("${item.cost} • ${item.description}", fontSize = 11.sp, color = FrostColors.TextMuted, maxLines = 2)
+                            Spacer(Modifier.width(4.dp))
+                            com.frosthaven.companion.ui.components.ItemCardThumb(
+                                itemId = item.id,
+                                width = 44.dp,
+                                height = 64.dp,
+                                onClick = { zoomedItem = item },
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    com.frosthaven.companion.ui.components.ItemSlotIcon(item.slot, size = 14.dp)
+                                    Text("#${item.id} ${item.name}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                                Text("${item.cost} • ${item.slot} • ${item.usage}", fontSize = 10.sp, color = FrostColors.HearthGold)
+                                Text(item.description, fontSize = 11.sp, color = FrostColors.TextMuted, maxLines = 2)
                             }
                         }
                     }
@@ -965,6 +1056,16 @@ private fun CharacterDetailDialog(
         },
         confirmButton = { Button(onClick = onDismiss) { Text("Done") } },
     )
+
+    zoomedItem?.let { itDef ->
+        com.frosthaven.companion.ui.components.FullCardLightboxDialog(
+            title = "#${itDef.id} ${itDef.name}",
+            subtitle = "${itDef.slot} • ${itDef.usage} • ${itDef.cost}",
+            relativePath = "items/${itDef.id}.webp",
+            fallbackRelativePath = "items/_back.webp",
+            onDismiss = { zoomedItem = null },
+        )
+    }
 }
 
 @Composable
