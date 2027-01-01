@@ -11,11 +11,15 @@ A native Android (Kotlin + Jetpack Compose + Material 3) companion app exclusive
 ## Build & Run
 
 ```bash
-gradle testDebugUnitTest assembleDebug
+./gradlew testDebugUnitTest assembleDebug
 ```
 
 The debug APK is generated at:
 `app/build/outputs/apk/debug/app-debug.apk`
+
+## Automated Builds (GitHub Actions)
+
+Every push and pull request to `main` runs `./gradlew testDebugUnitTest assembleDebug` via `.github/workflows/android-ci.yml` and uploads `frosthaven-companion-debug-apk` as a downloadable artifact in the **Actions** tab. Pushing a version tag (e.g. `git tag v1.0.1 && git push origin v1.0.1`) automatically creates a GitHub Release with the built APK attached.
 
 ## Data Attribution & License
 
