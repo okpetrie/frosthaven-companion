@@ -43,30 +43,37 @@ fun StatStepper(
             .clip(RoundedCornerShape(10.dp))
             .background(FrostColors.DeepNight.copy(alpha = 0.7f))
             .border(1.dp, FrostColors.CardBorder, RoundedCornerShape(10.dp))
-            .padding(horizontal = 6.dp, vertical = 4.dp),
+            .padding(horizontal = 3.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         IconButton(
             onClick = onDecrement,
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(26.dp),
         ) {
-            Icon(Icons.Default.Remove, contentDescription = "Decrease $label", tint = FrostColors.TextSecondary, modifier = Modifier.size(16.dp))
+            Icon(Icons.Default.Remove, contentDescription = "Decrease $label", tint = FrostColors.TextSecondary, modifier = Modifier.size(15.dp))
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 38.dp)) {
-            Text(label, fontSize = 10.sp, color = FrostColors.TextMuted, lineHeight = 11.sp)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .padding(horizontal = 2.dp),
+        ) {
+            Text(label, fontSize = 9.sp, color = FrostColors.TextMuted, lineHeight = 10.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             Text(
                 text = if (maxValue != null) "$value/$maxValue" else "$value",
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 color = accentColor,
+                maxLines = 1,
+                softWrap = false,
             )
         }
         IconButton(
             onClick = onIncrement,
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(26.dp),
         ) {
-            Icon(Icons.Default.Add, contentDescription = "Increase $label", tint = FrostColors.TextSecondary, modifier = Modifier.size(16.dp))
+            Icon(Icons.Default.Add, contentDescription = "Increase $label", tint = FrostColors.TextSecondary, modifier = Modifier.size(15.dp))
         }
     }
 }

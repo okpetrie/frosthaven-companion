@@ -293,6 +293,7 @@ fun TrackerScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScenarioHeaderCard(
     tracker: ScenarioTrackerState,
@@ -360,18 +361,18 @@ private fun ScenarioHeaderCard(
 
             Spacer(Modifier.height(8.dp))
 
-            // Scenario Level + Scaling Reference
-            Row(
+            // Scenario Level + Scaling Reference (wraps cleanly on narrow screens)
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Lv ${tracker.scenarioLevel}", fontWeight = FontWeight.Bold, color = FrostColors.HearthGold)
-                    IconButton(onClick = { onChangeLevel(tracker.scenarioLevel - 1) }, modifier = Modifier.size(26.dp)) {
+                    IconButton(onClick = { onChangeLevel(tracker.scenarioLevel - 1) }, modifier = Modifier.size(28.dp)) {
                         Icon(Icons.Default.Remove, contentDescription = "Decrease level", modifier = Modifier.size(16.dp))
                     }
-                    IconButton(onClick = { onChangeLevel(tracker.scenarioLevel + 1) }, modifier = Modifier.size(26.dp)) {
+                    IconButton(onClick = { onChangeLevel(tracker.scenarioLevel + 1) }, modifier = Modifier.size(28.dp)) {
                         Icon(Icons.Default.Add, contentDescription = "Increase level", modifier = Modifier.size(16.dp))
                     }
                 }
@@ -379,7 +380,9 @@ private fun ScenarioHeaderCard(
                     text = "Trap ${FrosthavenRulesEngine.trapDamage(tracker.scenarioLevel)} • Haz ${FrosthavenRulesEngine.hazardousDamage(tracker.scenarioLevel)} • Coin ${FrosthavenRulesEngine.goldPerCoin(tracker.scenarioLevel)}g",
                     fontSize = 11.sp,
                     color = FrostColors.TextSecondary,
-                    modifier = Modifier.clickable { onHelp("scenario-level") },
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .clickable { onHelp("scenario-level") },
                 )
             }
 
@@ -387,29 +390,31 @@ private fun ScenarioHeaderCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedButton(
                     onClick = onDrawAllMonsters,
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 8.dp, horizontal = 6.dp),
                 ) {
-                    Icon(Icons.Default.Style, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Style, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Draw AI", fontSize = 12.sp)
+                    Text("Draw AI", fontSize = 12.sp, maxLines = 1, softWrap = false)
                 }
                 Button(
                     onClick = onNextRound,
-                    modifier = Modifier.weight(1.1f),
+                    modifier = Modifier.weight(1.15f),
                     contentPadding = PaddingValues(vertical = 8.dp, horizontal = 6.dp),
                 ) {
-                    Icon(Icons.Default.SkipNext, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.SkipNext, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Next Round", fontSize = 12.sp)
+                    Text("Next Round", fontSize = 12.sp, maxLines = 1, softWrap = false)
                 }
                 IconButton(
                     onClick = onCompleteScenario,
                     modifier = Modifier
+                        .size(40.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(FrostColors.PineGreen.copy(alpha = 0.2f)),
                 ) {
@@ -427,35 +432,48 @@ private fun QuickActionHelpStrip(
     onJumpToDecks: () -> Unit,
     onHelp: (String) -> Unit,
 ) {
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        val lastLabel = modifierDeck.lastDraw.joinToString(" + ") { it.label }.ifBlank { "Draw Mod" }
+        val lastLabel = modifierDeck.lastDraw.joinToString(" + ") { it.label }.ifBlank { "Tap to draw" }
         Surface(
             shape = RoundedCornerShape(10.dp),
             color = FrostColors.ElevatedCard,
             border = BorderStroke(1.dp, FrostColors.HearthGold.copy(alpha = 0.6f)),
             modifier = Modifier
-                .weight(1.2f)
+                .fillMaxWidth()
                 .clickable { onDrawMonsterMod() },
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column {
-                    Text("MONSTER MOD (${modifierDeck.drawPile.size})", fontSize = 9.sp, color = FrostColors.TextMuted)
-                    Text(lastLabel, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = FrostColors.HearthGold, maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Default.Casino, contentDescription = "Draw modifier", tint = FrostColors.HearthGold, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Column {
+                        Text("MONSTER ATTACK MOD (${modifierDeck.drawPile.size} left)", fontSize = 10.sp, color = FrostColors.TextMuted)
+                        Text(lastLabel, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = FrostColors.HearthGold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
-                Icon(Icons.Default.Casino, contentDescription = "Draw modifier", tint = FrostColors.HearthGold, modifier = Modifier.size(18.dp))
+                TextButton(
+                    onClick = onJumpToDecks,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                ) {
+                    Text("All Decks ▸", fontSize = 11.sp, color = FrostColors.IceCyan, maxLines = 1, softWrap = false)
+                }
             }
         }
-        QuickHelpPill("Round", onClick = { onHelp("round-sequence") }, modifier = Modifier.weight(0.75f))
-        QuickHelpPill("AI Focus", onClick = { onHelp("monster-ai") }, modifier = Modifier.weight(0.85f))
-        QuickHelpPill("Damage", onClick = { onHelp("damage-order") }, modifier = Modifier.weight(0.8f))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            QuickHelpPill("Round Flow", onClick = { onHelp("round-sequence") }, modifier = Modifier.weight(1f))
+            QuickHelpPill("Monster AI", onClick = { onHelp("monster-ai") }, modifier = Modifier.weight(1f))
+            QuickHelpPill("Damage Order", onClick = { onHelp("damage-order") }, modifier = Modifier.weight(1f))
+        }
     }
 }
 
@@ -467,13 +485,14 @@ private fun QuickHelpPill(label: String, onClick: () -> Unit, modifier: Modifier
         border = BorderStroke(1.dp, FrostColors.CardBorder),
         modifier = modifier.clickable { onClick() },
     ) {
-        Column(
-            modifier = Modifier.padding(vertical = 7.dp, horizontal = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Row(
+            modifier = Modifier.padding(vertical = 7.dp, horizontal = 6.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.height(2.dp))
-            Text(label, fontSize = 10.sp, color = FrostColors.TextPrimary, fontWeight = FontWeight.Medium, maxLines = 1)
+            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(13.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(label, fontSize = 11.sp, color = FrostColors.TextPrimary, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -594,12 +613,47 @@ private fun HeroTrackerCard(
             }
 
             if (battleGoal != null) {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Battle Goal: ${battleGoal.name} (${battleGoal.checks}✓) — ${battleGoal.description}",
-                    fontSize = 11.sp,
-                    color = FrostColors.HearthGold,
-                )
+                var showGoalCard by remember(battleGoal.id) { mutableStateOf(false) }
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(FrostColors.DeepNight.copy(alpha = 0.55f))
+                        .clickable { showGoalCard = true }
+                        .padding(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    com.frosthaven.companion.ui.components.BattleGoalCardVisual(
+                        goalId = battleGoal.id,
+                        width = 34.dp,
+                        height = 50.dp,
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Battle Goal: ${battleGoal.name} (${battleGoal.checks}✓)",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = FrostColors.HearthGold,
+                        )
+                        Text(
+                            battleGoal.description,
+                            fontSize = 11.sp,
+                            color = FrostColors.TextSecondary,
+                            maxLines = 2,
+                        )
+                    }
+                }
+                if (showGoalCard) {
+                    com.frosthaven.companion.ui.components.FullCardLightboxDialog(
+                        title = battleGoal.name,
+                        subtitle = "Battle Goal • ${battleGoal.checks} Checkmark${if (battleGoal.checks > 1) "s" else ""}",
+                        relativePath = "battle_goals/${battleGoal.id}.webp",
+                        fallbackRelativePath = "battle_goals/back.webp",
+                        onDismiss = { showGoalCard = false },
+                    )
+                }
             }
 
             // Conditions & Summons
@@ -867,27 +921,33 @@ private fun MonsterGroupCard(
                 }
             }
 
-            // Footer buttons to spawn standees
+            // Footer buttons to spawn standees (wraps cleanly on small screens)
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 if (def.isBoss) {
                     OutlinedButton(
                         onClick = { onAddStandee(MonsterTier.BOSS) },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    ) { Text("+ Boss", fontSize = 12.sp) }
+                    ) { Text("+ Boss", fontSize = 12.sp, maxLines = 1, softWrap = false) }
                 } else {
                     OutlinedButton(
                         onClick = { onAddStandee(MonsterTier.NORMAL) },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    ) { Text("+ Normal", fontSize = 12.sp, color = FrostColors.NormalStandee) }
+                    ) { Text("+ Normal", fontSize = 12.sp, color = FrostColors.NormalStandee, maxLines = 1, softWrap = false) }
                     OutlinedButton(
                         onClick = { onAddStandee(MonsterTier.ELITE) },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    ) { Text("+ Elite", fontSize = 12.sp, color = FrostColors.EliteStandee) }
+                    ) { Text("+ Elite", fontSize = 12.sp, color = FrostColors.EliteStandee, maxLines = 1, softWrap = false) }
                 }
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDrawCard) {
-                    Text(if (drawnCard == null) "Draw Card" else "Redraw", fontSize = 12.sp)
+                FilledTonalButton(
+                    onClick = onDrawCard,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(if (drawnCard == null) "Draw Card" else "Redraw", fontSize = 12.sp, maxLines = 1, softWrap = false)
                 }
             }
         }
