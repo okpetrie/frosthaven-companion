@@ -1,0 +1,357 @@
+{
+  "conditions": [
+    {
+      "id": "stun",
+      "name": "Stun",
+      "category": "Negative",
+      "timing": "Removed at end of figure's next turn",
+      "shortSummary": "Cannot perform any abilities, items, or actions on its turn.",
+      "fullRule": "A Stunned figure cannot perform any abilities or use items on its turn, except that a character must still play 2 cards (or declare a long rest). A Stunned character may still perform a long rest normally (heal 2, refresh spent items, lose 1 discard). Removed at the end of the figure's next turn.",
+      "relatedIds": ["disarm", "immobilize", "round-sequence"]
+    },
+    {
+      "id": "disarm",
+      "name": "Disarm",
+      "category": "Negative",
+      "timing": "Removed at end of figure's next turn",
+      "shortSummary": "Cannot perform any attack abilities on its turn.",
+      "fullRule": "A Disarmed figure cannot perform any attack abilities on its turn. All other abilities (movement, heal, loot, non-attack conditions) can still be performed. A Disarmed monster still focuses and moves as if performing a melee attack if it has a Move ability. Removed at the end of the figure's next turn.",
+      "relatedIds": ["stun", "monster-ai"]
+    },
+    {
+      "id": "immobilize",
+      "name": "Immobilize",
+      "category": "Negative",
+      "timing": "Removed at end of figure's next turn",
+      "shortSummary": "Cannot perform any Move abilities (Teleport still works).",
+      "fullRule": "An Immobilized figure cannot perform any Move abilities on its turn. Note: Teleport is NOT a Move ability, so an Immobilized figure CAN still Teleport, and can still be Pushed or Pulled by forced movement. Removed at the end of the figure's next turn.",
+      "relatedIds": ["stun", "terrain-types"]
+    },
+    {
+      "id": "wound",
+      "name": "Wound",
+      "category": "Negative",
+      "timing": "Persists until Healed",
+      "shortSummary": "Suffer 1 damage at the start of each turn. Removed by any Heal.",
+      "fullRule": "At the start of a Wounded figure's turn, it suffers 1 damage (bypasses Shield, cannot trigger Retaliate). If the figure is Healed, Wound is removed AND the Heal still restores HP normally (unlike Poison). If a figure has both Wound and Regenerate, Regenerate activates first, removing Wound before Wound deals damage (or in Frosthaven, the active player chooses start-of-turn order for their own figure; for monsters, Heal from Regenerate removes Wound first).",
+      "relatedIds": ["poison", "regenerate", "bane"]
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "category": "Negative",
+      "timing": "Persists until Healed",
+      "shortSummary": "+1 to all attacks targeting this figure. Next Heal removes Poison instead of healing HP.",
+      "fullRule": "All attacks targeting a Poisoned figure gain +1 Attack value (added before drawing Attack Modifiers and before Brittle). When a Poisoned figure receives a Heal, Poison is removed and the Heal restores NO hit points (though it still removes Wound if also present). Regenerate cannot be applied to a Poisoned figure.",
+      "relatedIds": ["wound", "regenerate", "damage-order"]
+    },
+    {
+      "id": "muddle",
+      "name": "Muddle",
+      "category": "Negative",
+      "timing": "Removed at end of figure's next turn",
+      "shortSummary": "All attacks have Disadvantage (cancels with Advantage).",
+      "fullRule": "A Muddled figure has Disadvantage on all of its attacks. If the figure also has Advantage (e.g., from Strengthen), Advantage and Disadvantage cancel each other out regardless of how many sources of each apply. Removed at the end of the figure's next turn.",
+      "relatedIds": ["strengthen", "damage-order"]
+    },
+    {
+      "id": "brittle",
+      "name": "Brittle",
+      "category": "Negative",
+      "timing": "Removed after next source of damage > 0 (or Heal)",
+      "shortSummary": "Next time this figure suffers damage from an attack/source, double the damage (before Shield/Ward).",
+      "fullRule": "Frosthaven Condition: The next time a Brittle figure would suffer damage from an attack (calculated after Attack Modifiers and Poison, BEFORE Shield and Ward) or from a non-attack damage source (like traps or Wound), double that damage value and then remove Brittle. If an attack deals 0 damage (e.g., Null modifier), Brittle is NOT triggered and remains. Any Heal also removes Brittle (while still healing HP normally, unless Poisoned).",
+      "relatedIds": ["ward", "damage-order", "poison"]
+    },
+    {
+      "id": "bane",
+      "name": "Bane",
+      "category": "Negative",
+      "timing": "Triggers & removes at end of figure's next turn",
+      "shortSummary": "Suffer 10 damage at the end of its next turn unless Healed first.",
+      "fullRule": "Frosthaven Condition: At the end of a Baned figure's next turn, it suffers 10 damage (direct damage — ignores Shield, triggers Brittle/Ward if applicable) and Bane is removed. If the figure is Healed before the end of its turn, Bane is removed along with normal healing (unless Poisoned). Bosses are typically immune to Bane.",
+      "relatedIds": ["wound", "brittle", "ward"]
+    },
+    {
+      "id": "impair",
+      "name": "Impair",
+      "category": "Negative",
+      "timing": "Removed at end of figure's next turn",
+      "shortSummary": "Cannot use any items on its turn (passive items still work).",
+      "fullRule": "Frosthaven Condition: An Impaired figure cannot actively use Spent or Consumed items during its turn. Passive item effects (such as armor with always-on effects or minus-one-ignore perks) continue to apply normally. Removed at the end of the figure's next turn.",
+      "relatedIds": ["stun", "disarm"]
+    },
+    {
+      "id": "invisible",
+      "name": "Invisible",
+      "category": "Positive",
+      "timing": "Removed at end of figure's next turn",
+      "shortSummary": "Cannot be focused or targeted by enemies. Enemies treat hex as an obstacle.",
+      "fullRule": "An Invisible figure cannot be focused on or targeted by any enemy ability. Enemies treat an Invisible figure's hex as if it contained an obstacle (blocking movement unless Flying/Jump), though allies can move through it normally. Invisible figures can still suffer area/untargeted damage (such as traps or non-targeted AoE effects). Removed at the end of the figure's next turn.",
+      "relatedIds": ["monster-ai", "strengthen"]
+    },
+    {
+      "id": "strengthen",
+      "name": "Strengthen",
+      "category": "Positive",
+      "timing": "Removed at end of figure's next turn",
+      "shortSummary": "All attacks gain Advantage (cancels with Disadvantage).",
+      "fullRule": "A Strengthened figure gains Advantage on all of its attacks. In Frosthaven, with Advantage you draw 2 modifier cards (keeping rolling cards on the first draw, then drawing 1 additional card if rolling occurred, and picking the better result between the two terminal cards). Cancels out Muddle/Disadvantage. Removed at the end of the figure's next turn.",
+      "relatedIds": ["muddle", "damage-order"]
+    },
+    {
+      "id": "regenerate",
+      "name": "Regenerate",
+      "category": "Positive",
+      "timing": "Persists until figure suffers any damage",
+      "shortSummary": "Heal 1, Self at the start of each turn. Removed immediately upon suffering any damage.",
+      "fullRule": "Frosthaven Condition: At the start of a Regenerating figure's turn, it performs 'Heal 1, Self'. Regenerate persists across rounds until the figure suffers 1 or more damage from any source (after Shield/Ward/card negation), at which point Regenerate is immediately removed. Cannot be applied to a Poisoned figure; gaining Poison removes Regenerate.",
+      "relatedIds": ["wound", "poison", "ward"]
+    },
+    {
+      "id": "ward",
+      "name": "Ward",
+      "category": "Positive",
+      "timing": "Removed after next source of damage > 0",
+      "shortSummary": "Next time this figure suffers damage, halve the damage (rounded down) and remove Ward.",
+      "fullRule": "Frosthaven Condition: The next time a Warded figure would suffer damage (after Attack Modifiers, Brittle, and Shield), halve the remaining damage (rounded down) and remove Ward. If Shield reduces incoming damage to 0, Ward is NOT consumed. If a figure has both Brittle and Ward, apply Brittle (x2) before Shield, then Shield, then Ward (halve rounded down), removing both.",
+      "relatedIds": ["brittle", "damage-order"]
+    },
+    {
+      "id": "bless",
+      "name": "Bless",
+      "category": "Special",
+      "timing": "Shuffled into Attack Modifier Deck; removed when drawn",
+      "shortSummary": "Shuffle a Bless (2x) card into the target's Attack Modifier Deck (max 10 in deck).",
+      "fullRule": "When a figure is Blessed, shuffle a Bless card (2x damage, rolling-compatible) into its Attack Modifier Deck (shared deck for monsters). Maximum of 10 Bless cards in the supply. Once drawn and resolved, return the Bless card to the supply instead of the discard pile.",
+      "relatedIds": ["curse", "damage-order"]
+    },
+    {
+      "id": "curse",
+      "name": "Curse",
+      "category": "Special",
+      "timing": "Shuffled into Attack Modifier Deck; removed when drawn",
+      "shortSummary": "Shuffle a Curse (Null / 0x) card into the target's Attack Modifier Deck (max 10 per side).",
+      "fullRule": "When a figure is Cursed, shuffle a Curse card (Null / 0 damage) into its Attack Modifier Deck. There are 10 Monster Curses and 10 Character Curses. Once drawn and resolved, return the Curse card to the supply instead of the discard pile. Does NOT trigger end-of-round deck shuffling.",
+      "relatedIds": ["bless", "damage-order"]
+    }
+  ],
+  "elements": [
+    {
+      "id": "fire",
+      "name": "Fire",
+      "colorHex": "#F97316",
+      "summary": "Infused at end of turn (becomes Strong). Moves Strong → Waning → Inert at end of each round."
+    },
+    {
+      "id": "ice",
+      "name": "Ice",
+      "colorHex": "#38BDF8",
+      "summary": "Infused at end of turn (becomes Strong). Consuming Ice moves it immediately to Inert."
+    },
+    {
+      "id": "air",
+      "name": "Air",
+      "colorHex": "#94A3B8",
+      "summary": "Infused at end of turn (becomes Strong). Cannot be consumed on the same turn it was infused."
+    },
+    {
+      "id": "earth",
+      "name": "Earth",
+      "colorHex": "#84CC16",
+      "summary": "Infused at end of turn (becomes Strong). Both Strong and Waning elements can be consumed."
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "colorHex": "#FACC15",
+      "summary": "Infused at end of turn (becomes Strong). Wild element symbols let you infuse or consume any 1 element."
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "colorHex": "#A855F7",
+      "summary": "Infused at end of turn (becomes Strong). When a monster consumes an element, ALL monsters of that type get the bonus for that round."
+    }
+  ],
+  "cheatSheets": [
+    {
+      "id": "round-sequence",
+      "title": "Round Sequence",
+      "subtitle": "The 4 phases of every Frosthaven scenario round",
+      "category": "Quick Guide",
+      "steps": [
+        "1. Card Selection: Each character secretly selects 2 ability cards (1 leading card for initiative) OR declares a Long Rest (initiative 99, requires 2+ cards in discard). No exact numbers or card names during table talk!",
+        "2. Determine Initiative: Reveal leading cards and draw 1 Monster Ability Card for each active monster type. Order all characters and monster types from lowest to highest initiative (Characters win ties vs. Monsters; characters break ties by second card's initiative).",
+        "3. Character & Monster Turns: Act in ascending initiative order. Characters play the top of one chosen card and bottom of the other (or Basic Attack 2 / Move 2). Summons act immediately before their owner. Monsters act Elite first (lowest standee #), then Normal (lowest standee #).",
+        "4. End of Round: (a) Shuffle any Attack Modifier or Monster Ability deck that drew a Shuffle icon this round. (b) Age Elements: Strong → Waning, Waning → Inert. (c) Short Rests may be taken now (lose 1 random discard, or suffer 1 damage to redraw once). (d) Advance Round counter."
+      ],
+      "tags": ["round", "turn", "initiative", "rest", "elements", "shuffle"]
+    },
+    {
+      "id": "monster-ai",
+      "title": "Monster Focus & AI Flowchart",
+      "subtitle": "Step-by-step Frosthaven Monster Focus & Movement rules",
+      "category": "Monster AI",
+      "steps": [
+        "Step 1 — Determine Focus: Monster finds the enemy (character or summon) it can attack using the FEWEST movement points (taking into account current range, terrain, and avoiding negative hexes if ANY non-negative path exists). Infinite movement is assumed when searching for Focus!",
+        "Step 2 — Focus Tiebreakers (Frosthaven Rules): (a) Fewest movement points required to reach a valid attack hex → (b) Closest proximity (fewest hexes away by straight count, ignoring obstacles/walls) → (c) Lowest Initiative in the current round (summons act before their owner).",
+        "Step 3 — Negative Hexes (Traps / Hazardous Terrain): Monsters will ALWAYS take a longer path (even infinitely longer) to avoid stepping into a Trap or Hazardous Terrain. They ONLY enter a negative hex if there is NO other path to reach ANY hex from which they can attack ANY enemy (and then choose the path with the fewest negative hexes).",
+        "Step 4 — Movement & Disadvantage: Once Focus is chosen, the monster moves using its Move value to get as close as possible to a hex from which it can attack its Focus. If performing a Ranged attack while adjacent to its Focus, it moves away (minimum movement) to lose Disadvantage if possible.",
+        "Step 5 — Multi-Target & No Attack: If a monster has Target X or an AoE, it maximizes total targets (always including its primary Focus) while minimizing Disadvantage on its primary Focus. If a monster has no Attack ability this turn (or is Disarmed), it still focuses and moves as if performing a melee attack — UNLESS it has no Move ability."
+      ],
+      "tags": ["monster", "ai", "focus", "movement", "tiebreaker", "traps", "disadvantage", "ranged"]
+    },
+    {
+      "id": "damage-order",
+      "title": "Attack & Damage Resolution Order",
+      "subtitle": "Exact Frosthaven order for modifiers, Brittle, Shield, and Ward",
+      "category": "Quick Guide",
+      "steps": [
+        "1. Start with Base Attack Value + any ability/item/scenario Attack bonuses.",
+        "2. Add +1 if the target is Poisoned.",
+        "3. Draw Attack Modifier Card(s): Apply Advantage/Disadvantage (Frosthaven rule: draw until a non-rolling card, then draw 1 more card; with Advantage keep all rolling + better terminal; with Disadvantage ignore all rolling + take worse terminal). Apply +X / -X / 2x / Null.",
+        "4. Apply Brittle (if target has Brittle and damage > 0): Double the attack damage and remove Brittle.",
+        "5. Subtract Target's Shield (reduced first by Attacker's Pierce, minimum Shield 0).",
+        "6. Apply Ward (if target has Ward and remaining damage > 0): Halve the remaining damage (round down) and remove Ward.",
+        "7. Character Card Negation (optional): A character may lose 1 card from Hand OR 2 cards from Discard to negate ALL remaining damage from that single source.",
+        "8. Apply Remaining Damage, Conditions (even if 0 damage, unless Null? Note: Conditions STILL apply on 0 damage or Null in Frosthaven!), and Retaliate (if target survives and attacker is within Retaliate range)."
+      ],
+      "tags": ["damage", "attack", "brittle", "ward", "shield", "pierce", "poison", "retaliate", "advantage", "disadvantage"]
+    },
+    {
+      "id": "scenario-level",
+      "title": "Scenario Level & Scaling Table",
+      "subtitle": "Formula: ceil(Average Party Level / 2), adjustable by -1 (Easy) to +2 (Very Hard)",
+      "category": "Quick Guide",
+      "steps": [
+        "Level 0: Monster Lv 0 | Gold/Loot Coin = 2g | Trap Damage = 2 | Hazardous Terrain = 1 | Bonus XP = 4",
+        "Level 1: Monster Lv 1 | Gold/Loot Coin = 2g | Trap Damage = 3 | Hazardous Terrain = 2 | Bonus XP = 6",
+        "Level 2: Monster Lv 2 | Gold/Loot Coin = 3g | Trap Damage = 4 | Hazardous Terrain = 2 | Bonus XP = 8",
+        "Level 3: Monster Lv 3 | Gold/Loot Coin = 3g | Trap Damage = 5 | Hazardous Terrain = 3 | Bonus XP = 10",
+        "Level 4: Monster Lv 4 | Gold/Loot Coin = 4g | Trap Damage = 6 | Hazardous Terrain = 3 | Bonus XP = 12",
+        "Level 5: Monster Lv 5 | Gold/Loot Coin = 4g | Trap Damage = 7 | Hazardous Terrain = 4 | Bonus XP = 14",
+        "Level 6: Monster Lv 6 | Gold/Loot Coin = 5g | Trap Damage = 8 | Hazardous Terrain = 4 | Bonus XP = 16",
+        "Level 7: Monster Lv 7 | Gold/Loot Coin = 6g | Trap Damage = 9 | Hazardous Terrain = 5 | Bonus XP = 18",
+        "Solo / Open-Info Adjustment: Optional +1 to monster & trap level only (keep coin & XP at normal level) if playing solo."
+      ],
+      "tags": ["level", "difficulty", "trap", "hazardous", "gold", "xp", "scaling", "setup"]
+    },
+    {
+      "id": "outpost-phase",
+      "title": "Outpost Phase (5 Steps)",
+      "subtitle": "Perform in order after returning to Frosthaven from a scenario",
+      "category": "Outpost",
+      "steps": [
+        "1. Passage of Time: Mark the next box on the Campaign Calendar and read any Section Numbers listed in that box. Every 10 weeks, the season switches between Summer (Weeks 1–10) and Winter (Weeks 11–20).",
+        "2. Outpost Event: Draw and resolve the top Summer or Winter Outpost Event card (matching current season). During Winter Attacks, calculate Outpost Defense (Walls + Morale modifier + Soldiers) and repair/wreck buildings as instructed.",
+        "3. Building Operations: Resolve the numbered Outpost Phase effects on all built (non-wrecked) Frosthaven buildings (e.g., purchase resources from Logging Camp/Mining Camp/Hunting Lodge, train Soldiers at Barracks, draw Town Guard perks).",
+        "4. Downtime: In any order, characters may: (a) Level Up (if XP threshold met), (b) Craft Items / Brew Potions / Buy & Sell Items, (c) Retire if Personal Quest is complete (awards +2 Prosperity & Inspiration), (d) Create New Characters, (e) Enhance Abilities (once unlocked).",
+        "5. Construction: Pay Prosperity check + Material Resources (from Frosthaven Supply and/or Character Supplies) to build or upgrade 1 Building (or pay +2 Morale to construct a second building this phase). Wrecked buildings may be repaired instead."
+      ],
+      "tags": ["outpost", "calendar", "summer", "winter", "buildings", "construction", "downtime", "retirement", "morale"]
+    },
+    {
+      "id": "resting-exhaustion",
+      "title": "Resting & Exhaustion",
+      "subtitle": "Managing hand size, Short Rests, Long Rests, and Exhaustion",
+      "category": "Quick Guide",
+      "steps": [
+        "Short Rest (End of Round): Requires 2+ cards in Discard. Shuffle Discard, randomly Lose 1 card, return the rest to Hand. You may suffer 1 damage ONCE to keep that card and randomly Lose a different card instead.",
+        "Long Rest (Initiative 99): Declare during Card Selection (requires 2+ cards in Discard). On initiative 99: (a) Choose 1 card from Discard to Lose, (b) Return remaining Discards to Hand, (c) Perform 'Heal 2, Self', (d) Refresh all Spent items.",
+        "Exhaustion: A character becomes Exhausted if: (a) HP drops to 0 (and they cannot/won't negate the damage by losing 1 Hand or 2 Discard cards), OR (b) At the start of a round, they cannot play 2 cards from Hand AND cannot declare a Long Rest (fewer than 2 cards in Discard).",
+        "When Exhausted: Remove the character and all their summons from the map. All active persistent abilities end. The character keeps all XP, Loot tokens, and Battle Goal progress (if scenario is won)."
+      ],
+      "tags": ["rest", "short rest", "long rest", "exhaustion", "cards", "heal", "spent"]
+    },
+    {
+      "id": "terrain-types",
+      "title": "Terrain & Overlay Tiles",
+      "subtitle": "Frosthaven movement costs, Icy Terrain, Traps, and Obstacles",
+      "category": "Quick Guide",
+      "steps": [
+        "Difficult Terrain (Purple border): Costs 2 movement points to enter (1 if Jumping/Flying). Leaving costs normal 1.",
+        "Icy Terrain (Frosthaven — Light Blue): When a figure enters an Icy hex with normal movement (not Jump/Flying/Teleport), it IMMEDIATELY slides 1 additional hex in the same direction (without spending movement) if that hex is valid, continuing until leaving Icy terrain or blocked!",
+        "Hazardous Terrain (Orange border): Entering deals Hazardous Terrain damage (based on Scenario Level; ignores Shield). Flying/Jumping over does not trigger unless ending on it.",
+        "Traps (Red border): Triggered on entry by any non-Flying figure (and Jumping figures only if ending movement on the trap). Deals Trap Damage + any listed conditions, then remove the trap tile.",
+        "Obstacles (Green border): Cannot be entered unless Flying or Jumping (cannot end Jump on an obstacle). Does NOT block Line of Sight unless it's a Wall.",
+        "Corridors & Doors: Open doors when a character enters the door hex — immediately reveal the connected room, place monsters/overlays, and draw ability cards for newly revealed monster types (they act THIS round if their initiative is higher than the current figure's)."
+      ],
+      "tags": ["terrain", "icy", "difficult", "hazardous", "trap", "obstacle", "door", "jump", "flying", "teleport"]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "ch-setup",
+      "title": "1. Scenario Setup & Difficulty",
+      "category": "Rules",
+      "summary": "Calculating Scenario Level, building the Loot Deck, Battle Goals, and Road Events.",
+      "body": "Before beginning a scenario:\n\n• Road Event: If traveling to an unlinked scenario outside Frosthaven, draw and resolve 1 Road Event matching the current season (Summer or Winter).\n• Scenario Level: Calculate the average level of all participating characters, divide by 2, and round UP (e.g., party levels 2, 2, 3 → avg 2.33 → /2 = 1.17 → Scenario Level 2). Adjust -1 for Easy, +1 for Hard, or +2 for Very Hard.\n• Loot Deck: Build the scenario-specific Loot Deck using the exact icons listed in the Scenario Book (Money, Lumber, Metal, Hide, Herbs, Random Item).\n• Battle Goals: Deal 2 Battle Goal cards to each player; each secretly chooses 1 to keep for the scenario.\n• Character Hand & Items: Choose a hand of ability cards up to your class Hand Size and equip legal items (1 Head, 1 Body, 1 Legs, up to 2 Hands, and up to ceil(Level / 2) Small items).",
+      "tags": ["setup", "scenario level", "loot deck", "battle goals", "road event", "items"]
+    },
+    {
+      "id": "ch-ability-cards",
+      "title": "2. Ability Cards & Actions",
+      "category": "Rules",
+      "summary": "Playing top/bottom halves, basic actions, active bonuses, lost icons, and XP.",
+      "body": "On your turn, resolve your two selected cards in either order: one card's TOP action and the other card's BOTTOM action.\n\n• Basic Actions: Instead of the printed top action, you may always perform 'Attack 2' (melee). Instead of the printed bottom action, you may always perform 'Move 2'. Basic actions discard the card normally (never Lost, no XP).\n• Mandatory vs. Optional: You may skip any ability on an action, EXCEPT negative effects (such as suffering damage, gaining negative conditions, or infusing/consuming? Note: Element infusions are mandatory if ANY part of the action was performed, and negative effects tied to performed abilities cannot be skipped).\n• Active Area (Round & Persistent Bonuses): Cards with round bonuses stay active until the End of Round. Persistent cards stay active until their charges finish or you dismiss them (moving to Discard or Lost as indicated by the card's icon).\n• Gaining XP: You only gain the XP printed on an action if you perform at least one non-XP ability of that action.",
+      "tags": ["cards", "actions", "basic", "lost", "discard", "xp", "persistent"]
+    },
+    {
+      "id": "ch-movement",
+      "title": "3. Movement, Jump, Flying & Teleport",
+      "category": "Rules",
+      "summary": "Moving through allies/enemies, Jump vs. Flying, Forced Movement (Push/Pull), and Icy hexes.",
+      "body": "• Passing Through Figures: Figures can move through allies freely, but CANNOT move through enemies (unless Jumping, Flying, or Teleporting) and CANNOT end movement in any occupied hex.\n• Jump: Ignores all figures, obstacles, traps, difficult, icy, and hazardous terrain during movement EXCEPT for the final hex landed on (landing on difficult terrain still costs 2 movement points!).\n• Flying: Ignores all terrain types, traps, obstacles, and figures, and may even end movement on obstacles/traps without triggering them. If Flying is lost while over an obstacle, move to the nearest empty hex and suffer trap damage.\n• Teleport: Not considered a Move ability! Works while Immobilized, ignores walls/obstacles/terrain, does not trigger Icy sliding, and moves directly to an empty hex within X hexes.\n• Forced Movement (Push / Pull): Push moves target away (each hex strictly increases range from actor); Pull moves closer (each hex strictly decreases range). Forced movement triggers Traps and Hazardous Terrain, ignores Difficult Terrain cost, and stops at Walls/Obstacles/Figures.",
+      "tags": ["movement", "jump", "flying", "teleport", "push", "pull", "forced movement"]
+    },
+    {
+      "id": "ch-combat",
+      "title": "4. Combat, Line of Sight & Modifiers",
+      "category": "Rules",
+      "summary": "Melee vs. Ranged attacks, Line of Sight, Advantage/Disadvantage, Rolling Modifiers, Pierce & Retaliate.",
+      "body": "• Line of Sight (LOS): Required for all targeted abilities (attacks, heals on allies, targeted conditions). Trace a straight line from ANY corner of the attacker's hex to ANY corner of the target's hex without touching any wall line.\n• Ranged Attacks & Disadvantage: Performing a Ranged attack against an adjacent target automatically imposes Disadvantage.\n• Frosthaven Advantage / Disadvantage with Rolling Modifiers:\n  1. Draw modifier cards until you draw a non-rolling (terminal) card.\n  2. Draw ONE additional card (even if it is rolling, stop there).\n  3. Advantage: Apply ALL rolling cards from step 1, plus the BETTER of the two final cards.\n  4. Disadvantage: Ignore ALL rolling cards from step 1, and apply the WORSE of the two final cards (if ambiguous, the active player chooses for Advantage; for Disadvantage, apply the first drawn terminal card).\n• Pierce X: Reduces the target's Shield value by X for that attack only (cannot make Shield negative).\n• Retaliate X (Range Y): After an attack resolves, if the defending figure survives and the attacker is within Range Y (default 1 = adjacent), the attacker suffers X direct damage (ignores Shield).",
+      "tags": ["combat", "los", "line of sight", "advantage", "disadvantage", "rolling", "pierce", "retaliate"]
+    },
+    {
+      "id": "ch-elements",
+      "title": "5. Elemental Infusions",
+      "category": "Rules",
+      "summary": "Infusing elements at end of turn, Strong vs. Waning states, and consuming elements.",
+      "body": "Frosthaven uses 6 Elements: Fire, Ice, Air, Earth, Light, and Dark.\n\n• Infusing: When an ability shows an Element icon (not crossed out), you MUST move that element to the Strong column AT THE END OF YOUR TURN (not mid-turn!). Therefore, you cannot infuse and consume the same element on the exact same turn.\n• Consuming: If an element is Strong OR Waning, a figure may consume it (moving it immediately to Inert) to trigger the enhanced effect on its card.\n• Monsters & Elements: Monsters always consume an element if their drawn ability card lists it and it is available; ALL monsters of that type gain the bonus for the rest of the round. Monsters infuse elements at the end of the last monster of that type's turn.\n• End of Round: Every Strong element slides to Waning, and every Waning element slides to Inert.",
+      "tags": ["elements", "infuse", "consume", "strong", "waning", "inert", "fire", "ice", "air", "earth", "light", "dark"]
+    },
+    {
+      "id": "ch-summons",
+      "title": "6. Summons & Allies",
+      "category": "Rules",
+      "summary": "Summon placement, turn timing, AI behavior, and owner exhaustion.",
+      "body": "• Placement: Place a summon in an adjacent empty hex (not containing traps, obstacles, or figures; hazardous/difficult/icy is allowed only if empty). A summon NEVER acts on the round it is summoned.\n• Turn Order: On subsequent rounds, all of a character's summons act immediately BEFORE their owner's turn, in the order they were summoned.\n• AI Control: Summons follow Monster AI rules (focusing on enemies and performing Move + Attack using their printed stats). If no enemies are on the board, a summon moves toward its owner (Frosthaven rule!).\n• Modifier Deck & Loot: Summons use their owner's Attack Modifier Deck. Kills by a summon count as kills by the owner for Battle Goals / Personal Quests, but summons NEVER perform End-of-Turn Looting.\n• Dismissing: A character may dismiss a summon card from their active area at any time (moving it to Lost/Discard as indicated), removing the summon immediately.",
+      "tags": ["summons", "allies", "ai", "owner", "kills"]
+    },
+    {
+      "id": "ch-looting",
+      "title": "7. Looting & Resources",
+      "category": "Rules",
+      "summary": "Loot tokens, End-of-Turn looting, Loot X abilities, and Frosthaven Material/Herb cards.",
+      "body": "• Dropping Loot: Whenever a non-summoned monster dies, place 1 Loot token on its hex.\n• End-of-Turn Looting: At the end of a character's turn, they automatically collect any Loot token or Treasure tile in the hex they are standing on.\n• Loot X Ability: Collects all Loot tokens and Treasure tiles within Range X.\n• Drawing Loot Cards: In Frosthaven, each Loot token collected draws 1 card from the scenario's Loot Deck (kept face down until collected). Cards yield Gold Coins (multiplied by Scenario Level coin value), Material Resources (Lumber, Metal, Hide), Herbs (Arrowvine, Axenut, Corpsecap, Flamefruit, Rockroot, Snowthistle), or a Random Item!\n• Failed Scenario: Even if a scenario is lost, characters KEEP all XP and Loot cards collected during the attempt (unless a special rule says otherwise).",
+      "tags": ["loot", "resources", "herbs", "money", "gold", "treasure"]
+    },
+    {
+      "id": "ch-outpost",
+      "title": "8. Frosthaven Outpost & Morale",
+      "category": "Outpost",
+      "summary": "Prosperity, Morale defense modifiers, Winter Attacks, Soldiers, and Frosthaven Supply.",
+      "body": "• Frosthaven Supply vs. Character Supply: Characters keep looted Lumber, Metal, Hide, and Herbs on their Character Sheet. When paying for Outpost Construction, Repairs, or Building Operations, you may freely combine resources from the shared Frosthaven Supply AND participating characters' sheets (items crafted for a character use only that character's resources + Frosthaven supply if allowed by building).\n• Morale Table (Outpost Defense Modifier):\n  - Morale 0–2: -10 Defense\n  - Morale 3–4: -5 Defense\n  - Morale 5–7: +0 Defense\n  - Morale 8–10: +5 Defense\n  - Morale 11–13: +10 Defense\n  - Morale 14–16: +15 Defense\n  - Morale 17–20: +20 Defense\n• Prosperity Level: Checkmarks on the Prosperity track raise Frosthaven's Prosperity Level (1–9), determining starting level for newly created characters (ceil(Prosperity / 2)), available Craftsman/Building upgrades, and starting perks.\n• Inspiration: Earned at the end of scenarios (4 minus # of characters playing, so a 2-player party earns 2 Inspiration per scenario). Spend 15 Inspiration when retiring a character to complete a second Personal Quest simultaneously!",
+      "tags": ["outpost", "morale", "prosperity", "defense", "inspiration", "soldiers", "supply"]
+    },
+    {
+      "id": "ch-retirement",
+      "title": "9. Leveling Up & Retirement",
+      "category": "Outpost",
+      "summary": "XP thresholds per level, Mastery perks, Personal Quests, and retiring characters.",
+      "body": "• Character Level XP Thresholds:\n  Lv 1: 0 XP | Lv 2: 45 XP | Lv 3: 95 XP | Lv 4: 150 XP | Lv 5: 210 XP | Lv 6: 275 XP | Lv 7: 345 XP | Lv 8: 420 XP | Lv 9: 500 XP.\n• Leveling Up (Downtime): Increase Max HP, add 1 card of your new level or lower to your available pool, and gain 1 Perk.\n• Masteries: Each Frosthaven class has 2 unique Masteries. Completing a Mastery during a scenario awards 1 Perk checkmark (full Perk immediately!).\n• Retirement (Downtime): Mandatory once your Personal Quest is fulfilled during the Outpost Phase. Unlock the linked building/envelope, gain +2 Prosperity, add all character resources/herbs to Frosthaven Supply, return items to supply, and record the character in your Lineage (each retired character grants +1 starting Perk to future characters of your lineage!).",
+      "tags": ["level", "xp", "retirement", "personal quest", "masteries", "perks", "lineage"]
+    }
+  ]
+}

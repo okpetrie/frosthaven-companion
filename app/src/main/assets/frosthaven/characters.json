@@ -1,0 +1,1386 @@
+[
+  {
+    "id": "banner-spear",
+    "symbolName": "Banner Spear",
+    "trueName": "Banner Spear",
+    "starting": true,
+    "handSize": 10,
+    "handSizeLabel": "10",
+    "colorHex": "#edbc47",
+    "traits": [
+      "Armored",
+      "Persuasive",
+      "Resourceful"
+    ],
+    "hpByLevel": {
+      "1": 10,
+      "2": 12,
+      "3": 14,
+      "4": 16,
+      "5": 18,
+      "6": 20,
+      "7": 22,
+      "8": 24,
+      "9": 26
+    },
+    "perks": [
+      {
+        "id": "banner-spear_p0",
+        "count": 3,
+        "description": "Replace one -1 with one Rolling +0 (Shield 1)"
+      },
+      {
+        "id": "banner-spear_p1",
+        "count": 2,
+        "description": "Replace one +0 with one +1 (Add %game.action.attack.valueSign:1% for each ally adjacent to the target)"
+      },
+      {
+        "id": "banner-spear_p2",
+        "count": 2,
+        "description": "Add one +1 (Disarm)"
+      },
+      {
+        "id": "banner-spear_p3",
+        "count": 2,
+        "description": "Add one +2 (Push 1)"
+      },
+      {
+        "id": "banner-spear_p4",
+        "count": 2,
+        "description": "Add 2x Rolling +1"
+      },
+      {
+        "id": "banner-spear_p5",
+        "count": 2,
+        "description": "Add 2x Rolling +0 (Heal 1)"
+      },
+      {
+        "id": "banner-spear_p6",
+        "count": 1,
+        "description": "Remove one -1"
+      },
+      {
+        "id": "banner-spear_p7",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "banner-spear_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "banner-spear_p9",
+        "count": 2,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "blinkblade",
+    "symbolName": "Blinkblade",
+    "trueName": "Blinkblade",
+    "starting": true,
+    "handSize": 10,
+    "handSizeLabel": "10",
+    "colorHex": "#01b0db",
+    "traits": [
+      "Educated",
+      "Nimble",
+      "Resourceful"
+    ],
+    "hpByLevel": {
+      "1": 8,
+      "2": 9,
+      "3": 11,
+      "4": 12,
+      "5": 14,
+      "6": 15,
+      "7": 17,
+      "8": 18,
+      "9": 20
+    },
+    "perks": [
+      {
+        "id": "blinkblade_p0",
+        "count": 1,
+        "description": "Remove one -2"
+      },
+      {
+        "id": "blinkblade_p1",
+        "count": 2,
+        "description": "Replace one -1 with one +1"
+      },
+      {
+        "id": "blinkblade_p2",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Wound)"
+      },
+      {
+        "id": "blinkblade_p3",
+        "count": 2,
+        "description": "Replace one +0 with one +1 (Immobilize)"
+      },
+      {
+        "id": "blinkblade_p4",
+        "count": 3,
+        "description": "Replace one +0 with one Rolling +0 (On your next attack, discard this card to add %game.action.attack.valueSign:2%.\n%game.card.persistent%)"
+      },
+      {
+        "id": "blinkblade_p5",
+        "count": 1,
+        "description": "Replace 2x +1 with 2x +2"
+      },
+      {
+        "id": "blinkblade_p6",
+        "count": 2,
+        "description": "Add one -1 (Gain 1 %data.characterToken.blinkblade.time%)"
+      },
+      {
+        "id": "blinkblade_p7",
+        "count": 2,
+        "description": "Add one Rolling +2 (Regenerate)"
+      },
+      {
+        "id": "blinkblade_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "blinkblade_p9",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "blinkblade_p10",
+        "count": 1,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "boneshaper",
+    "symbolName": "Boneshaper",
+    "trueName": "Boneshaper",
+    "starting": true,
+    "handSize": 12,
+    "handSizeLabel": "12",
+    "colorHex": "#49a967",
+    "traits": [
+      "Arcane",
+      "Educated",
+      "Intimidating"
+    ],
+    "hpByLevel": {
+      "1": 6,
+      "2": 7,
+      "3": 8,
+      "4": 9,
+      "5": 10,
+      "6": 11,
+      "7": 12,
+      "8": 13,
+      "9": 14
+    },
+    "perks": [
+      {
+        "id": "boneshaper_p0",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Curse)"
+      },
+      {
+        "id": "boneshaper_p1",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Poison)"
+      },
+      {
+        "id": "boneshaper_p2",
+        "count": 1,
+        "description": "Replace one -2 with one +0"
+      },
+      {
+        "id": "boneshaper_p3",
+        "count": 3,
+        "description": "Replace one +0 with one +1 (Kill the attacking summon to instead add %game.attackmodifier.plus4%)"
+      },
+      {
+        "id": "boneshaper_p4",
+        "count": 2,
+        "description": "Add 3x Rolling +0 (Heal 1)"
+      },
+      {
+        "id": "boneshaper_p5",
+        "count": 3,
+        "description": "Add one +2 (Elementhalf earth|dark)"
+      },
+      {
+        "id": "boneshaper_p6",
+        "count": 1,
+        "description": "Add 2x +1"
+      },
+      {
+        "id": "boneshaper_p7",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "boneshaper_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "boneshaper_p9",
+        "count": 2,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "deathwalker",
+    "symbolName": "Deathwalker",
+    "trueName": "Deathwalker",
+    "starting": true,
+    "handSize": 11,
+    "handSizeLabel": "11",
+    "colorHex": "#8c97a9",
+    "traits": [
+      "Arcane",
+      "Outcast",
+      "Persuasive"
+    ],
+    "hpByLevel": {
+      "1": 6,
+      "2": 7,
+      "3": 8,
+      "4": 9,
+      "5": 10,
+      "6": 11,
+      "7": 12,
+      "8": 13,
+      "9": 14
+    },
+    "perks": [
+      {
+        "id": "deathwalker_p0",
+        "count": 1,
+        "description": "Remove 2x -1"
+      },
+      {
+        "id": "deathwalker_p1",
+        "count": 1,
+        "description": "Replace one -2 with one +0"
+      },
+      {
+        "id": "deathwalker_p2",
+        "count": 3,
+        "description": "Replace one -1 with one +1"
+      },
+      {
+        "id": "deathwalker_p3",
+        "count": 3,
+        "description": "Replace one +0 with one +1 (Curse)"
+      },
+      {
+        "id": "deathwalker_p4",
+        "count": 2,
+        "description": "Add one +2 ([Dark])"
+      },
+      {
+        "id": "deathwalker_p5",
+        "count": 2,
+        "description": "Add one Rolling +0 (Disarm), one Rolling +0 (Muddle)"
+      },
+      {
+        "id": "deathwalker_p6",
+        "count": 2,
+        "description": "Add 2x Rolling +0 (Heal 1)"
+      },
+      {
+        "id": "deathwalker_p7",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "deathwalker_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "deathwalker_p9",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "deathwalker_p10",
+        "count": 1,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "drifter",
+    "symbolName": "Drifter",
+    "trueName": "Drifter",
+    "starting": true,
+    "handSize": 12,
+    "handSizeLabel": "12",
+    "colorHex": "#a28b7c",
+    "traits": [
+      "Outcast",
+      "Resourceful",
+      "Strong"
+    ],
+    "hpByLevel": {
+      "1": 10,
+      "2": 12,
+      "3": 14,
+      "4": 16,
+      "5": 18,
+      "6": 20,
+      "7": 22,
+      "8": 24,
+      "9": 26
+    },
+    "perks": [
+      {
+        "id": "drifter_p0",
+        "count": 3,
+        "description": "Replace one -1 with one +1"
+      },
+      {
+        "id": "drifter_p1",
+        "count": 1,
+        "description": "Replace one -2 with one +0"
+      },
+      {
+        "id": "drifter_p2",
+        "count": 2,
+        "description": "Replace one +1 with 2x +0 (Move one of your character tokens backward one slot)"
+      },
+      {
+        "id": "drifter_p3",
+        "count": 1,
+        "description": "Replace 2x +0 with 2x Rolling +0 (Pierce 3)"
+      },
+      {
+        "id": "drifter_p4",
+        "count": 1,
+        "description": "Replace 2x +0 with 2x Rolling +0 (Push 2)"
+      },
+      {
+        "id": "drifter_p5",
+        "count": 1,
+        "description": "Add one +3"
+      },
+      {
+        "id": "drifter_p6",
+        "count": 2,
+        "description": "Add one +2 (Immobilize)"
+      },
+      {
+        "id": "drifter_p7",
+        "count": 1,
+        "description": "Add 2x Rolling +0 (Heal 1)"
+      },
+      {
+        "id": "drifter_p8",
+        "count": 1,
+        "description": "Add one +1"
+      },
+      {
+        "id": "drifter_p9",
+        "count": 1,
+        "description": "Add one +1"
+      },
+      {
+        "id": "drifter_p10",
+        "count": 2,
+        "description": "Special perk"
+      },
+      {
+        "id": "drifter_p11",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "drifter_p12",
+        "count": 1,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "geminate",
+    "symbolName": "Geminate",
+    "trueName": "Geminate",
+    "starting": true,
+    "handSize": 14,
+    "handSizeLabel": "7|7",
+    "colorHex": "#c33e69",
+    "traits": [
+      "Arcane",
+      "Chaotic",
+      "Nimble"
+    ],
+    "hpByLevel": {
+      "1": 8,
+      "2": 9,
+      "3": 11,
+      "4": 12,
+      "5": 14,
+      "6": 15,
+      "7": 17,
+      "8": 18,
+      "9": 20
+    },
+    "perks": [
+      {
+        "id": "geminate_p0",
+        "count": 1,
+        "description": "Replace one -2 with one +0"
+      },
+      {
+        "id": "geminate_p1",
+        "count": 3,
+        "description": "Replace one -1 with one +0 (Elementconsume wild)"
+      },
+      {
+        "id": "geminate_p2",
+        "count": 2,
+        "description": "Replace one +0 with one +1 (Poison)"
+      },
+      {
+        "id": "geminate_p3",
+        "count": 2,
+        "description": "Replace one +0 with one +1 (Wound)"
+      },
+      {
+        "id": "geminate_p4",
+        "count": 1,
+        "description": "Replace 2x +0 with 2x Rolling +0 (Pierce 3)"
+      },
+      {
+        "id": "geminate_p5",
+        "count": 1,
+        "description": "Add 2x +1 (Push 3)"
+      },
+      {
+        "id": "geminate_p6",
+        "count": 1,
+        "description": "Add one double (Brittle)"
+      },
+      {
+        "id": "geminate_p7",
+        "count": 2,
+        "description": "Add one Rolling +1 (Regenerate)"
+      },
+      {
+        "id": "geminate_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "geminate_p9",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "geminate_p10",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "geminate_p11",
+        "count": 2,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "astral",
+    "symbolName": "Astral",
+    "trueName": "Infuser",
+    "starting": false,
+    "handSize": 11,
+    "handSizeLabel": "11",
+    "colorHex": "#6fb54e",
+    "traits": [
+      "Arcane",
+      "Educated",
+      "Strong"
+    ],
+    "hpByLevel": {
+      "1": 8,
+      "2": 9,
+      "3": 11,
+      "4": 12,
+      "5": 14,
+      "6": 15,
+      "7": 17,
+      "8": 18,
+      "9": 20
+    },
+    "perks": [
+      {
+        "id": "astral_p0",
+        "count": 1,
+        "description": "Replace one -2 with one -1, one -1 ([Air], [Dark], [Earth])"
+      },
+      {
+        "id": "astral_p1",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Elementhalf air|earth)"
+      },
+      {
+        "id": "astral_p2",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Elementhalf air|dark)"
+      },
+      {
+        "id": "astral_p3",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Elementhalf earth|dark)"
+      },
+      {
+        "id": "astral_p4",
+        "count": 2,
+        "description": "Replace one +0 with one +2"
+      },
+      {
+        "id": "astral_p5",
+        "count": 2,
+        "description": "Replace one +0 with 3x Rolling +0 (Move one waning element to strong)"
+      },
+      {
+        "id": "astral_p6",
+        "count": 2,
+        "description": "Add 2x Rolling +0 (%game.action.attack.valueSign:1% for each pair of active %game.action.custom.fh-infusion%)"
+      },
+      {
+        "id": "astral_p7",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "astral_p8",
+        "count": 2,
+        "description": "Special perk"
+      },
+      {
+        "id": "astral_p9",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "astral_p10",
+        "count": 1,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "coral",
+    "symbolName": "Coral",
+    "trueName": "Crashing Tide",
+    "starting": false,
+    "handSize": 12,
+    "handSizeLabel": "12",
+    "colorHex": "#4c988b",
+    "traits": [
+      "Armored",
+      "Chaotic",
+      "Strong"
+    ],
+    "hpByLevel": {
+      "1": 10,
+      "2": 12,
+      "3": 14,
+      "4": 16,
+      "5": 18,
+      "6": 20,
+      "7": 22,
+      "8": 24,
+      "9": 26
+    },
+    "perks": [
+      {
+        "id": "coral_p0",
+        "count": 2,
+        "description": "Replace one -1 with 2x Rolling +0 (Pierce 3)"
+      },
+      {
+        "id": "coral_p1",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Target 1)"
+      },
+      {
+        "id": "coral_p2",
+        "count": 2,
+        "description": "Replace one +0 with one Rolling +1 (Shield 1)"
+      },
+      {
+        "id": "coral_p3",
+        "count": 2,
+        "description": "Add 2x +1 (If you performed a %data.action.custom.fh-tides% action this round, %game.attackmodifier.plus2% instead)"
+      },
+      {
+        "id": "coral_p4",
+        "count": 2,
+        "description": "Add one +2 (Muddle)"
+      },
+      {
+        "id": "coral_p5",
+        "count": 1,
+        "description": "Add one +1 (Disarm)"
+      },
+      {
+        "id": "coral_p6",
+        "count": 2,
+        "description": "Add 2x Rolling +0 (Heal 1)"
+      },
+      {
+        "id": "coral_p7",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "coral_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "coral_p9",
+        "count": 3,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "drill",
+    "symbolName": "Drill",
+    "trueName": "Metal Mosaic",
+    "starting": false,
+    "handSize": 9,
+    "handSizeLabel": "9",
+    "colorHex": "#ad8f68",
+    "traits": [
+      "Armored",
+      "Resourceful",
+      "Strong"
+    ],
+    "hpByLevel": {
+      "1": 10,
+      "2": 12,
+      "3": 14,
+      "4": 16,
+      "5": 18,
+      "6": 20,
+      "7": 22,
+      "8": 24,
+      "9": 26
+    },
+    "perks": [
+      {
+        "id": "drill_p0",
+        "count": 3,
+        "description": "Replace one -1 with one +0 (%game.action.custom.fh-pressure-up% or %game.action.custom.fh-pressure-down%)"
+      },
+      {
+        "id": "drill_p1",
+        "count": 2,
+        "description": "Replace one -1 with one Rolling +0 (Shield 1)"
+      },
+      {
+        "id": "drill_p2",
+        "count": 2,
+        "description": "Replace one +0 with one +0 (The target and all enemies adjacent to it suffer %game.damage:1%)"
+      },
+      {
+        "id": "drill_p3",
+        "count": 2,
+        "description": "Replace 2x +0 with one Rolling +0 (Pierce 3), one Rolling +0 (Retaliate 2)"
+      },
+      {
+        "id": "drill_p4",
+        "count": 2,
+        "description": "Add one +1 (Heal 2)"
+      },
+      {
+        "id": "drill_p5",
+        "count": 1,
+        "description": "Add one +3"
+      },
+      {
+        "id": "drill_p6",
+        "count": 1,
+        "description": "Add 2x +1"
+      },
+      {
+        "id": "drill_p7",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "drill_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "drill_p9",
+        "count": 3,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "fist",
+    "symbolName": "Fist",
+    "trueName": "Frozen Fist",
+    "starting": false,
+    "handSize": 8,
+    "handSizeLabel": "8",
+    "colorHex": "#88abc6",
+    "traits": [
+      "Intimidating",
+      "Persuasive",
+      "Strong"
+    ],
+    "hpByLevel": {
+      "1": 10,
+      "2": 12,
+      "3": 14,
+      "4": 16,
+      "5": 18,
+      "6": 20,
+      "7": 22,
+      "8": 24,
+      "9": 26
+    },
+    "perks": [
+      {
+        "id": "fist_p0",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Disarm)"
+      },
+      {
+        "id": "fist_p1",
+        "count": 1,
+        "description": "Replace one -1 with one +1"
+      },
+      {
+        "id": "fist_p2",
+        "count": 1,
+        "description": "Replace one -2 with one +0"
+      },
+      {
+        "id": "fist_p3",
+        "count": 2,
+        "description": "Replace one +0 with one Rolling +1 (Shield 1)"
+      },
+      {
+        "id": "fist_p4",
+        "count": 2,
+        "description": "Replace one +0 with one +1 (Elementhalf ice|earth)"
+      },
+      {
+        "id": "fist_p5",
+        "count": 2,
+        "description": "Replace one +0 with one +2 (Create one 1-hex icy terrain tile in a featureless hex adjacent to the target)"
+      },
+      {
+        "id": "fist_p6",
+        "count": 1,
+        "description": "Add one +3"
+      },
+      {
+        "id": "fist_p7",
+        "count": 3,
+        "description": "Add 2x Rolling +0 (Heal 1)"
+      },
+      {
+        "id": "fist_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "fist_p9",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "fist_p10",
+        "count": 2,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "kelp",
+    "symbolName": "Kelp",
+    "trueName": "Deepwraith",
+    "starting": false,
+    "handSize": 10,
+    "handSizeLabel": "10",
+    "colorHex": "#987bab",
+    "traits": [
+      "Armored",
+      "Intimidating",
+      "Nimble"
+    ],
+    "hpByLevel": {
+      "1": 8,
+      "2": 9,
+      "3": 11,
+      "4": 12,
+      "5": 14,
+      "6": 15,
+      "7": 17,
+      "8": 18,
+      "9": 20
+    },
+    "perks": [
+      {
+        "id": "kelp_p0",
+        "count": 1,
+        "description": "Remove 2x -1"
+      },
+      {
+        "id": "kelp_p1",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Disarm)"
+      },
+      {
+        "id": "kelp_p2",
+        "count": 1,
+        "description": "Replace one -2 with one -1 (Stun)"
+      },
+      {
+        "id": "kelp_p3",
+        "count": 2,
+        "description": "Replace one +0 with one +0 (Invisible)"
+      },
+      {
+        "id": "kelp_p4",
+        "count": 1,
+        "description": "Replace 2x +0 with 2x Rolling +0 (Pierce 3)"
+      },
+      {
+        "id": "kelp_p5",
+        "count": 1,
+        "description": "Replace 2x +1 with 2x +2"
+      },
+      {
+        "id": "kelp_p6",
+        "count": 1,
+        "description": "Replace 3x +1 with 3x +1 (Curse)"
+      },
+      {
+        "id": "kelp_p7",
+        "count": 3,
+        "description": "Add 2x +1 (Gain 1 %game.characterToken.kelp.trophy%)"
+      },
+      {
+        "id": "kelp_p8",
+        "count": 1,
+        "description": "Remove 2x +0"
+      },
+      {
+        "id": "kelp_p9",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "kelp_p10",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "kelp_p11",
+        "count": 3,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "meteor",
+    "symbolName": "Meteor",
+    "trueName": "Pyroclast",
+    "starting": false,
+    "handSize": 10,
+    "handSizeLabel": "10",
+    "colorHex": "#eb5b38",
+    "traits": [
+      "Arcane",
+      "Chaotic",
+      "Intimidating"
+    ],
+    "hpByLevel": {
+      "1": 8,
+      "2": 9,
+      "3": 11,
+      "4": 12,
+      "5": 14,
+      "6": 15,
+      "7": 17,
+      "8": 18,
+      "9": 20
+    },
+    "perks": [
+      {
+        "id": "meteor_p0",
+        "count": 1,
+        "description": "Remove 2x -1"
+      },
+      {
+        "id": "meteor_p1",
+        "count": 1,
+        "description": "Remove one -2"
+      },
+      {
+        "id": "meteor_p2",
+        "count": 2,
+        "description": "Replace one +0 with one +1 (Wound)"
+      },
+      {
+        "id": "meteor_p3",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Create one 1-hex hazardous terrain tile in a featureless hex adjacent to the target)"
+      },
+      {
+        "id": "meteor_p4",
+        "count": 2,
+        "description": "Replace 2x +0 with 2x Rolling +0 (Push 2)"
+      },
+      {
+        "id": "meteor_p5",
+        "count": 1,
+        "description": "Replace 2x +1 with 2x +2"
+      },
+      {
+        "id": "meteor_p6",
+        "count": 2,
+        "description": "Add 2x +1 (Elementhalf fire|earth)"
+      },
+      {
+        "id": "meteor_p7",
+        "count": 1,
+        "description": "Add 2x Rolling +1 (Muddle)"
+      },
+      {
+        "id": "meteor_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "meteor_p9",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "meteor_p10",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "meteor_p11",
+        "count": 3,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "prism",
+    "symbolName": "Prism",
+    "trueName": "HIVE",
+    "starting": false,
+    "handSize": 11,
+    "handSizeLabel": "11",
+    "colorHex": "#d7ad47",
+    "traits": [
+      "Armored",
+      "Educated",
+      "Resourceful"
+    ],
+    "hpByLevel": {
+      "1": 8,
+      "2": 9,
+      "3": 11,
+      "4": 12,
+      "5": 14,
+      "6": 15,
+      "7": 17,
+      "8": 18,
+      "9": 20
+    },
+    "perks": [
+      {
+        "id": "prism_p0",
+        "count": 1,
+        "description": "Remove one -2, one +1"
+      },
+      {
+        "id": "prism_p1",
+        "count": 3,
+        "description": "Replace one -1 with one +0 (After this attack ability, grant one of your summons %game.action.move:2% card)"
+      },
+      {
+        "id": "prism_p2",
+        "count": 3,
+        "description": "Replace one +0 with one +1 (After this attack ability, %game.action.custom.fh-mode%)"
+      },
+      {
+        "id": "prism_p3",
+        "count": 3,
+        "description": "Add one +1 (Heal 1)"
+      },
+      {
+        "id": "prism_p4",
+        "count": 2,
+        "description": "Add one +2 (Muddle)"
+      },
+      {
+        "id": "prism_p5",
+        "count": 1,
+        "description": "Add 2x Rolling +0 (Poison)"
+      },
+      {
+        "id": "prism_p6",
+        "count": 1,
+        "description": "Add 2x Rolling +0 (Wound)"
+      },
+      {
+        "id": "prism_p7",
+        "count": 2,
+        "description": "Special perk"
+      },
+      {
+        "id": "prism_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "prism_p9",
+        "count": 1,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "shackles",
+    "symbolName": "Shackles",
+    "trueName": "Pain Conduit",
+    "starting": false,
+    "handSize": 10,
+    "handSizeLabel": "10",
+    "colorHex": "#7476a7",
+    "traits": [
+      "Chaotic",
+      "Intimidating",
+      "Outcast"
+    ],
+    "hpByLevel": {
+      "1": 8,
+      "2": 9,
+      "3": 11,
+      "4": 12,
+      "5": 14,
+      "6": 15,
+      "7": 17,
+      "8": 18,
+      "9": 20
+    },
+    "perks": [
+      {
+        "id": "shackles_p0",
+        "count": 2,
+        "description": "Remove 2x -1"
+      },
+      {
+        "id": "shackles_p1",
+        "count": 1,
+        "description": "Replace one -2 with one -2 (Curse, Curse)"
+      },
+      {
+        "id": "shackles_p2",
+        "count": 1,
+        "description": "Replace one -1 with one +0 (Disarm)"
+      },
+      {
+        "id": "shackles_p3",
+        "count": 3,
+        "description": "Replace one +0 with one +1 (Elementhalf fire|air)"
+      },
+      {
+        "id": "shackles_p4",
+        "count": 1,
+        "description": "Replace one +0 with one +2"
+      },
+      {
+        "id": "shackles_p5",
+        "count": 1,
+        "description": "Replace 3x +1 with 3x +1 (Curse)"
+      },
+      {
+        "id": "shackles_p6",
+        "count": 2,
+        "description": "Add 3x Rolling +0 (Heal 1)"
+      },
+      {
+        "id": "shackles_p7",
+        "count": 2,
+        "description": "Add one +0 (Add %game.action.attack.valueSign:1% for each negative condition you have)"
+      },
+      {
+        "id": "shackles_p8",
+        "count": 1,
+        "description": "Add 2x +1"
+      },
+      {
+        "id": "shackles_p9",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "shackles_p10",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "shackles_p11",
+        "count": 2,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "shards",
+    "symbolName": "Shards",
+    "trueName": "Shattersong",
+    "starting": false,
+    "handSize": 10,
+    "handSizeLabel": "10",
+    "colorHex": "#c0d7e9",
+    "traits": [
+      "Educated",
+      "Outcast",
+      "Persuasive"
+    ],
+    "hpByLevel": {
+      "1": 8,
+      "2": 9,
+      "3": 11,
+      "4": 12,
+      "5": 14,
+      "6": 15,
+      "7": 17,
+      "8": 18,
+      "9": 20
+    },
+    "perks": [
+      {
+        "id": "shards_p0",
+        "count": 1,
+        "description": "Remove 4x +0"
+      },
+      {
+        "id": "shards_p1",
+        "count": 2,
+        "description": "Replace 2x -1 with 2x +0 (Reveal the top card of the target's monster ability deck)"
+      },
+      {
+        "id": "shards_p2",
+        "count": 1,
+        "description": "Replace one -2 with one -1 (Stun)"
+      },
+      {
+        "id": "shards_p3",
+        "count": 2,
+        "description": "Replace one +0 with one +0 (Brittle)"
+      },
+      {
+        "id": "shards_p4",
+        "count": 2,
+        "description": "Replace 2x +1 with 2x +2 (Elementhalf air|light)"
+      },
+      {
+        "id": "shards_p5",
+        "count": 2,
+        "description": "Add one Rolling +0 (Heal 2)"
+      },
+      {
+        "id": "shards_p6",
+        "count": 3,
+        "description": "Add one +1 (Gain 1 %game.characterToken.shards.resonance%)"
+      },
+      {
+        "id": "shards_p7",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "shards_p8",
+        "count": 2,
+        "description": "Special perk"
+      },
+      {
+        "id": "shards_p9",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "shards_p10",
+        "count": 1,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "snowflake",
+    "symbolName": "Snowflake",
+    "trueName": "Snowdancer",
+    "starting": false,
+    "handSize": 11,
+    "handSizeLabel": "11",
+    "colorHex": "#83b5be",
+    "traits": [
+      "Chaotic",
+      "Nimble",
+      "Persuasive"
+    ],
+    "hpByLevel": {
+      "1": 8,
+      "2": 9,
+      "3": 11,
+      "4": 12,
+      "5": 14,
+      "6": 15,
+      "7": 17,
+      "8": 18,
+      "9": 20
+    },
+    "perks": [
+      {
+        "id": "snowflake_p0",
+        "count": 3,
+        "description": "Replace one -1 with one +0 (Heal 1)"
+      },
+      {
+        "id": "snowflake_p1",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Immobilize)"
+      },
+      {
+        "id": "snowflake_p2",
+        "count": 2,
+        "description": "Add 2x +1 (Elementhalf ice|air)"
+      },
+      {
+        "id": "snowflake_p3",
+        "count": 2,
+        "description": "Replace 2x +0 with 2x Rolling +0 (If this action forces the target to move, it suffers %game.damage:1%)"
+      },
+      {
+        "id": "snowflake_p4",
+        "count": 2,
+        "description": "Replace one +0 with one +1 (Strengthen)"
+      },
+      {
+        "id": "snowflake_p5",
+        "count": 2,
+        "description": "Add one Rolling +0 (Heal 1)"
+      },
+      {
+        "id": "snowflake_p6",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "snowflake_p7",
+        "count": 2,
+        "description": "Special perk"
+      },
+      {
+        "id": "snowflake_p8",
+        "count": 2,
+        "description": "Special perk"
+      }
+    ]
+  },
+  {
+    "id": "trap",
+    "symbolName": "Trap",
+    "trueName": "Trapper",
+    "starting": false,
+    "handSize": 9,
+    "handSizeLabel": "9",
+    "colorHex": "#ddb586",
+    "traits": [
+      "Nimble",
+      "Outcast",
+      "Resourceful"
+    ],
+    "hpByLevel": {
+      "1": 6,
+      "2": 7,
+      "3": 8,
+      "4": 9,
+      "5": 10,
+      "6": 11,
+      "7": 12,
+      "8": 13,
+      "9": 14
+    },
+    "perks": [
+      {
+        "id": "trap_p0",
+        "count": 1,
+        "description": "Remove one -2"
+      },
+      {
+        "id": "trap_p1",
+        "count": 2,
+        "description": "Replace one -1 with one +0 (Create one %game.action.heal:2% trap in an empty hex adjacent to the target)"
+      },
+      {
+        "id": "trap_p2",
+        "count": 3,
+        "description": "Replace one -1 with one +0 (Create one %game.damage:1% trap in an empty hex adjacent to the target)"
+      },
+      {
+        "id": "trap_p3",
+        "count": 3,
+        "description": "Replace 2x +0 with 2x +0 (Add %game.damage:2% or %game.action.heal:2% to a trap within %game.action.range:2% of you)"
+      },
+      {
+        "id": "trap_p4",
+        "count": 2,
+        "description": "Replace 2x +1 with 2x +2 (Immobilize)"
+      },
+      {
+        "id": "trap_p5",
+        "count": 3,
+        "description": "Add 2x Rolling +0 (Or)"
+      },
+      {
+        "id": "trap_p6",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "trap_p7",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "trap_p8",
+        "count": 1,
+        "description": "Special perk"
+      },
+      {
+        "id": "trap_p9",
+        "count": 1,
+        "description": "Special perk"
+      }
+    ]
+  }
+]

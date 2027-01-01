@@ -1,0 +1,383 @@
+[
+  {
+    "id": "34",
+    "slug": "craftsman",
+    "name": "Craftsman",
+    "startingBuilt": true,
+    "startingAvailable": true,
+    "maxLevel": 9,
+    "levelCosts": [
+      "Special",
+      "1 Prosperity, 2 Lumber, 2 Metal, 1 Hide",
+      "2 Prosperity, 3 Lumber, 2 Metal, 2 Hide",
+      "3 Prosperity, 4 Lumber, 3 Metal, 2 Hide",
+      "4 Prosperity, 5 Lumber, 3 Metal, 3 Hide",
+      "5 Prosperity, 6 Lumber, 4 Metal, 3 Hide",
+      "6 Prosperity, 7 Lumber, 4 Metal, 4 Hide",
+      "7 Prosperity, 8 Lumber, 5 Metal, 3 Hide",
+      "8 Prosperity, 9 Lumber, 5 Metal, 5 Hide"
+    ]
+  },
+  {
+    "id": "35",
+    "slug": "alchemist",
+    "name": "Alchemist",
+    "startingBuilt": true,
+    "startingAvailable": true,
+    "maxLevel": 3,
+    "levelCosts": [
+      "Special",
+      "1 Prosperity, 2 Lumber, 2 Metal, 1 Hide",
+      "4 Prosperity, 4 Lumber, 4 Metal, 2 Hide"
+    ]
+  },
+  {
+    "id": "84",
+    "slug": "workshop",
+    "name": "Workshop",
+    "startingBuilt": true,
+    "startingAvailable": true,
+    "maxLevel": 1,
+    "levelCosts": [
+      "Special"
+    ]
+  },
+  {
+    "id": "98",
+    "slug": "barracks",
+    "name": "Barracks",
+    "startingBuilt": true,
+    "startingAvailable": true,
+    "maxLevel": 4,
+    "levelCosts": [
+      "Special",
+      "Special",
+      "Special",
+      "Special"
+    ]
+  },
+  {
+    "id": "05",
+    "slug": "mining-camp",
+    "name": "Mining Camp",
+    "startingBuilt": false,
+    "startingAvailable": true,
+    "maxLevel": 4,
+    "levelCosts": [
+      "1 Prosperity, 4 Lumber, 2 Metal, 1 Hide, 10 Gold",
+      "3 Prosperity, 6 Lumber, 3 Metal, 2 Hide",
+      "5 Prosperity, 8 Lumber, 5 Metal, 2 Hide",
+      "7 Prosperity, 10 Lumber, 6 Metal, 3 Hide"
+    ]
+  },
+  {
+    "id": "12",
+    "slug": "hunting-lodge",
+    "name": "Hunting Lodge",
+    "startingBuilt": false,
+    "startingAvailable": true,
+    "maxLevel": 4,
+    "levelCosts": [
+      "1 Prosperity, 4 Lumber, 1 Metal, 2 Hide, 10 Gold",
+      "3 Prosperity, 6 Lumber, 2 Metal, 3 Hide",
+      "5 Prosperity, 8 Lumber, 2 Metal, 5 Hide",
+      "7 Prosperity, 10 Lumber, 3 Metal, 6 Hide"
+    ]
+  },
+  {
+    "id": "17",
+    "slug": "logging-camp",
+    "name": "Logging Camp",
+    "startingBuilt": false,
+    "startingAvailable": true,
+    "maxLevel": 4,
+    "levelCosts": [
+      "1 Prosperity, 2 Lumber, 3 Metal, 2 Hide, 10 Gold",
+      "3 Prosperity, 4 Lumber, 5 Metal, 2 Hide",
+      "5 Prosperity, 6 Lumber, 6 Metal, 3 Hide",
+      "7 Prosperity, 8 Lumber, 8 Metal, 3 Hide"
+    ]
+  },
+  {
+    "id": "21",
+    "slug": "inn",
+    "name": "Inn",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 3,
+    "levelCosts": [
+      "2 Prosperity, 4 Lumber, 4 Metal, 4 Hide, 10 Gold",
+      "4 Prosperity, 5 Lumber, 5 Metal, 5 Hide",
+      "5 Prosperity, 6 Lumber, 6 Metal, 6 Hide"
+    ]
+  },
+  {
+    "id": "24",
+    "slug": "garden",
+    "name": "Garden",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 4,
+    "levelCosts": [
+      "1 Prosperity, 3 Lumber, 10 Gold",
+      "2 Prosperity, 4 Lumber, 2 Metal, 2 Hide",
+      "5 Prosperity, 3 Lumber, 3 Metal, 3 Hide",
+      "7 Prosperity, 6 Lumber, 3 Metal, 3 Hide"
+    ]
+  },
+  {
+    "id": "37",
+    "slug": "trading-post",
+    "name": "Trading Post",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 4,
+    "levelCosts": [
+      "2 Prosperity, 2 Lumber, 2 Metal, 1 Hide, 10 Gold",
+      "3 Prosperity, 3 Lumber, 3 Metal, 2 Hide",
+      "5 Prosperity, 4 Lumber, 3 Metal, 3 Hide",
+      "7 Prosperity, 5 Lumber, 4 Metal, 4 Hide"
+    ]
+  },
+  {
+    "id": "39",
+    "slug": "jeweler",
+    "name": "Jeweler",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 3,
+    "levelCosts": [
+      "4 Prosperity, 3 Lumber, 2 Metal, 4 Hide, 10 Gold",
+      "6 Prosperity, 3 Lumber, 6 Metal, 3 Hide",
+      "8 Prosperity, 2 Lumber, 10 Metal, 3 Hide"
+    ]
+  },
+  {
+    "id": "42",
+    "slug": "temple",
+    "name": "Temple of the Great Oak",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 3,
+    "levelCosts": [
+      "1 Prosperity, 4 Lumber, 2 Metal, 2 Hide, 10 Gold",
+      "4 Prosperity, 3 Lumber, 6 Metal, 3 Hide",
+      "7 Prosperity, 4 Lumber, 10 Metal, 4 Hide"
+    ]
+  },
+  {
+    "id": "44",
+    "slug": "enhancer",
+    "name": "Enhancer",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 4,
+    "levelCosts": [
+      "1 Prosperity, 3 Lumber, 4 Metal, 10 Gold",
+      "3 Prosperity, 4 Lumber, 5 Metal",
+      "5 Prosperity, 4 Lumber, 4 Metal, 4 Hide",
+      "7 Prosperity, 5 Lumber, 6 Metal, 6 Hide"
+    ]
+  },
+  {
+    "id": "65",
+    "slug": "metal-depot",
+    "name": "Metal Depot",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 2,
+    "levelCosts": [
+      "3 Prosperity, 2 Lumber, 6 Metal, 2 Hide, 10 Gold",
+      "7 Prosperity, 5 Lumber, 5 Metal, 5 Hide"
+    ]
+  },
+  {
+    "id": "67",
+    "slug": "lumber-depot",
+    "name": "Lumber Depot",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 2,
+    "levelCosts": [
+      "3 Prosperity, 6 Lumber, 2 Metal, 2 Hide, 10 Gold",
+      "7 Prosperity, 5 Lumber, 5 Metal, 5 Hide"
+    ]
+  },
+  {
+    "id": "72",
+    "slug": "hide-depot",
+    "name": "Hide Depot",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 2,
+    "levelCosts": [
+      "3 Prosperity, 2 Lumber, 2 Metal, 6 Hide, 10 Gold",
+      "7 Prosperity, 5 Lumber, 5 Metal, 5 Hide"
+    ]
+  },
+  {
+    "id": "74",
+    "slug": "tavern",
+    "name": "Tavern",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 3,
+    "levelCosts": [
+      "2 Prosperity, 2 Lumber, 2 Metal, 1 Hide, 10 Gold",
+      "4 Prosperity, 4 Lumber, 3 Metal, 2 Hide",
+      "6 Prosperity, 6 Lumber, 4 Metal, 2 Hide"
+    ]
+  },
+  {
+    "id": "81",
+    "slug": "hall-of-revelry",
+    "name": "Hall of Revelry",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 2,
+    "levelCosts": [
+      "5 Prosperity, 6 Lumber, 6 Metal, 6 Hide, 10 Gold",
+      "Special"
+    ]
+  },
+  {
+    "id": "83",
+    "slug": "library",
+    "name": "Library",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 3,
+    "levelCosts": [
+      "2 Prosperity, 3 Lumber, 2 Metal, 10 Gold",
+      "4 Prosperity, 4 Lumber, 4 Metal, 1 Hide",
+      "6 Prosperity, 2 Lumber, 5 Metal, 5 Hide"
+    ]
+  },
+  {
+    "id": "85",
+    "slug": "carpenter",
+    "name": "Carpenter",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 2,
+    "levelCosts": [
+      "2 Prosperity, 4 Lumber, 3 Metal, 2 Hide, 10 Gold",
+      "5 Prosperity, 6 Lumber, 5 Metal, 4 Hide"
+    ]
+  },
+  {
+    "id": "88",
+    "slug": "stables",
+    "name": "Stables",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 4,
+    "levelCosts": [
+      "2 Prosperity, 6 Lumber, 2 Metal, 2 Hide, 10 Gold",
+      "4 Prosperity, 4 Lumber, 5 Metal, 5 Hide",
+      "6 Prosperity, 6 Lumber, 7 Metal, 6 Hide",
+      "8 Prosperity, 8 Lumber, 8 Metal, 8 Hide"
+    ]
+  },
+  {
+    "id": "90",
+    "slug": "town-hall",
+    "name": "Town Hall",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 3,
+    "levelCosts": [
+      "2 Prosperity, 2 Lumber, 2 Metal, 1 Hide, 10 Gold",
+      "4 Prosperity, 3 Lumber, 3 Metal, 3 Hide",
+      "6 Prosperity, 4 Lumber, 5 Metal, 4 Hide"
+    ]
+  },
+  {
+    "id": "boat",
+    "slug": "boat",
+    "name": "Boat",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 1,
+    "levelCosts": [
+      "1 Prosperity, 4 Lumber, 1 Metal, 2 Hide"
+    ]
+  },
+  {
+    "id": "climbing-gear",
+    "slug": "climbing-gear",
+    "name": "Climbing Gear",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 1,
+    "levelCosts": [
+      "1 Prosperity, 1 Lumber, 3 Metal, 2 Hide"
+    ]
+  },
+  {
+    "id": "sled",
+    "slug": "sled",
+    "name": "Sled",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 1,
+    "levelCosts": [
+      "1 Prosperity, 3 Lumber, 2 Metal, 1 Hide"
+    ]
+  },
+  {
+    "id": "wall-j",
+    "slug": "wall-j",
+    "name": "Wall J",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 1,
+    "levelCosts": [
+      "1 Prosperity, 4 Lumber, 10 Gold"
+    ]
+  },
+  {
+    "id": "wall-k",
+    "slug": "wall-k",
+    "name": "Wall K",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 1,
+    "levelCosts": [
+      "2 Prosperity, 3 Lumber, 2 Metal, 2 Hide, 10 Gold"
+    ]
+  },
+  {
+    "id": "wall-l",
+    "slug": "wall-l",
+    "name": "Wall L",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 1,
+    "levelCosts": [
+      "3 Prosperity, 5 Lumber, 2 Metal, 1 Hide, 10 Gold"
+    ]
+  },
+  {
+    "id": "wall-m",
+    "slug": "wall-m",
+    "name": "Wall M",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 1,
+    "levelCosts": [
+      "4 Prosperity, 4 Lumber, 3 Metal, 3 Hide, 10 Gold"
+    ]
+  },
+  {
+    "id": "wall-n",
+    "slug": "wall-n",
+    "name": "Wall N",
+    "startingBuilt": false,
+    "startingAvailable": false,
+    "maxLevel": 1,
+    "levelCosts": [
+      "6 Prosperity, 6 Lumber, 3 Metal, 2 Hide, 10 Gold"
+    ]
+  }
+]

@@ -1,0 +1,599 @@
+package com.frosthaven.companion.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.frosthaven.companion.model.*
+import com.frosthaven.companion.ui.theme.FrostColors
+import com.frosthaven.companion.viewmodel.FrosthavenViewModel
+
+@Composable
+fun DecksScreen(viewModel: FrosthavenViewModel) {
+    val appState by viewModel.state.collectAsState()
+    val tracker = appState.tracker
+    val campaign = appState.campaign
+    val catalog = viewModel.catalog
+
+    var selectedTab by remember { mutableIntStateOf(0) }
+    val tabs = listOf("Modifiers", "Loot", "Events", "Goals")
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FrostColors.DeepNight),
+    ) {
+        TabRow(
+            selectedTabIndex = selectedTab,
+            containerColor = FrostColors.SlateSurface,
+            contentColor = FrostColors.IceCyan,
+        ) {
+            tabs.forEachIndexed { idx, title ->
+                Tab(
+                    selected = selectedTab == idx,
+                    onClick = { selectedTab = idx },
+                    text = { Text(title, fontWeight = FontWeight.SemiBold, fontSize = 13.sp) },
+                )
+            }
+        }
+
+        when (selectedTab) {
+            0 -> AttackModifiersTab(
+                tracker = tracker,
+                onDrawMonster = { viewModel.drawMonsterModifier(it) },
+                onAddMonsterSpecial = { viewModel.addMonsterSpecialModifier(it) },
+                onShuffleMonster = { viewModel.shuffleMonsterModifierDeck() },
+                onDrawHero = { id, mode -> viewModel.drawHeroModifier(id, mode) },
+                onAddHeroSpecial = { id, t -> viewModel.addHeroSpecialModifier(id, t) },
+                onShuffleHero = { viewModel.shuffleHeroModifierDeck(it) },
+                onHelp = { viewModel.openHelp(it) },
+            )
+            1 -> LootDeckTab(
+                tracker = tracker,
+                onDrawLoot = { viewModel.drawLootCard() },
+                onResetLoot = { viewModel.resetLootDeck() },
+                onHelp = { viewModel.openHelp("ch-looting") },
+            )
+            2 -> EventsDeckTab(
+                campaign = campaign,
+                onDrawEvent = { viewModel.drawEventCard(it) },
+                onResolveEvent = { key, remove -> viewModel.resolveEventCard(key, remove) },
+            )
+            3 -> BattleGoalsTab(
+                tracker = tracker,
+                battleGoals = catalog.battleGoals,
+                onDeal = { viewModel.dealBattleGoals() },
+                onAssign = { heroId, bgId -> viewModel.assignBattleGoalToHero(heroId, bgId) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun AttackModifiersTab(
+    tracker: ScenarioTrackerState,
+    onDrawMonster: (String) -> Unit,
+    onAddMonsterSpecial: (ModifierType) -> Unit,
+    onShuffleMonster: () -> Unit,
+    onDrawHero: (String, String) -> Unit,
+    onAddHeroSpecial: (String, ModifierType) -> Unit,
+    onShuffleHero: (String) -> Unit,
+    onHelp: (String) -> Unit,
+) {
+    var selectedOwner by remember { mutableStateOf("monsters") }
+    val activeDeck: ModifierDeckState = if (selectedOwner == "monsters") {
+        tracker.monsterModifierDeck
+    } else {
+        tracker.heroModifierDecks[selectedOwner] ?: ModifierDeckState(selectedOwner, "Hero")
+    }
+
+    LazyColumn(
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    FilterChip(
+                        selected = selectedOwner == "monsters",
+                        onClick = { selectedOwner = "monsters" },
+                        label = { Text("Monsters") },
+                    )
+                }
+                items(tracker.heroes, key = { it.id }) { hero ->
+                    FilterChip(
+                        selected = selectedOwner == hero.id,
+                        onClick = { selectedOwner = hero.id },
+                        label = { Text(hero.name) },
+                    )
+                }
+            }
+        }
+
+        item {
+            ModifierDeckCard(
+                deck = activeDeck,
+                onDraw = { mode ->
+                    if (selectedOwner == "monsters") onDrawMonster(mode)
+                    else onDrawHero(selectedOwner, mode)
+                },
+                onAddBless = {
+                    if (selectedOwner == "monsters") onAddMonsterSpecial(ModifierType.BLESS)
+                    else onAddHeroSpecial(selectedOwner, ModifierType.BLESS)
+                },
+                onAddCurse = {
+                    if (selectedOwner == "monsters") onAddMonsterSpecial(ModifierType.CURSE)
+                    else onAddHeroSpecial(selectedOwner, ModifierType.CURSE)
+                },
+                onShuffle = {
+                    if (selectedOwner == "monsters") onShuffleMonster()
+                    else onShuffleHero(selectedOwner)
+                },
+                onHelp = onHelp,
+            )
+        }
+
+        if (activeDeck.discardPile.isNotEmpty()) {
+            item {
+                Text(
+                    "DISCARD PILE (${activeDeck.discardPile.size})",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = FrostColors.TextMuted,
+                )
+            }
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(activeDeck.discardPile.take(20), key = { it.id }) { card ->
+                        ModifierMiniPill(card)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModifierDeckCard(
+    deck: ModifierDeckState,
+    onDraw: (String) -> Unit,
+    onAddBless: () -> Unit,
+    onAddCurse: () -> Unit,
+    onShuffle: () -> Unit,
+    onHelp: (String) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = FrostColors.SlateSurface,
+        border = BorderStroke(1.dp, FrostColors.CardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column {
+                    Text(deck.ownerName, style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        "${deck.drawPile.size} remaining • ${deck.blessCount} Bless • ${deck.curseCount} Curse",
+                        fontSize = 12.sp,
+                        color = FrostColors.TextSecondary,
+                    )
+                }
+                IconButton(onClick = { onHelp("damage-order") }) {
+                    Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = "Modifier rules", tint = FrostColors.IceCyan)
+                }
+            }
+
+            if (deck.needsShuffle) {
+                Spacer(Modifier.height(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = FrostColors.HearthGold.copy(alpha = 0.2f),
+                    border = BorderStroke(1.dp, FrostColors.HearthGold),
+                ) {
+                    Text(
+                        "↻ Shuffle icon drawn — deck will auto-shuffle on Next Round",
+                        fontSize = 11.sp,
+                        color = FrostColors.HearthGold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            // Large Last Draw Display
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.DeepNight,
+                border = BorderStroke(1.5.dp, FrostColors.IceCyan.copy(alpha = 0.5f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 110.dp),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    if (deck.lastDraw.isEmpty()) {
+                        Text("Tap Draw to flip a modifier card", color = FrostColors.TextMuted)
+                    } else {
+                        Text(deck.lastDrawMode.uppercase(), fontSize = 11.sp, color = FrostColors.IceCyan, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            deck.lastDraw.forEach { card ->
+                                val cardColor = modifierColor(card.type)
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = cardColor.copy(alpha = 0.2f),
+                                    border = BorderStroke(2.dp, cardColor),
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                                    ) {
+                                        Text(card.label, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = cardColor)
+                                        if (card.extraText.isNotBlank()) {
+                                            Text(card.extraText, fontSize = 10.sp, color = FrostColors.TextSecondary)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = { onDraw("Disadvantage") },
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(vertical = 10.dp, horizontal = 4.dp),
+                ) { Text("Disadv", fontSize = 12.sp, color = FrostColors.EmberRed) }
+                Button(
+                    onClick = { onDraw("Normal") },
+                    modifier = Modifier.weight(1.2f),
+                    contentPadding = PaddingValues(vertical = 10.dp, horizontal = 4.dp),
+                ) { Text("Draw", fontWeight = FontWeight.Bold) }
+                OutlinedButton(
+                    onClick = { onDraw("Advantage") },
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(vertical = 10.dp, horizontal = 4.dp),
+                ) { Text("Adv", fontSize = 12.sp, color = FrostColors.PineGreen) }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = onAddBless,
+                    modifier = Modifier.weight(1f),
+                ) { Text("+ Bless", fontSize = 12.sp, color = FrostColors.PineGreen) }
+                FilledTonalButton(
+                    onClick = onAddCurse,
+                    modifier = Modifier.weight(1f),
+                ) { Text("+ Curse", fontSize = 12.sp, color = FrostColors.ArcanePurple) }
+                OutlinedButton(
+                    onClick = onShuffle,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Shuffle", fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}
+
+private fun modifierColor(type: ModifierType): Color = when (type) {
+    ModifierType.TIMES2, ModifierType.BLESS, ModifierType.PLUS2, ModifierType.PLUS3 -> FrostColors.PineGreen
+    ModifierType.PLUS1 -> FrostColors.IceCyan
+    ModifierType.PLUS0 -> FrostColors.TextPrimary
+    ModifierType.MINUS1, ModifierType.MINUS2 -> FrostColors.HearthGold
+    ModifierType.NULL, ModifierType.CURSE -> FrostColors.EmberRed
+}
+
+@Composable
+private fun ModifierMiniPill(card: AttackModifierCard) {
+    val c = modifierColor(card.type)
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = c.copy(alpha = 0.16f),
+        border = BorderStroke(1.dp, c.copy(alpha = 0.5f)),
+    ) {
+        Text(
+            card.label,
+            color = c,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun LootDeckTab(
+    tracker: ScenarioTrackerState,
+    onDrawLoot: () -> Unit,
+    onResetLoot: () -> Unit,
+    onHelp: () -> Unit,
+) {
+    val loot = tracker.lootDeck
+    val summary = remember(loot.drawnPile) {
+        loot.drawnPile.groupBy { it.kind }.mapValues { (_, list) -> list.sumOf { it.amount } }
+    }
+    LazyColumn(
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column {
+                            Text("Scenario #${tracker.scenarioIndex} Loot Deck", style = MaterialTheme.typography.titleMedium)
+                            Text("${loot.drawPile.size} cards remaining • ${loot.drawnPile.size} drawn", fontSize = 12.sp, color = FrostColors.TextSecondary)
+                        }
+                        IconButton(onClick = onHelp) {
+                            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = "Loot rules", tint = FrostColors.IceCyan)
+                        }
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+
+                    val topDrawn = loot.drawnPile.firstOrNull()
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = FrostColors.DeepNight,
+                        border = BorderStroke(1.5.dp, FrostColors.HearthGold.copy(alpha = 0.6f)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            if (topDrawn == null) {
+                                Text("No loot drawn yet", color = FrostColors.TextMuted)
+                            } else {
+                                Text("LAST LOOT CARD", fontSize = 10.sp, color = FrostColors.TextMuted)
+                                Spacer(Modifier.height(4.dp))
+                                Text(topDrawn.label, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = FrostColors.HearthGold)
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = onDrawLoot,
+                            enabled = loot.drawPile.isNotEmpty(),
+                            modifier = Modifier.weight(1.3f),
+                        ) {
+                            Icon(Icons.Default.CardGiftcard, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Draw Loot Card")
+                        }
+                        OutlinedButton(onClick = onResetLoot, modifier = Modifier.weight(0.9f)) {
+                            Text("Reset")
+                        }
+                    }
+                }
+            }
+        }
+
+        if (summary.isNotEmpty()) {
+            item {
+                Text("DRAWN THIS SCENARIO", style = MaterialTheme.typography.labelMedium, color = FrostColors.TextMuted)
+            }
+            item {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = FrostColors.ElevatedCard,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        summary.forEach { (kind, amt) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(kind.replace("_", " ").replaceFirstChar { it.uppercase() }, color = FrostColors.TextPrimary)
+                                Text(
+                                    if (kind == "money") "${amt}g" else "×$amt",
+                                    fontWeight = FontWeight.Bold,
+                                    color = FrostColors.HearthGold,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventsDeckTab(
+    campaign: CampaignState,
+    onDrawEvent: (String) -> Unit,
+    onResolveEvent: (String, Boolean) -> Unit,
+) {
+    val orderedKeys = listOf("summerRoad", "winterRoad", "summerOutpost", "winterOutpost", "boat")
+    LazyColumn(
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item {
+            Text(
+                "Current Season: ${campaign.season.name} (Week ${campaign.weekInSeason}/10, Year ${campaign.year}). Card numbers are tracked spoiler-free.",
+                fontSize = 12.sp,
+                color = FrostColors.IceCyan,
+            )
+        }
+        items(orderedKeys) { key ->
+            val deck = campaign.eventDecks[key] ?: return@items
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column {
+                            Text(deck.title, style = MaterialTheme.typography.titleMedium)
+                            Text("${deck.available.size} in deck • ${deck.removed.size} removed", fontSize = 11.sp, color = FrostColors.TextMuted)
+                        }
+                        if (deck.currentCard == null) {
+                            Button(
+                                onClick = { onDrawEvent(key) },
+                                enabled = deck.available.isNotEmpty(),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                            ) { Text("Draw") }
+                        }
+                    }
+
+                    if (deck.currentCard != null) {
+                        Spacer(Modifier.height(10.dp))
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = FrostColors.DeepNight,
+                            border = BorderStroke(1.dp, FrostColors.HearthGold),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("DRAWN EVENT CARD", fontSize = 10.sp, color = FrostColors.TextMuted)
+                                Text(deck.currentCard, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = FrostColors.HearthGold)
+                                Spacer(Modifier.height(8.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(onClick = { onResolveEvent(key, false) }) {
+                                        Text("Return to Bottom", fontSize = 12.sp)
+                                    }
+                                    Button(onClick = { onResolveEvent(key, true) }) {
+                                        Text("Remove", fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BattleGoalsTab(
+    tracker: ScenarioTrackerState,
+    battleGoals: List<BattleGoalDef>,
+    onDeal: () -> Unit,
+    onAssign: (String, String) -> Unit,
+) {
+    var targetHeroId by remember(tracker.heroes) { mutableStateOf(tracker.heroes.firstOrNull()?.id ?: "") }
+    val dealt = remember(tracker.dealtBattleGoalIds, battleGoals) {
+        tracker.dealtBattleGoalIds.mapNotNull { id -> battleGoals.find { it.id == id } }
+    }
+
+    LazyColumn(
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("Battle Goal Dealer", style = MaterialTheme.typography.titleMedium)
+                    Text("Deal 2 Frosthaven Battle Goals and secretly assign 1 to a hero.", fontSize = 12.sp, color = FrostColors.TextSecondary)
+                    Spacer(Modifier.height(10.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(tracker.heroes, key = { it.id }) { hero ->
+                            FilterChip(
+                                selected = targetHeroId == hero.id,
+                                onClick = { targetHeroId = hero.id },
+                                label = { Text(hero.name) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Button(onClick = onDeal, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Casino, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Deal 2 Battle Goals")
+                    }
+                }
+            }
+        }
+
+        items(dealt, key = { it.id }) { bg ->
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.ElevatedCard,
+                border = BorderStroke(1.dp, FrostColors.HearthGold.copy(alpha = 0.7f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = targetHeroId.isNotBlank()) { onAssign(targetHeroId, bg.id) },
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(bg.name, style = MaterialTheme.typography.titleMedium, color = FrostColors.HearthGold)
+                        Text("${"✓".repeat(bg.checks)} (${bg.checks})", fontWeight = FontWeight.Bold, color = FrostColors.PineGreen)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(bg.description, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextPrimary)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Tap card to keep for selected hero", fontSize = 11.sp, color = FrostColors.IceCyan)
+                }
+            }
+        }
+    }
+}

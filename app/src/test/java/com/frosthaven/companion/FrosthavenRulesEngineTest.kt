@@ -1,0 +1,151 @@
+package com.frosthaven.companion
+
+import com.frosthaven.companion.data.FrosthavenRulesEngine
+import com.frosthaven.companion.model.*
+import org.junit.Assert.*
+import org.junit.Test
+import kotlin.random.Random
+
+class FrosthavenRulesEngineTest {
+
+    @Test
+    fun scenarioLevelCalculationMatchesFrosthavenRules() {
+        assertEquals(1, FrosthavenRulesEngine.recommendedScenarioLevel(listOf(1, 1)))
+        assertEquals(1, FrosthavenRulesEngine.recommendedScenarioLevel(listOf(2, 2)))
+        assertEquals(2, FrosthavenRulesEngine.recommendedScenarioLevel(listOf(2, 2, 3)))
+        assertEquals(4, FrosthavenRulesEngine.recommendedScenarioLevel(listOf(7, 8)))
+        assertEquals(5, FrosthavenRulesEngine.recommendedScenarioLevel(listOf(9, 9)))
+    }
+
+    @Test
+    fun scenarioScalingTableValuesAreAccurate() {
+        assertEquals(2, FrosthavenRulesEngine.goldPerCoin(0))
+        assertEquals(3, FrosthavenRulesEngine.goldPerCoin(2))
+        assertEquals(6, FrosthavenRulesEngine.goldPerCoin(7))
+        assertEquals(3, FrosthavenRulesEngine.trapDamage(1))
+        assertEquals(9, FrosthavenRulesEngine.trapDamage(7))
+        assertEquals(2, FrosthavenRulesEngine.hazardousDamage(1))
+        assertEquals(5, FrosthavenRulesEngine.hazardousDamage(7))
+        assertEquals(6, FrosthavenRulesEngine.bonusXp(1))
+        assertEquals(18, FrosthavenRulesEngine.bonusXp(7))
+    }
+
+    @Test
+    fun moraleAndProsperityTablesWorkCorrectly() {
+        assertEquals(-10, FrosthavenRulesEngine.moraleDefenseModifier(1))
+        assertEquals(-5, FrosthavenRulesEngine.moraleDefenseModifier(4))
+        assertEquals(0, FrosthavenRulesEngine.moraleDefenseModifier(5))
+        assertEquals(5, FrosthavenRulesEngine.moraleDefenseModifier(9))
+        assertEquals(20, FrosthavenRulesEngine.moraleDefenseModifier(18))
+
+        assertEquals(1, FrosthavenRulesEngine.prosperityLevel(0))
+        assertEquals(2, FrosthavenRulesEngine.prosperityLevel(5))
+        assertEquals(3, FrosthavenRulesEngine.prosperityLevel(11))
+        assertEquals(9, FrosthavenRulesEngine.prosperityLevel(70))
+    }
+
+    @Test
+    fun elementsAgeCorrectlyAndConditionsExpireProperly() {
+        val aged = FrosthavenRulesEngine.ageElements(
+            mapOf(
+                "fire" to ElementState.STRONG,
+                "ice" to ElementState.WANING,
+                "air" to ElementState.INERT,
+            ),
+        )
+        assertEquals(ElementState.WANING, aged["fire"])
+        assertEquals(ElementState.INERT, aged["ice"])
+        assertEquals(ElementState.INERT, aged["air"])
+
+        val remaining = FrosthavenRulesEngine.expireRoundConditions(
+            listOf("stun", "poison", "wound", "muddle", "brittle", "ward", "regenerate", "bane"),
+        )
+        assertEquals(listOf("poison", "wound", "brittle", "ward", "regenerate"), remaining)
+    }
+
+    @Test
+    fun monsterAbilityLineFormatsNormalAndEliteStats() {
+        val stat = MonsterStatEntry(hp = "10", move = 3, attack = 3, range = 3)
+        val moveLine = MonsterAbilityLine("move", mod = -1, isRelative = true, text = "Move -1")
+        val atkLine = MonsterAbilityLine("attack", mod = 1, isRelative = true, text = "Attack +1", subLines = listOf("Poison"))
+
+        assertEquals("Move 2", FrosthavenRulesEngine.formatAbilityLineForStat(moveLine, stat))
+        assertEquals("Attack 4 (Range 3) — Poison", FrosthavenRulesEngine.formatAbilityLineForStat(atkLine, stat))
+    }
+
+    @Test
+    fun bossHpFormulaEvaluatesByPartySize() {
+        val boss = MonsterStatEntry(hp = "10xC+2")
+        assertEquals(22, boss.evaluateHp(2))
+        assertEquals(42, boss.evaluateHp(4))
+    }
+
+    @Test
+    fun attackModifierDeckDrawsAndRemovesBlessCurse() {
+        val rng = Random(42)
+        var deck = FrosthavenRulesEngine.createStandardModifierDeck("monsters", "Monsters", rng)
+        assertEquals(20, deck.drawPile.size)
+
+        deck = FrosthavenRulesEngine.addSpecialModifier(deck, ModifierType.BLESS, rng)
+        deck = FrosthavenRulesEngine.addSpecialModifier(deck, ModifierType.CURSE, rng)
+        assertEquals(22, deck.drawPile.size)
+        assertEquals(1, deck.blessCount)
+        assertEquals(1, deck.curseCount)
+
+        // Draw with Advantage draws 2 cards
+        val afterAdv = FrosthavenRulesEngine.drawModifier(deck, "Advantage", rng)
+        assertEquals(2, afterAdv.lastDraw.size)
+
+        // Exhaust entire deck and verify Bless/Curse are removed instead of discarded
+        var cur = deck
+        repeat(22) {
+            cur = FrosthavenRulesEngine.drawModifier(cur, "Normal", rng)
+        }
+        assertEquals(0, cur.drawPile.size)
+        assertEquals(20, cur.discardPile.size)
+    }
+
+    @Test
+    fun lootDeckBuildsExactScenarioComposition() {
+        val loot = FrosthavenRulesEngine.buildLootDeck(
+            mapOf("money" to 6, "lumber" to 4, "rockroot" to 2),
+            scenarioLevel = 2,
+            rng = Random(7),
+        )
+        assertEquals(12, loot.drawPile.size)
+        assertEquals(6, loot.drawPile.count { it.kind == "money" && it.amount == 3 })
+        assertEquals(4, loot.drawPile.count { it.kind == "lumber" })
+        assertEquals(2, loot.drawPile.count { it.kind == "rockroot" })
+    }
+
+    @Test
+    fun allBundledFrosthavenAssetsDeserializeCleanly() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val assetsDir = java.io.File("src/main/assets/frosthaven")
+        assertTrue("Assets directory must exist", assetsDir.exists())
+
+        val characters = json.decodeFromString<List<CharacterClassDef>>(java.io.File(assetsDir, "characters.json").readText())
+        val monsters = json.decodeFromString<List<MonsterDef>>(java.io.File(assetsDir, "monsters.json").readText())
+        val decks = json.decodeFromString<Map<String, List<MonsterAbilityCard>>>(java.io.File(assetsDir, "monster_decks.json").readText())
+        val scenarios = json.decodeFromString<List<ScenarioDef>>(java.io.File(assetsDir, "scenarios.json").readText())
+        val buildings = json.decodeFromString<List<BuildingDef>>(java.io.File(assetsDir, "buildings.json").readText())
+        val goals = json.decodeFromString<List<BattleGoalDef>>(java.io.File(assetsDir, "battle_goals.json").readText())
+        val items = json.decodeFromString<List<ItemDef>>(java.io.File(assetsDir, "items.json").readText())
+        val events = json.decodeFromString<EventDeckTemplates>(java.io.File(assetsDir, "events.json").readText())
+        val rules = json.decodeFromString<RulesGuideData>(java.io.File(assetsDir, "rules_guide.json").readText())
+
+        assertEquals(17, characters.size)
+        assertEquals(6, characters.count { it.starting })
+        assertTrue(monsters.size >= 100)
+        assertTrue(decks.size >= 50)
+        assertTrue(scenarios.size >= 130)
+        assertEquals(30, buildings.size)
+        assertEquals(60, goals.size)
+        assertTrue(items.size >= 200)
+        assertEquals(20, events.summerRoad.size)
+        assertEquals(15, rules.conditions.size)
+        assertEquals(6, rules.elements.size)
+        assertEquals(7, rules.cheatSheets.size)
+        assertEquals(9, rules.chapters.size)
+    }
+}

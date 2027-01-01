@@ -1,0 +1,742 @@
+package com.frosthaven.companion.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.frosthaven.companion.data.FrosthavenRulesEngine
+import com.frosthaven.companion.model.*
+import com.frosthaven.companion.ui.components.StatStepper
+import com.frosthaven.companion.ui.theme.FrostColors
+import com.frosthaven.companion.viewmodel.FrosthavenViewModel
+
+@Composable
+fun CampaignScreen(
+    viewModel: FrosthavenViewModel,
+    onPlayScenarioInTracker: () -> Unit,
+) {
+    val appState by viewModel.state.collectAsState()
+    val campaign = appState.campaign
+    val catalog = viewModel.catalog
+
+    var selectedTab by remember { mutableIntStateOf(0) }
+    val tabs = listOf("Outpost", "Party", "Buildings", "Scenarios")
+
+    var showCreateHeroDialog by remember { mutableStateOf(false) }
+    var editingCharacter by remember { mutableStateOf<CampaignCharacter?>(null) }
+    var showBackupDialog by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FrostColors.DeepNight),
+    ) {
+        TabRow(
+            selectedTabIndex = selectedTab,
+            containerColor = FrostColors.SlateSurface,
+            contentColor = FrostColors.HearthGold,
+        ) {
+            tabs.forEachIndexed { idx, title ->
+                Tab(
+                    selected = selectedTab == idx,
+                    onClick = { selectedTab = idx },
+                    text = { Text(title, fontWeight = FontWeight.SemiBold, fontSize = 13.sp) },
+                )
+            }
+        }
+
+        when (selectedTab) {
+            0 -> OutpostOverviewTab(
+                campaign = campaign,
+                onAdvanceWeek = { viewModel.advanceWeek(it) },
+                onAdjustStat = { s, d -> viewModel.adjustOutpostStat(s, d) },
+                onAdjustSupply = { k, d -> viewModel.adjustOutpostSupply(k, d) },
+                onToggleSpoilers = { viewModel.toggleSpoilers() },
+                onOpenBackup = { showBackupDialog = true },
+                onHelp = { viewModel.openHelp(it) },
+            )
+            1 -> PartyCharactersTab(
+                campaign = campaign,
+                catalog = catalog,
+                onAddHero = { showCreateHeroDialog = true },
+                onEditHero = { editingCharacter = it },
+                onSyncToTracker = {
+                    viewModel.syncCampaignPartyToTracker()
+                    onPlayScenarioInTracker()
+                },
+            )
+            2 -> BuildingsTab(
+                campaign = campaign,
+                buildings = catalog.buildings,
+                onUpdateBuilding = { slug, delta, wreck, unlock ->
+                    viewModel.updateBuilding(slug, delta, wreck, unlock)
+                },
+            )
+            3 -> ScenariosLogTab(
+                campaign = campaign,
+                scenarios = catalog.scenarios,
+                onPlay = { idx ->
+                    viewModel.loadScenario(idx)
+                    onPlayScenarioInTracker()
+                },
+                onToggleStatus = { idx, completed -> viewModel.toggleScenarioStatus(idx, completed) },
+            )
+        }
+    }
+
+    if (showCreateHeroDialog) {
+        CreateCharacterDialog(
+            classes = catalog.characters,
+            showSpoilers = campaign.showSpoilers,
+            onCreate = { name, classId, level ->
+                viewModel.addCampaignCharacter(name, classId, level)
+                showCreateHeroDialog = false
+            },
+            onDismiss = { showCreateHeroDialog = false },
+        )
+    }
+
+    editingCharacter?.let { ch ->
+        val fresh = campaign.characters.find { it.id == ch.id } ?: ch
+        CharacterDetailDialog(
+            character = fresh,
+            classDef = catalog.charactersById[fresh.classId],
+            allItems = catalog.items,
+            showSpoilers = campaign.showSpoilers,
+            onUpdate = { transform -> viewModel.updateCharacter(fresh.id, transform) },
+            onRetire = {
+                viewModel.retireCharacter(fresh.id)
+                editingCharacter = null
+            },
+            onDismiss = { editingCharacter = null },
+        )
+    }
+
+    if (showBackupDialog) {
+        BackupRestoreDialog(
+            exportJson = viewModel.exportCampaignJson(),
+            onImport = { raw ->
+                if (viewModel.importCampaignJson(raw)) showBackupDialog = false
+            },
+            onDismiss = { showBackupDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun OutpostOverviewTab(
+    campaign: CampaignState,
+    onAdvanceWeek: (Int) -> Unit,
+    onAdjustStat: (String, Int) -> Unit,
+    onAdjustSupply: (String, Int) -> Unit,
+    onToggleSpoilers: () -> Unit,
+    onOpenBackup: () -> Unit,
+    onHelp: (String) -> Unit,
+) {
+    val prosperityLvl = FrosthavenRulesEngine.prosperityLevel(campaign.prosperityChecks)
+    val moraleMod = FrosthavenRulesEngine.moraleDefenseModifier(campaign.morale)
+    val seasonColor = if (campaign.season == Season.SUMMER) FrostColors.HearthGold else FrostColors.IceCyan
+
+    LazyColumn(
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Calendar & Season Banner
+        item {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.2.dp, seasonColor.copy(alpha = 0.65f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column {
+                            Text(campaign.campaignName, style = MaterialTheme.typography.headlineSmall)
+                            Text(
+                                "${campaign.season.name} • Week ${campaign.weekInSeason} of 10 • Year ${campaign.year}",
+                                fontWeight = FontWeight.SemiBold,
+                                color = seasonColor,
+                                fontSize = 13.sp,
+                            )
+                        }
+                        Row {
+                            IconButton(onClick = { onAdvanceWeek(-1) }) {
+                                Icon(Icons.Default.ChevronLeft, contentDescription = "Previous week")
+                            }
+                            IconButton(onClick = { onAdvanceWeek(1) }) {
+                                Icon(Icons.Default.ChevronRight, contentDescription = "Next week")
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { onHelp("outpost-phase") },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Outpost Phase Guide", fontSize = 12.sp)
+                        }
+                        OutlinedButton(
+                            onClick = onOpenBackup,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        ) {
+                            Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Backup JSON", fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Core Outpost Stats Grid
+        item {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("OUTPOST STATS", style = MaterialTheme.typography.labelMedium, color = FrostColors.TextMuted)
+                        Text(
+                            "Prosperity Lv $prosperityLvl • Morale Def ${if (moraleMod >= 0) "+$moraleMod" else "$moraleMod"}",
+                            fontSize = 11.sp,
+                            color = FrostColors.HearthGold,
+                            modifier = Modifier.clickable { onHelp("ch-outpost") },
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatStepper("PROSP ✓", campaign.prosperityChecks, accentColor = FrostColors.HearthGold, onDecrement = { onAdjustStat("prosperity", -1) }, onIncrement = { onAdjustStat("prosperity", 1) }, modifier = Modifier.weight(1f))
+                        StatStepper("MORALE", campaign.morale, 20, accentColor = FrostColors.PineGreen, onDecrement = { onAdjustStat("morale", -1) }, onIncrement = { onAdjustStat("morale", 1) }, modifier = Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatStepper("DEFENSE", campaign.wallDefense, accentColor = FrostColors.IceCyan, onDecrement = { onAdjustStat("defense", -1) }, onIncrement = { onAdjustStat("defense", 1) }, modifier = Modifier.weight(1f))
+                        StatStepper("INSPIR", campaign.inspiration, accentColor = FrostColors.ArcanePurple, onDecrement = { onAdjustStat("inspiration", -1) }, onIncrement = { onAdjustStat("inspiration", 1) }, modifier = Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatStepper("SOLDIERS", campaign.soldiers, accentColor = FrostColors.TextPrimary, onDecrement = { onAdjustStat("soldiers", -1) }, onIncrement = { onAdjustStat("soldiers", 1) }, modifier = Modifier.weight(1f))
+                        StatStepper("GUARD ✓", campaign.guardPerks, accentColor = FrostColors.HearthGold, onDecrement = { onAdjustStat("guardPerks", -1) }, onIncrement = { onAdjustStat("guardPerks", 1) }, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+
+        // Frosthaven Shared Supply (Materials + 6 Herbs)
+        item {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("FROSTHAVEN SUPPLY", style = MaterialTheme.typography.labelMedium, color = FrostColors.TextMuted)
+                    val supply = campaign.outpostSupply
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StatStepper("LUMBER", supply.lumber, accentColor = FrostColors.HearthGold, onDecrement = { onAdjustSupply("lumber", -1) }, onIncrement = { onAdjustSupply("lumber", 1) }, modifier = Modifier.weight(1f))
+                        StatStepper("METAL", supply.metal, accentColor = FrostColors.Air, onDecrement = { onAdjustSupply("metal", -1) }, onIncrement = { onAdjustSupply("metal", 1) }, modifier = Modifier.weight(1f))
+                        StatStepper("HIDE", supply.hide, accentColor = FrostColors.Fire, onDecrement = { onAdjustSupply("hide", -1) }, onIncrement = { onAdjustSupply("hide", 1) }, modifier = Modifier.weight(1f))
+                    }
+                    Text("HERBS", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StatStepper("ARROW", supply.arrowvine, accentColor = FrostColors.PineGreen, onDecrement = { onAdjustSupply("arrowvine", -1) }, onIncrement = { onAdjustSupply("arrowvine", 1) }, modifier = Modifier.weight(1f))
+                        StatStepper("AXENUT", supply.axenut, accentColor = FrostColors.Earth, onDecrement = { onAdjustSupply("axenut", -1) }, onIncrement = { onAdjustSupply("axenut", 1) }, modifier = Modifier.weight(1f))
+                        StatStepper("CORPSE", supply.corpsecap, accentColor = FrostColors.ArcanePurple, onDecrement = { onAdjustSupply("corpsecap", -1) }, onIncrement = { onAdjustSupply("corpsecap", 1) }, modifier = Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StatStepper("FLAME", supply.flamefruit, accentColor = FrostColors.EmberRed, onDecrement = { onAdjustSupply("flamefruit", -1) }, onIncrement = { onAdjustSupply("flamefruit", 1) }, modifier = Modifier.weight(1f))
+                        StatStepper("ROCK", supply.rockroot, accentColor = FrostColors.HearthGold, onDecrement = { onAdjustSupply("rockroot", -1) }, onIncrement = { onAdjustSupply("rockroot", 1) }, modifier = Modifier.weight(1f))
+                        StatStepper("SNOW", supply.snowthistle, accentColor = FrostColors.IceCyan, onDecrement = { onAdjustSupply("snowthistle", -1) }, onIncrement = { onAdjustSupply("snowthistle", 1) }, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+
+        // Spoiler Visibility Toggle
+        item {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Show Locked / Spoiler Content", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text("Reveal locked class names, locked buildings, and unplayed scenarios", fontSize = 11.sp, color = FrostColors.TextMuted)
+                    }
+                    Switch(checked = campaign.showSpoilers, onCheckedChange = { onToggleSpoilers() })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PartyCharactersTab(
+    campaign: CampaignState,
+    catalog: FrosthavenCatalog,
+    onAddHero: () -> Unit,
+    onEditHero: (CampaignCharacter) -> Unit,
+    onSyncToTracker: () -> Unit,
+) {
+    val active = campaign.characters.filter { !it.retired }
+    val retired = campaign.characters.filter { it.retired }
+
+    LazyColumn(
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onAddHero, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("New Character")
+                }
+                OutlinedButton(onClick = onSyncToTracker, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Load in Tracker")
+                }
+            }
+        }
+
+        item { Text("ACTIVE PARTY (${active.size})", style = MaterialTheme.typography.labelMedium, color = FrostColors.IceCyan) }
+
+        items(active, key = { it.id }) { ch ->
+            val def = catalog.charactersById[ch.classId]
+            val accent = FrostColors.parseHex(def?.colorHex ?: "#56CCF2")
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.ElevatedCard,
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onEditHero(ch) },
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column {
+                            Text(ch.name, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "${def?.displayName(campaign.showSpoilers) ?: ch.classId} • Lv ${ch.level} • Max HP ${def?.maxHpForLevel(ch.level) ?: 10}",
+                                fontSize = 12.sp,
+                                color = accent,
+                            )
+                        }
+                        Text("Edit ▸", fontSize = 12.sp, color = FrostColors.IceCyan)
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "XP ${ch.xp}/${FrosthavenRulesEngine.xpForNextLevel(ch.level)} • ${ch.gold}g • ${ch.checkmarks}✓ • ${ch.unlockedPerkIds.size} Perks • ${ch.ownedItemIds.size} Items",
+                        fontSize = 12.sp,
+                        color = FrostColors.TextSecondary,
+                    )
+                }
+            }
+        }
+
+        if (retired.isNotEmpty()) {
+            item { Text("RETIRED LINEAGE (${retired.size})", style = MaterialTheme.typography.labelMedium, color = FrostColors.HearthGold) }
+            items(retired, key = { "ret_${it.id}" }) { ch ->
+                val def = catalog.charactersById[ch.classId]
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = FrostColors.SlateSurface,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text("${ch.name} (${def?.displayName(campaign.showSpoilers) ?: ch.classId})", color = FrostColors.TextSecondary)
+                        Text("Lv ${ch.level}", color = FrostColors.HearthGold, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BuildingsTab(
+    campaign: CampaignState,
+    buildings: List<BuildingDef>,
+    onUpdateBuilding: (String, Int, Boolean, Boolean) -> Unit,
+) {
+    val visible = remember(buildings, campaign.buildings, campaign.showSpoilers) {
+        buildings.filter { b ->
+            val st = campaign.buildings[b.slug]
+            campaign.showSpoilers || b.startingBuilt || b.startingAvailable || (st?.unlocked == true) || ((st?.level ?: 0) > 0)
+        }
+    }
+    LazyColumn(
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(visible, key = { it.slug }) { b ->
+            val st = campaign.buildings[b.slug] ?: OutpostBuildingState(b.slug)
+            val nextCost = b.levelCosts.getOrNull(st.level)
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, if (st.wrecked) FrostColors.EmberRed else FrostColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("#${b.id} ${b.name}", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                if (st.wrecked) "WRECKED (Level ${st.level}/${b.maxLevel})"
+                                else if (st.level == 0) "Unbuilt (Max Lv ${b.maxLevel})"
+                                else "Built — Level ${st.level}/${b.maxLevel}",
+                                fontSize = 11.sp,
+                                color = if (st.wrecked) FrostColors.EmberRed else FrostColors.HearthGold,
+                            )
+                            if (nextCost != null && st.level < b.maxLevel) {
+                                Text("Next Cost: $nextCost", fontSize = 11.sp, color = FrostColors.TextMuted)
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { onUpdateBuilding(b.slug, -1, false, false) }, modifier = Modifier.size(30.dp)) {
+                                Icon(Icons.Default.Remove, contentDescription = "Downgrade", modifier = Modifier.size(16.dp))
+                            }
+                            Text("Lv ${st.level}", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            IconButton(onClick = { onUpdateBuilding(b.slug, 1, false, true) }, modifier = Modifier.size(30.dp)) {
+                                Icon(Icons.Default.Add, contentDescription = "Upgrade", modifier = Modifier.size(16.dp))
+                            }
+                            TextButton(
+                                onClick = { onUpdateBuilding(b.slug, 0, true, false) },
+                                contentPadding = PaddingValues(horizontal = 6.dp),
+                            ) {
+                                Text(if (st.wrecked) "Repair" else "Wreck", fontSize = 11.sp, color = if (st.wrecked) FrostColors.PineGreen else FrostColors.EmberRed)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScenariosLogTab(
+    campaign: CampaignState,
+    scenarios: List<ScenarioDef>,
+    onPlay: (String) -> Unit,
+    onToggleStatus: (String, Boolean) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val filtered = remember(query, scenarios, campaign.unlockedScenarios, campaign.showSpoilers) {
+        scenarios.filter { sc ->
+            val visible = campaign.showSpoilers || sc.initial || sc.index in campaign.unlockedScenarios || query.isNotBlank()
+            val matches = query.isBlank() || sc.index.contains(query, true) || sc.name.contains(query, true)
+            visible && matches
+        }
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text("Search Frosthaven scenarios (# or name)...") },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+        )
+        LazyColumn(
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(filtered.take(80), key = { it.index }) { sc ->
+                val isDone = sc.index in campaign.completedScenarios
+                val isUnlocked = sc.index in campaign.unlockedScenarios || sc.initial
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = FrostColors.SlateSurface,
+                    border = BorderStroke(1.dp, if (isDone) FrostColors.PineGreen.copy(alpha = 0.6f) else FrostColors.CardBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("#${sc.index} — ${sc.name}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text(
+                                when {
+                                    isDone -> "Completed • Unlocks: ${sc.unlocks.joinToString(", ").ifBlank { "None" }}"
+                                    isUnlocked -> "Unlocked • Complexity ${sc.complexity}"
+                                    else -> "Locked"
+                                },
+                                fontSize = 11.sp,
+                                color = if (isDone) FrostColors.PineGreen else FrostColors.TextMuted,
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            IconButton(onClick = { onToggleStatus(sc.index, true) }) {
+                                Icon(
+                                    if (isDone) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                                    contentDescription = "Toggle completed",
+                                    tint = if (isDone) FrostColors.PineGreen else FrostColors.TextMuted,
+                                )
+                            }
+                            FilledTonalButton(
+                                onClick = { onPlay(sc.index) },
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            ) {
+                                Text("Play", fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CreateCharacterDialog(
+    classes: List<CharacterClassDef>,
+    showSpoilers: Boolean,
+    onCreate: (String, String, Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val available = remember(classes, showSpoilers) {
+        if (showSpoilers) classes else classes.filter { it.starting }
+    }
+    var name by remember { mutableStateOf("") }
+    var selectedClassId by remember { mutableStateOf(available.firstOrNull()?.id ?: "banner-spear") }
+    var level by remember { mutableIntStateOf(1) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = FrostColors.SlateSurface,
+        title = { Text("Create Frosthaven Character") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Character Name") },
+                    singleLine = true,
+                )
+                StatStepper("START LV", level, 9, onDecrement = { level = (level - 1).coerceAtLeast(1) }, onIncrement = { level = (level + 1).coerceAtMost(9) })
+                Text("Select Class", style = MaterialTheme.typography.labelMedium, color = FrostColors.TextMuted)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(available, key = { it.id }) { cls ->
+                        FilterChip(
+                            selected = selectedClassId == cls.id,
+                            onClick = { selectedClassId = cls.id },
+                            label = { Text(cls.displayName(showSpoilers), fontSize = 12.sp) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onCreate(name, selectedClassId, level) }) { Text("Create") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun CharacterDetailDialog(
+    character: CampaignCharacter,
+    classDef: CharacterClassDef?,
+    allItems: List<ItemDef>,
+    showSpoilers: Boolean,
+    onUpdate: ((CampaignCharacter) -> CampaignCharacter) -> Unit,
+    onRetire: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var pqNote by remember(character.personalQuestNote) { mutableStateOf(character.personalQuestNote) }
+    var showItemsPicker by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = FrostColors.SlateSurface,
+        title = { Text("${character.name} (${classDef?.displayName(showSpoilers) ?: character.classId})") },
+        text = {
+            LazyColumn(
+                modifier = Modifier.heightIn(max = 440.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StatStepper("LEVEL", character.level, 9, onDecrement = { onUpdate { it.copy(level = (it.level - 1).coerceAtLeast(1)) } }, onIncrement = { onUpdate { it.copy(level = (it.level + 1).coerceAtMost(9)) } }, modifier = Modifier.weight(1f))
+                        StatStepper("XP", character.xp, onDecrement = { onUpdate { it.copy(xp = (it.xp - 5).coerceAtLeast(0)) } }, onIncrement = { onUpdate { it.copy(xp = it.xp + 5) } }, modifier = Modifier.weight(1f))
+                    }
+                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StatStepper("GOLD", character.gold, accentColor = FrostColors.HearthGold, onDecrement = { onUpdate { it.copy(gold = (it.gold - 5).coerceAtLeast(0)) } }, onIncrement = { onUpdate { it.copy(gold = it.gold + 5) } }, modifier = Modifier.weight(1f))
+                        StatStepper("CHECKS", character.checkmarks, 18, accentColor = FrostColors.PineGreen, onDecrement = { onUpdate { it.copy(checkmarks = (it.checkmarks - 1).coerceAtLeast(0)) } }, onIncrement = { onUpdate { it.copy(checkmarks = (it.checkmarks + 1).coerceAtMost(18)) } }, modifier = Modifier.weight(1f))
+                    }
+                }
+                item {
+                    OutlinedTextField(
+                        value = pqNote,
+                        onValueChange = {
+                            pqNote = it
+                            onUpdate { c -> c.copy(personalQuestNote = it) }
+                        },
+                        label = { Text("Personal Quest # & Progress Note") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Equipped Items (${character.ownedItemIds.size})", style = MaterialTheme.typography.labelMedium, color = FrostColors.IceCyan)
+                        TextButton(onClick = { showItemsPicker = !showItemsPicker }) {
+                            Text(if (showItemsPicker) "Hide Catalog" else "+ Add/Edit Items", fontSize = 12.sp)
+                        }
+                    }
+                }
+                if (showItemsPicker) {
+                    val catalogItems = allItems.filter { showSpoilers || it.starting }.take(40)
+                    items(catalogItems, key = { "it_${it.id}" }) { item ->
+                        val owned = item.id in character.ownedItemIds
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onUpdate { c ->
+                                        val next = if (owned) c.ownedItemIds - item.id else c.ownedItemIds + item.id
+                                        c.copy(ownedItemIds = next)
+                                    }
+                                }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = owned, onCheckedChange = null)
+                            Spacer(Modifier.width(6.dp))
+                            Column {
+                                Text("#${item.id} ${item.name} (${item.slot})", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("${item.cost} • ${item.description}", fontSize = 11.sp, color = FrostColors.TextMuted, maxLines = 2)
+                            }
+                        }
+                    }
+                }
+                if (classDef != null && classDef.perks.isNotEmpty()) {
+                    item {
+                        Text("Class Perks (${character.unlockedPerkIds.size}/${classDef.perks.size})", style = MaterialTheme.typography.labelMedium, color = FrostColors.HearthGold)
+                    }
+                    items(classDef.perks, key = { it.id }) { perk ->
+                        val checked = perk.id in character.unlockedPerkIds
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onUpdate { c ->
+                                        val next = if (checked) c.unlockedPerkIds - perk.id else c.unlockedPerkIds + perk.id
+                                        c.copy(unlockedPerkIds = next)
+                                    }
+                                }
+                                .padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = checked, onCheckedChange = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text(perk.description, fontSize = 12.sp, color = FrostColors.TextPrimary)
+                        }
+                    }
+                }
+                item {
+                    OutlinedButton(
+                        onClick = onRetire,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = FrostColors.EmberRed),
+                    ) {
+                        Text("Retire Character (+2 Prosperity)")
+                    }
+                }
+            }
+        },
+        confirmButton = { Button(onClick = onDismiss) { Text("Done") } },
+    )
+}
+
+@Composable
+private fun BackupRestoreDialog(
+    exportJson: String,
+    onImport: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val clipboard = LocalClipboardManager.current
+    var pasteInput by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = FrostColors.SlateSurface,
+        title = { Text("Campaign Backup & Restore") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = { clipboard.setText(AnnotatedString(exportJson)) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Copy Full Campaign JSON to Clipboard") }
+                OutlinedTextField(
+                    value = pasteInput,
+                    onValueChange = { pasteInput = it },
+                    label = { Text("Paste JSON Backup to Restore") },
+                    maxLines = 5,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onImport(pasteInput) }, enabled = pasteInput.isNotBlank()) { Text("Restore") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}

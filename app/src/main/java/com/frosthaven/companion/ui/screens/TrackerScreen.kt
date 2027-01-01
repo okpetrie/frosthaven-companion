@@ -1,0 +1,1119 @@
+package com.frosthaven.companion.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.frosthaven.companion.data.FrosthavenRulesEngine
+import com.frosthaven.companion.model.*
+import com.frosthaven.companion.ui.components.ConditionChipWithHelp
+import com.frosthaven.companion.ui.components.ElementInfusionBar
+import com.frosthaven.companion.ui.components.StatStepper
+import com.frosthaven.companion.ui.theme.FrostColors
+import com.frosthaven.companion.viewmodel.FrosthavenViewModel
+
+private sealed class TurnItem(val initiative: Int, val sortPriority: Int) {
+    class HeroTurn(val hero: ActiveHeroState) : TurnItem(hero.initiative ?: 999, 0)
+    class MonsterTurn(val group: ActiveMonsterGroup, val card: MonsterAbilityCard?) : TurnItem(card?.initiative ?: 998, 1)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TrackerScreen(
+    viewModel: FrosthavenViewModel,
+    onJumpToDecks: () -> Unit,
+) {
+    val appState by viewModel.state.collectAsState()
+    val canUndo by viewModel.canUndo.collectAsState()
+    val tracker = appState.tracker
+    val catalog = viewModel.catalog
+
+    var showScenarioPicker by remember { mutableStateOf(false) }
+    var showAddMonsterDialog by remember { mutableStateOf(false) }
+    var initiativeHero by remember { mutableStateOf<ActiveHeroState?>(null) }
+    var conditionTargetHero by remember { mutableStateOf<ActiveHeroState?>(null) }
+    var conditionTargetStandee by remember { mutableStateOf<Pair<String, MonsterStandeeState>?>(null) }
+    var addSummonHero by remember { mutableStateOf<ActiveHeroState?>(null) }
+    var showCompleteConfirm by remember { mutableStateOf(false) }
+
+    val sortedTurns = remember(tracker.heroes, tracker.monsterGroups) {
+        val heroItems = tracker.heroes.map { TurnItem.HeroTurn(it) }
+        val monsterItems = tracker.monsterGroups.map { grp ->
+            val def = catalog.monstersById[grp.monsterId]
+            val card = def?.let { catalog.monsterDecks[it.deckId]?.find { c -> c.id == grp.currentCardId } }
+            TurnItem.MonsterTurn(grp, card)
+        }
+        (heroItems + monsterItems).sortedWith(compareBy<TurnItem> { it.initiative }.thenBy { it.sortPriority })
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FrostColors.DeepNight),
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        // 1. Top Scenario Header Card
+        item {
+            ScenarioHeaderCard(
+                tracker = tracker,
+                canUndo = canUndo,
+                onPickScenario = { showScenarioPicker = true },
+                onChangeLevel = { viewModel.setScenarioLevel(it) },
+                onUndo = { viewModel.undoTracker() },
+                onDrawAllMonsters = { viewModel.drawAllMonsterCards() },
+                onNextRound = { viewModel.nextRound() },
+                onCompleteScenario = { showCompleteConfirm = true },
+                onHelp = { viewModel.openHelp(it) },
+            )
+        }
+
+        // 2. Quick Contextual Help Pills + Quick Monster Modifier Draw
+        item {
+            QuickActionHelpStrip(
+                modifierDeck = tracker.monsterModifierDeck,
+                onDrawMonsterMod = { viewModel.drawMonsterModifier("Normal") },
+                onJumpToDecks = onJumpToDecks,
+                onHelp = { viewModel.openHelp(it) },
+            )
+        }
+
+        // 3. Element Infusion Bar
+        item {
+            ElementInfusionBar(
+                elements = tracker.elements,
+                onCycle = { viewModel.cycleElement(it) },
+                onHelp = { viewModel.openHelp(it) },
+            )
+        }
+
+        // 4. Initiative Order Section Header
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "TURN ORDER",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = FrostColors.TextMuted,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = { viewModel.syncCampaignPartyToTracker() },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                    ) {
+                        Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Sync Party", fontSize = 12.sp)
+                    }
+                    FilledTonalButton(
+                        onClick = { showAddMonsterDialog = true },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Monster", fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+
+        // 5. Unified Turn Order Cards (Heroes + Monster Groups)
+        items(sortedTurns, key = { item ->
+            when (item) {
+                is TurnItem.HeroTurn -> "hero_${item.hero.id}"
+                is TurnItem.MonsterTurn -> "monster_${item.group.monsterId}"
+            }
+        }) { turn ->
+            when (turn) {
+                is TurnItem.HeroTurn -> {
+                    val classDef = catalog.charactersById[turn.hero.classId]
+                    HeroTrackerCard(
+                        hero = turn.hero,
+                        classDef = classDef,
+                        showSpoilers = appState.campaign.showSpoilers,
+                        battleGoal = catalog.battleGoals.find { it.id == turn.hero.selectedBattleGoalId },
+                        onEditInitiative = { initiativeHero = turn.hero },
+                        onToggleActed = { viewModel.toggleHeroActed(turn.hero.id) },
+                        onAdjustHp = { viewModel.adjustHeroHp(turn.hero.id, it) },
+                        onAdjustXp = { viewModel.adjustHeroXp(turn.hero.id, it) },
+                        onAdjustLoot = { viewModel.adjustHeroLoot(turn.hero.id, it) },
+                        onAddCondition = { conditionTargetHero = turn.hero },
+                        onRemoveCondition = { viewModel.toggleHeroCondition(turn.hero.id, it) },
+                        onAddSummon = { addSummonHero = turn.hero },
+                        onAdjustSummonHp = { sid, d -> viewModel.adjustSummonHp(turn.hero.id, sid, d) },
+                        onHelp = { viewModel.openHelp(it) },
+                    )
+                }
+                is TurnItem.MonsterTurn -> {
+                    val mDef = catalog.monstersById[turn.group.monsterId]
+                    if (mDef != null) {
+                        MonsterGroupCard(
+                            group = turn.group,
+                            def = mDef,
+                            drawnCard = turn.card,
+                            scenarioLevel = tracker.scenarioLevel,
+                            onDrawCard = { viewModel.drawMonsterCard(turn.group.monsterId) },
+                            onToggleActed = { viewModel.toggleMonsterActed(turn.group.monsterId) },
+                            onAddStandee = { tier -> viewModel.addStandee(turn.group.monsterId, tier) },
+                            onAdjustStandeeHp = { num, d -> viewModel.adjustStandeeHp(turn.group.monsterId, num, d) },
+                            onAddStandeeCondition = { st -> conditionTargetStandee = turn.group.monsterId to st },
+                            onRemoveStandeeCondition = { num, c -> viewModel.toggleStandeeCondition(turn.group.monsterId, num, c) },
+                            onRemoveGroup = { viewModel.removeMonsterGroup(turn.group.monsterId) },
+                            onHelp = { viewModel.openHelp(it) },
+                        )
+                    }
+                }
+            }
+        }
+
+        item { Spacer(Modifier.height(24.dp)) }
+    }
+
+    // Dialogs
+    if (showScenarioPicker) {
+        ScenarioPickerDialog(
+            scenarios = catalog.scenarios,
+            unlocked = appState.campaign.unlockedScenarios.toSet(),
+            completed = appState.campaign.completedScenarios.toSet(),
+            showSpoilers = appState.campaign.showSpoilers,
+            onSelect = {
+                viewModel.loadScenario(it)
+                showScenarioPicker = false
+            },
+            onDismiss = { showScenarioPicker = false },
+        )
+    }
+
+    if (showAddMonsterDialog) {
+        AddMonsterDialog(
+            monsters = catalog.monsters,
+            onSelect = {
+                viewModel.addMonsterGroup(it)
+                showAddMonsterDialog = false
+            },
+            onDismiss = { showAddMonsterDialog = false },
+        )
+    }
+
+    initiativeHero?.let { hero ->
+        InitiativeDialog(
+            hero = hero,
+            onSave = { initVal, isLongRest ->
+                viewModel.setHeroInitiative(hero.id, initVal, isLongRest)
+                initiativeHero = null
+            },
+            onDismiss = { initiativeHero = null },
+        )
+    }
+
+    conditionTargetHero?.let { hero ->
+        ConditionPickerDialog(
+            title = "Conditions for ${hero.name}",
+            conditions = catalog.rulesGuide.conditions,
+            active = hero.conditions.toSet(),
+            onToggle = { viewModel.toggleHeroCondition(hero.id, it) },
+            onHelp = { viewModel.openHelp(it) },
+            onDismiss = { conditionTargetHero = null },
+        )
+    }
+
+    conditionTargetStandee?.let { (monsterId, standee) ->
+        val mName = catalog.monstersById[monsterId]?.name ?: monsterId
+        ConditionPickerDialog(
+            title = "Conditions for $mName #${standee.number}",
+            conditions = catalog.rulesGuide.conditions,
+            active = standee.conditions.toSet(),
+            onToggle = { viewModel.toggleStandeeCondition(monsterId, standee.number, it) },
+            onHelp = { viewModel.openHelp(it) },
+            onDismiss = { conditionTargetStandee = null },
+        )
+    }
+
+    addSummonHero?.let { hero ->
+        AddSummonDialog(
+            heroName = hero.name,
+            onAdd = { name, hp, move, atk, rng ->
+                viewModel.addSummon(hero.id, name, hp, move, atk, rng)
+                addSummonHero = null
+            },
+            onDismiss = { addSummonHero = null },
+        )
+    }
+
+    if (showCompleteConfirm) {
+        val bonusXp = FrosthavenRulesEngine.bonusXp(tracker.scenarioLevel)
+        val partySize = tracker.heroes.size.coerceIn(1, 4)
+        val insp = (4 - partySize).coerceAtLeast(0)
+        AlertDialog(
+            onDismissRequest = { showCompleteConfirm = false },
+            containerColor = FrostColors.SlateSurface,
+            title = { Text("Complete Scenario #${tracker.scenarioIndex}?") },
+            text = {
+                Text(
+                    "This will mark Scenario #${tracker.scenarioIndex} completed, unlock linked scenarios, transfer drawn loot resources to Frosthaven Supply, award +$bonusXp Bonus XP to participating heroes, and grant +$insp Inspiration.",
+                    color = FrostColors.TextSecondary,
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.completeActiveScenario()
+                    showCompleteConfirm = false
+                }) { Text("Complete & Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCompleteConfirm = false }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun ScenarioHeaderCard(
+    tracker: ScenarioTrackerState,
+    canUndo: Boolean,
+    onPickScenario: () -> Unit,
+    onChangeLevel: (Int) -> Unit,
+    onUndo: () -> Unit,
+    onDrawAllMonsters: () -> Unit,
+    onNextRound: () -> Unit,
+    onCompleteScenario: () -> Unit,
+    onHelp: (String) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = FrostColors.SlateSurface,
+        border = BorderStroke(1.dp, FrostColors.CardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onPickScenario() },
+                ) {
+                    Text(
+                        text = "SCENARIO #${tracker.scenarioIndex}  ▾",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = FrostColors.IceCyan,
+                    )
+                    Text(
+                        text = tracker.scenarioName,
+                        style = MaterialTheme.typography.headlineSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onUndo, enabled = canUndo) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Undo,
+                            contentDescription = "Undo",
+                            tint = if (canUndo) FrostColors.TextPrimary else FrostColors.TextMuted,
+                        )
+                    }
+                    Surface(
+                        color = FrostColors.IceCyan.copy(alpha = 0.16f),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, FrostColors.IceCyan),
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        ) {
+                            Text("ROUND", fontSize = 9.sp, color = FrostColors.IceCyan, fontWeight = FontWeight.Bold)
+                            Text("${tracker.round}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = FrostColors.TextPrimary)
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // Scenario Level + Scaling Reference
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Lv ${tracker.scenarioLevel}", fontWeight = FontWeight.Bold, color = FrostColors.HearthGold)
+                    IconButton(onClick = { onChangeLevel(tracker.scenarioLevel - 1) }, modifier = Modifier.size(26.dp)) {
+                        Icon(Icons.Default.Remove, contentDescription = "Decrease level", modifier = Modifier.size(16.dp))
+                    }
+                    IconButton(onClick = { onChangeLevel(tracker.scenarioLevel + 1) }, modifier = Modifier.size(26.dp)) {
+                        Icon(Icons.Default.Add, contentDescription = "Increase level", modifier = Modifier.size(16.dp))
+                    }
+                }
+                Text(
+                    text = "Trap ${FrosthavenRulesEngine.trapDamage(tracker.scenarioLevel)} • Haz ${FrosthavenRulesEngine.hazardousDamage(tracker.scenarioLevel)} • Coin ${FrosthavenRulesEngine.goldPerCoin(tracker.scenarioLevel)}g",
+                    fontSize = 11.sp,
+                    color = FrostColors.TextSecondary,
+                    modifier = Modifier.clickable { onHelp("scenario-level") },
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onDrawAllMonsters,
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = 6.dp),
+                ) {
+                    Icon(Icons.Default.Style, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Draw AI", fontSize = 12.sp)
+                }
+                Button(
+                    onClick = onNextRound,
+                    modifier = Modifier.weight(1.1f),
+                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = 6.dp),
+                ) {
+                    Icon(Icons.Default.SkipNext, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Next Round", fontSize = 12.sp)
+                }
+                IconButton(
+                    onClick = onCompleteScenario,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(FrostColors.PineGreen.copy(alpha = 0.2f)),
+                ) {
+                    Icon(Icons.Default.EmojiEvents, contentDescription = "Complete Scenario", tint = FrostColors.PineGreen)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickActionHelpStrip(
+    modifierDeck: ModifierDeckState,
+    onDrawMonsterMod: () -> Unit,
+    onJumpToDecks: () -> Unit,
+    onHelp: (String) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val lastLabel = modifierDeck.lastDraw.joinToString(" + ") { it.label }.ifBlank { "Draw Mod" }
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = FrostColors.ElevatedCard,
+            border = BorderStroke(1.dp, FrostColors.HearthGold.copy(alpha = 0.6f)),
+            modifier = Modifier
+                .weight(1.2f)
+                .clickable { onDrawMonsterMod() },
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column {
+                    Text("MONSTER MOD (${modifierDeck.drawPile.size})", fontSize = 9.sp, color = FrostColors.TextMuted)
+                    Text(lastLabel, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = FrostColors.HearthGold, maxLines = 1)
+                }
+                Icon(Icons.Default.Casino, contentDescription = "Draw modifier", tint = FrostColors.HearthGold, modifier = Modifier.size(18.dp))
+            }
+        }
+        QuickHelpPill("Round", onClick = { onHelp("round-sequence") }, modifier = Modifier.weight(0.75f))
+        QuickHelpPill("AI Focus", onClick = { onHelp("monster-ai") }, modifier = Modifier.weight(0.85f))
+        QuickHelpPill("Damage", onClick = { onHelp("damage-order") }, modifier = Modifier.weight(0.8f))
+    }
+}
+
+@Composable
+private fun QuickHelpPill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = FrostColors.SlateSurface,
+        border = BorderStroke(1.dp, FrostColors.CardBorder),
+        modifier = modifier.clickable { onClick() },
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 7.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.height(2.dp))
+            Text(label, fontSize = 10.sp, color = FrostColors.TextPrimary, fontWeight = FontWeight.Medium, maxLines = 1)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun HeroTrackerCard(
+    hero: ActiveHeroState,
+    classDef: CharacterClassDef?,
+    showSpoilers: Boolean,
+    battleGoal: BattleGoalDef?,
+    onEditInitiative: () -> Unit,
+    onToggleActed: () -> Unit,
+    onAdjustHp: (Int) -> Unit,
+    onAdjustXp: (Int) -> Unit,
+    onAdjustLoot: (Int) -> Unit,
+    onAddCondition: () -> Unit,
+    onRemoveCondition: (String) -> Unit,
+    onAddSummon: () -> Unit,
+    onAdjustSummonHp: (String, Int) -> Unit,
+    onHelp: (String) -> Unit,
+) {
+    val accent = FrostColors.parseHex(classDef?.colorHex ?: "#56CCF2")
+    val alphaBg = if (hero.actedThisRound) 0.55f else 1f
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = FrostColors.ElevatedCard.copy(alpha = alphaBg),
+        border = BorderStroke(1.2.dp, accent.copy(alpha = if (hero.actedThisRound) 0.3f else 0.7f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    // Initiative badge
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(accent.copy(alpha = 0.22f))
+                            .border(1.5.dp, accent, RoundedCornerShape(10.dp))
+                            .clickable { onEditInitiative() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = when {
+                                hero.longRest -> "LR"
+                                hero.initiative != null -> "%02d".format(hero.initiative)
+                                else -> "--"
+                            },
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 15.sp,
+                            color = accent,
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text(hero.name, style = MaterialTheme.typography.titleMedium, color = FrostColors.TextPrimary)
+                        Text(
+                            "${classDef?.displayName(showSpoilers) ?: hero.classId} • Lv ${hero.level}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = accent,
+                        )
+                    }
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = hero.actedThisRound,
+                        onCheckedChange = { onToggleActed() },
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            // HP / XP / Loot steppers
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                StatStepper(
+                    label = "HP",
+                    value = hero.hp,
+                    maxValue = hero.maxHp,
+                    accentColor = if (hero.hp <= 2) FrostColors.EmberRed else FrostColors.PineGreen,
+                    onDecrement = { onAdjustHp(-1) },
+                    onIncrement = { onAdjustHp(1) },
+                    modifier = Modifier.weight(1.25f),
+                )
+                StatStepper(
+                    label = "XP",
+                    value = hero.xp,
+                    accentColor = FrostColors.IceCyan,
+                    onDecrement = { onAdjustXp(-1) },
+                    onIncrement = { onAdjustXp(1) },
+                    modifier = Modifier.weight(0.95f),
+                )
+                StatStepper(
+                    label = "LOOT",
+                    value = hero.lootCount,
+                    accentColor = FrostColors.HearthGold,
+                    onDecrement = { onAdjustLoot(-1) },
+                    onIncrement = { onAdjustLoot(1) },
+                    modifier = Modifier.weight(0.95f),
+                )
+            }
+
+            if (battleGoal != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Battle Goal: ${battleGoal.name} (${battleGoal.checks}✓) — ${battleGoal.description}",
+                    fontSize = 11.sp,
+                    color = FrostColors.HearthGold,
+                )
+            }
+
+            // Conditions & Summons
+            Spacer(Modifier.height(8.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                hero.conditions.forEach { cond ->
+                    ConditionChipWithHelp(
+                        conditionId = cond,
+                        onRemove = { onRemoveCondition(cond) },
+                        onHelp = { onHelp(cond) },
+                    )
+                }
+                AssistChip(
+                    onClick = onAddCondition,
+                    label = { Text("+ Condition", fontSize = 11.sp) },
+                    modifier = Modifier.height(28.dp),
+                )
+                AssistChip(
+                    onClick = onAddSummon,
+                    label = { Text("+ Summon", fontSize = 11.sp) },
+                    modifier = Modifier.height(28.dp),
+                )
+            }
+
+            if (hero.summons.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                hero.summons.forEach { sum ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 3.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(FrostColors.DeepNight.copy(alpha = 0.65f))
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(sum.name, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(
+                                "Move ${sum.move} • Atk ${sum.attack}" + if (sum.range > 0) " • Rng ${sum.range}" else "",
+                                fontSize = 11.sp,
+                                color = FrostColors.TextSecondary,
+                            )
+                        }
+                        StatStepper(
+                            label = "HP",
+                            value = sum.hp,
+                            maxValue = sum.maxHp,
+                            accentColor = FrostColors.IceGlow,
+                            onDecrement = { onAdjustSummonHp(sum.id, -1) },
+                            onIncrement = { onAdjustSummonHp(sum.id, 1) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MonsterGroupCard(
+    group: ActiveMonsterGroup,
+    def: MonsterDef,
+    drawnCard: MonsterAbilityCard?,
+    scenarioLevel: Int,
+    onDrawCard: () -> Unit,
+    onToggleActed: () -> Unit,
+    onAddStandee: (MonsterTier) -> Unit,
+    onAdjustStandeeHp: (Int, Int) -> Unit,
+    onAddStandeeCondition: (MonsterStandeeState) -> Unit,
+    onRemoveStandeeCondition: (Int, String) -> Unit,
+    onRemoveGroup: () -> Unit,
+    onHelp: (String) -> Unit,
+) {
+    val normalStat = def.statFor(MonsterTier.NORMAL, scenarioLevel)
+    val eliteStat = def.statFor(MonsterTier.ELITE, scenarioLevel)
+    val bossStat = def.statFor(MonsterTier.BOSS, scenarioLevel)
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = FrostColors.SlateSurface.copy(alpha = if (group.actedThisRound) 0.6f else 1f),
+        border = BorderStroke(1.dp, if (def.isBoss) FrostColors.BossStandee else FrostColors.CardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(FrostColors.EmberRed.copy(alpha = 0.2f))
+                            .border(1.5.dp, FrostColors.EmberRed, RoundedCornerShape(10.dp))
+                            .clickable { onDrawCard() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = drawnCard?.let { "%02d".format(it.initiative) } ?: "AI",
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 15.sp,
+                            color = FrostColors.EmberRed,
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text(def.name, style = MaterialTheme.typography.titleMedium)
+                        val statSummary = if (def.isBoss) {
+                            "Boss: Move ${bossStat.move} • Atk ${bossStat.attackExpr}" +
+                                if (bossStat.shield > 0) " • Shd ${bossStat.shield}" else ""
+                        } else {
+                            "N: M${normalStat.move} A${normalStat.attack}" +
+                                (if (normalStat.shield > 0) " Sh${normalStat.shield}" else "") +
+                                "  |  E: M${eliteStat.move} A${eliteStat.attack}" +
+                                (if (eliteStat.shield > 0) " Sh${eliteStat.shield}" else "")
+                        }
+                        Text(statSummary, fontSize = 11.sp, color = FrostColors.TextSecondary)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = group.actedThisRound, onCheckedChange = { onToggleActed() })
+                    IconButton(onClick = onRemoveGroup, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = "Remove monster", tint = FrostColors.TextMuted, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+
+            // Drawn Ability Card Banner
+            if (drawnCard != null) {
+                Spacer(Modifier.height(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = FrostColors.DeepNight,
+                    border = BorderStroke(1.dp, FrostColors.EmberRed.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onDrawCard() },
+                ) {
+                    Column(modifier = Modifier.padding(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                "${drawnCard.name} (Init ${drawnCard.initiative})",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = FrostColors.HearthGold,
+                            )
+                            if (drawnCard.shuffle) {
+                                Text("↻ SHUFFLE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = FrostColors.IceCyan)
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        val hasElite = group.standees.any { it.tier == MonsterTier.ELITE }
+                        val hasNormal = group.standees.any { it.tier == MonsterTier.NORMAL }
+                        drawnCard.lines.forEach { line ->
+                            if (def.isBoss) {
+                                Text("• ${FrosthavenRulesEngine.formatAbilityLineForStat(line, bossStat)}", fontSize = 12.sp, color = FrostColors.TextPrimary)
+                            } else {
+                                val nText = FrosthavenRulesEngine.formatAbilityLineForStat(line, normalStat)
+                                val eText = FrosthavenRulesEngine.formatAbilityLineForStat(line, eliteStat)
+                                val display = when {
+                                    nText == eText -> "• $nText"
+                                    hasNormal && hasElite -> "• N: $nText  /  E: $eText"
+                                    hasElite -> "• E: $eText"
+                                    else -> "• $nText"
+                                }
+                                Text(display, fontSize = 12.sp, color = FrostColors.TextPrimary)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Standees list
+            Spacer(Modifier.height(8.dp))
+            group.standees.forEach { st ->
+                val tierColor = when (st.tier) {
+                    MonsterTier.NORMAL -> FrostColors.NormalStandee
+                    MonsterTier.ELITE -> FrostColors.EliteStandee
+                    MonsterTier.BOSS -> FrostColors.BossStandee
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 3.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(FrostColors.ElevatedCard)
+                        .border(1.dp, tierColor.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                        .padding(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(tierColor.copy(alpha = 0.22f))
+                                    .border(1.5.dp, tierColor, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("${st.number}", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = tierColor)
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                st.tier.name.lowercase().replaceFirstChar { it.uppercase() },
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = tierColor,
+                            )
+                        }
+                        StatStepper(
+                            label = "HP",
+                            value = st.hp,
+                            maxValue = st.maxHp,
+                            accentColor = if (st.hp <= 2) FrostColors.EmberRed else tierColor,
+                            onDecrement = { onAdjustStandeeHp(st.number, -1) },
+                            onIncrement = { onAdjustStandeeHp(st.number, 1) },
+                        )
+                    }
+                    if (st.conditions.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier.padding(top = 4.dp),
+                    ) {
+                        st.conditions.forEach { cond ->
+                            ConditionChipWithHelp(
+                                conditionId = cond,
+                                onRemove = { onRemoveStandeeCondition(st.number, cond) },
+                                onHelp = { onHelp(cond) },
+                            )
+                        }
+                        Text(
+                            text = "+ Cond",
+                            fontSize = 11.sp,
+                            color = FrostColors.IceCyan,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .clickable { onAddStandeeCondition(st) }
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+
+            // Footer buttons to spawn standees
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (def.isBoss) {
+                    OutlinedButton(
+                        onClick = { onAddStandee(MonsterTier.BOSS) },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    ) { Text("+ Boss", fontSize = 12.sp) }
+                } else {
+                    OutlinedButton(
+                        onClick = { onAddStandee(MonsterTier.NORMAL) },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    ) { Text("+ Normal", fontSize = 12.sp, color = FrostColors.NormalStandee) }
+                    OutlinedButton(
+                        onClick = { onAddStandee(MonsterTier.ELITE) },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    ) { Text("+ Elite", fontSize = 12.sp, color = FrostColors.EliteStandee) }
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onDrawCard) {
+                    Text(if (drawnCard == null) "Draw Card" else "Redraw", fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InitiativeDialog(
+    hero: ActiveHeroState,
+    onSave: (Int?, Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var input by remember { mutableStateOf(hero.initiative?.toString() ?: "") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = FrostColors.SlateSurface,
+        title = { Text("${hero.name} Initiative") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { if (it.length <= 2 && it.all(Char::isDigit)) input = it },
+                    label = { Text("Leading Card Initiative (1–99)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                )
+                OutlinedButton(
+                    onClick = { onSave(99, true) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Declare Long Rest (Initiative 99)")
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onSave(input.toIntOrNull(), false) }) { Text("Set") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ConditionPickerDialog(
+    title: String,
+    conditions: List<ConditionRule>,
+    active: Set<String>,
+    onToggle: (String) -> Unit,
+    onHelp: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = FrostColors.SlateSurface,
+        title = { Text(title, fontSize = 16.sp) },
+        text = {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                conditions.filter { it.id != "bless" && it.id != "curse" }.forEach { cond ->
+                    val isOn = cond.id in active
+                    val color = FrostColors.conditionColor(cond.id)
+                    FilterChip(
+                        selected = isOn,
+                        onClick = { onToggle(cond.id) },
+                        label = { Text(cond.name, fontSize = 12.sp) },
+                        trailingIcon = {
+                            Icon(
+                                Icons.AutoMirrored.Filled.HelpOutline,
+                                contentDescription = "Rule",
+                                modifier = Modifier
+                                    .size(15.dp)
+                                    .clickable { onHelp(cond.id) },
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = color.copy(alpha = 0.28f),
+                            selectedLabelColor = color,
+                        ),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onDismiss) { Text("Done") }
+        },
+    )
+}
+
+@Composable
+private fun AddSummonDialog(
+    heroName: String,
+    onAdd: (String, Int, Int, Int, Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    var hp by remember { mutableStateOf("4") }
+    var move by remember { mutableStateOf("2") }
+    var atk by remember { mutableStateOf("2") }
+    var rng by remember { mutableStateOf("0") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = FrostColors.SlateSurface,
+        title = { Text("Add Summon for $heroName") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Summon Name") }, singleLine = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = hp, onValueChange = { hp = it.filter(Char::isDigit) }, label = { Text("HP") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(value = move, onValueChange = { move = it.filter(Char::isDigit) }, label = { Text("Move") }, modifier = Modifier.weight(1f), singleLine = true)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = atk, onValueChange = { atk = it.filter(Char::isDigit) }, label = { Text("Attack") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(value = rng, onValueChange = { rng = it.filter(Char::isDigit) }, label = { Text("Range") }, modifier = Modifier.weight(1f), singleLine = true)
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                onAdd(name, hp.toIntOrNull() ?: 4, move.toIntOrNull() ?: 2, atk.toIntOrNull() ?: 2, rng.toIntOrNull() ?: 0)
+            }) { Text("Summon") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun ScenarioPickerDialog(
+    scenarios: List<ScenarioDef>,
+    unlocked: Set<String>,
+    completed: Set<String>,
+    showSpoilers: Boolean,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val filtered = remember(query, scenarios, unlocked, showSpoilers) {
+        scenarios.filter { sc ->
+            val visible = showSpoilers || sc.initial || sc.index in unlocked || query.isNotBlank()
+            val matches = query.isBlank() || sc.index.contains(query, true) || sc.name.contains(query, true)
+            visible && matches
+        }.take(60)
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = FrostColors.SlateSurface,
+        title = { Text("Load Frosthaven Scenario") },
+        text = {
+            Column(modifier = Modifier.heightIn(max = 420.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Search scenario # or name...") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(filtered, key = { it.index }) { sc ->
+                        val isDone = sc.index in completed
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = FrostColors.ElevatedCard,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSelect(sc.index) },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("#${sc.index} — ${sc.name}", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                    Text("${sc.monsters.size} monster types", fontSize = 11.sp, color = FrostColors.TextMuted)
+                                }
+                                if (isDone) {
+                                    Icon(Icons.Default.CheckCircle, contentDescription = "Completed", tint = FrostColors.PineGreen, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+@Composable
+private fun AddMonsterDialog(
+    monsters: List<MonsterDef>,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val filtered = remember(query, monsters) {
+        monsters.filter { query.isBlank() || it.name.contains(query, true) }.take(50)
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = FrostColors.SlateSurface,
+        title = { Text("Add Monster Group") },
+        text = {
+            Column(modifier = Modifier.heightIn(max = 420.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Search Frosthaven monsters...") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(filtered, key = { it.id }) { m ->
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = FrostColors.ElevatedCard,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSelect(m.id) },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(m.name, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                if (m.isBoss) {
+                                    Text("BOSS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = FrostColors.BossStandee)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
