@@ -221,19 +221,30 @@ private fun ConditionGlossaryCard(cond: ConditionRule, onOpen: () -> Unit) {
             .fillMaxWidth()
             .clickable { onOpen() },
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(cond.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = accent)
-                Text(cond.category.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = FrostColors.TextMuted)
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            com.frosthaven.companion.ui.components.ConditionIcon(
+                conditionId = cond.id,
+                size = 30.dp,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(cond.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = accent)
+                    Text(cond.category.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = FrostColors.TextMuted)
+                }
+                Spacer(Modifier.height(3.dp))
+                Text(cond.shortSummary, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextPrimary)
+                Spacer(Modifier.height(3.dp))
+                Text(cond.timing, fontSize = 11.sp, color = FrostColors.HearthGold)
             }
-            Spacer(Modifier.height(3.dp))
-            Text(cond.shortSummary, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextPrimary)
-            Spacer(Modifier.height(3.dp))
-            Text(cond.timing, fontSize = 11.sp, color = FrostColors.HearthGold)
         }
     }
 }

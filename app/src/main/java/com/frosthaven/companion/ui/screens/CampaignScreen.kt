@@ -30,6 +30,8 @@ import com.frosthaven.companion.viewmodel.FrosthavenViewModel
 fun CampaignScreen(
     viewModel: FrosthavenViewModel,
     onPlayScenarioInTracker: () -> Unit,
+    onOpenIntro: () -> Unit,
+    onOpenPartySetup: () -> Unit,
 ) {
     val appState by viewModel.state.collectAsState()
     val campaign = appState.campaign
@@ -41,6 +43,7 @@ fun CampaignScreen(
     var showCreateHeroDialog by remember { mutableStateOf(false) }
     var editingCharacter by remember { mutableStateOf<CampaignCharacter?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
+    var showResetConfirmDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -69,6 +72,9 @@ fun CampaignScreen(
                 onAdjustSupply = { k, d -> viewModel.adjustOutpostSupply(k, d) },
                 onToggleSpoilers = { viewModel.toggleSpoilers() },
                 onOpenBackup = { showBackupDialog = true },
+                onOpenIntro = onOpenIntro,
+                onOpenPartySetup = onOpenPartySetup,
+                onRequestReset = { showResetConfirmDialog = true },
                 onHelp = { viewModel.openHelp(it) },
             )
             1 -> PartyCharactersTab(
@@ -80,6 +86,7 @@ fun CampaignScreen(
                     viewModel.syncCampaignPartyToTracker()
                     onPlayScenarioInTracker()
                 },
+                onOpenPartySetup = onOpenPartySetup,
             )
             2 -> BuildingsTab(
                 campaign = campaign,
@@ -137,6 +144,35 @@ fun CampaignScreen(
             onDismiss = { showBackupDialog = false },
         )
     }
+
+    if (showResetConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmDialog = false },
+            containerColor = FrostColors.SlateSurface,
+            icon = { Icon(Icons.Default.Warning, contentDescription = null, tint = FrostColors.EmberRed) },
+            title = { Text("Reset All Progress?") },
+            text = {
+                Text(
+                    "This will permanently erase your Frosthaven campaign calendar, Outpost stats, supplies, buildings, unlocked/completed scenarios, characters, decks, and active scenario tracker, then restart the Intro & Party Setup.\n\nTip: Use 'Backup JSON' first if you want to save a copy.",
+                    color = FrostColors.TextSecondary,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showResetConfirmDialog = false
+                        viewModel.resetAllProgress(reopenOnboarding = true)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = FrostColors.EmberRed),
+                ) {
+                    Text("Reset Everything")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirmDialog = false }) { Text("Cancel") }
+            },
+        )
+    }
 }
 
 @Composable
@@ -147,6 +183,9 @@ private fun OutpostOverviewTab(
     onAdjustSupply: (String, Int) -> Unit,
     onToggleSpoilers: () -> Unit,
     onOpenBackup: () -> Unit,
+    onOpenIntro: () -> Unit,
+    onOpenPartySetup: () -> Unit,
+    onRequestReset: () -> Unit,
     onHelp: (String) -> Unit,
 ) {
     val prosperityLvl = FrosthavenRulesEngine.prosperityLevel(campaign.prosperityChecks)
@@ -262,20 +301,20 @@ private fun OutpostOverviewTab(
                     Text("FROSTHAVEN SUPPLY", style = MaterialTheme.typography.labelMedium, color = FrostColors.TextMuted)
                     val supply = campaign.outpostSupply
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StatStepper("LUMBER", supply.lumber, accentColor = FrostColors.HearthGold, onDecrement = { onAdjustSupply("lumber", -1) }, onIncrement = { onAdjustSupply("lumber", 1) }, modifier = Modifier.weight(1f))
-                        StatStepper("METAL", supply.metal, accentColor = FrostColors.Air, onDecrement = { onAdjustSupply("metal", -1) }, onIncrement = { onAdjustSupply("metal", 1) }, modifier = Modifier.weight(1f))
-                        StatStepper("HIDE", supply.hide, accentColor = FrostColors.Fire, onDecrement = { onAdjustSupply("hide", -1) }, onIncrement = { onAdjustSupply("hide", 1) }, modifier = Modifier.weight(1f))
+                        ResourceSupplyTile("lumber", "Lumber", supply.lumber, FrostColors.HearthGold, { onAdjustSupply("lumber", -1) }, { onAdjustSupply("lumber", 1) }, Modifier.weight(1f))
+                        ResourceSupplyTile("metal", "Metal", supply.metal, FrostColors.Air, { onAdjustSupply("metal", -1) }, { onAdjustSupply("metal", 1) }, Modifier.weight(1f))
+                        ResourceSupplyTile("hide", "Hide", supply.hide, FrostColors.Fire, { onAdjustSupply("hide", -1) }, { onAdjustSupply("hide", 1) }, Modifier.weight(1f))
                     }
                     Text("HERBS", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StatStepper("ARROW", supply.arrowvine, accentColor = FrostColors.PineGreen, onDecrement = { onAdjustSupply("arrowvine", -1) }, onIncrement = { onAdjustSupply("arrowvine", 1) }, modifier = Modifier.weight(1f))
-                        StatStepper("AXENUT", supply.axenut, accentColor = FrostColors.Earth, onDecrement = { onAdjustSupply("axenut", -1) }, onIncrement = { onAdjustSupply("axenut", 1) }, modifier = Modifier.weight(1f))
-                        StatStepper("CORPSE", supply.corpsecap, accentColor = FrostColors.ArcanePurple, onDecrement = { onAdjustSupply("corpsecap", -1) }, onIncrement = { onAdjustSupply("corpsecap", 1) }, modifier = Modifier.weight(1f))
+                        ResourceSupplyTile("arrowvine", "Arrow", supply.arrowvine, FrostColors.PineGreen, { onAdjustSupply("arrowvine", -1) }, { onAdjustSupply("arrowvine", 1) }, Modifier.weight(1f))
+                        ResourceSupplyTile("axenut", "Axenut", supply.axenut, FrostColors.Earth, { onAdjustSupply("axenut", -1) }, { onAdjustSupply("axenut", 1) }, Modifier.weight(1f))
+                        ResourceSupplyTile("corpsecap", "Corpse", supply.corpsecap, FrostColors.ArcanePurple, { onAdjustSupply("corpsecap", -1) }, { onAdjustSupply("corpsecap", 1) }, Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StatStepper("FLAME", supply.flamefruit, accentColor = FrostColors.EmberRed, onDecrement = { onAdjustSupply("flamefruit", -1) }, onIncrement = { onAdjustSupply("flamefruit", 1) }, modifier = Modifier.weight(1f))
-                        StatStepper("ROCK", supply.rockroot, accentColor = FrostColors.HearthGold, onDecrement = { onAdjustSupply("rockroot", -1) }, onIncrement = { onAdjustSupply("rockroot", 1) }, modifier = Modifier.weight(1f))
-                        StatStepper("SNOW", supply.snowthistle, accentColor = FrostColors.IceCyan, onDecrement = { onAdjustSupply("snowthistle", -1) }, onIncrement = { onAdjustSupply("snowthistle", 1) }, modifier = Modifier.weight(1f))
+                        ResourceSupplyTile("flamefruit", "Flame", supply.flamefruit, FrostColors.EmberRed, { onAdjustSupply("flamefruit", -1) }, { onAdjustSupply("flamefruit", 1) }, Modifier.weight(1f))
+                        ResourceSupplyTile("rockroot", "Rock", supply.rockroot, FrostColors.HearthGold, { onAdjustSupply("rockroot", -1) }, { onAdjustSupply("rockroot", 1) }, Modifier.weight(1f))
+                        ResourceSupplyTile("snowthistle", "Snow", supply.snowthistle, FrostColors.IceCyan, { onAdjustSupply("snowthistle", -1) }, { onAdjustSupply("snowthistle", 1) }, Modifier.weight(1f))
                     }
                 }
             }
@@ -302,6 +341,92 @@ private fun OutpostOverviewTab(
                 }
             }
         }
+
+        // App Guide, Party Setup & Reset All Progress
+        item {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = FrostColors.SlateSurface,
+                border = BorderStroke(1.dp, FrostColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("GUIDE, SETUP & RESET", style = MaterialTheme.typography.labelMedium, color = FrostColors.TextMuted)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = onOpenIntro,
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        ) {
+                            Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("How to Use", fontSize = 12.sp)
+                        }
+                        OutlinedButton(
+                            onClick = onOpenPartySetup,
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        ) {
+                            Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("Party Setup", fontSize = 12.sp)
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = onRequestReset,
+                        modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, FrostColors.EmberRed.copy(alpha = 0.7f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = FrostColors.EmberRed),
+                    ) {
+                        Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Reset All Progress", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResourceSupplyTile(
+    kind: String,
+    label: String,
+    count: Int,
+    accent: androidx.compose.ui.graphics.Color,
+    onDec: () -> Unit,
+    onInc: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = FrostColors.DeepNight.copy(alpha = 0.72f),
+        border = BorderStroke(1.dp, FrostColors.CardBorder),
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                com.frosthaven.companion.ui.components.ResourceIcon(kind, size = 16.dp)
+                Text(label, fontSize = 10.sp, color = FrostColors.TextSecondary, maxLines = 1)
+            }
+            Spacer(Modifier.height(2.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                IconButton(onClick = onDec, modifier = Modifier.size(26.dp)) {
+                    Icon(Icons.Default.Remove, contentDescription = "Decrease $label", tint = FrostColors.TextSecondary, modifier = Modifier.size(14.dp))
+                }
+                Text("$count", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = accent)
+                IconButton(onClick = onInc, modifier = Modifier.size(26.dp)) {
+                    Icon(Icons.Default.Add, contentDescription = "Increase $label", tint = FrostColors.TextSecondary, modifier = Modifier.size(14.dp))
+                }
+            }
+        }
     }
 }
 
@@ -312,6 +437,7 @@ private fun PartyCharactersTab(
     onAddHero: () -> Unit,
     onEditHero: (CampaignCharacter) -> Unit,
     onSyncToTracker: () -> Unit,
+    onOpenPartySetup: () -> Unit,
 ) {
     val active = campaign.characters.filter { !it.retired }
     val retired = campaign.characters.filter { it.retired }
@@ -321,16 +447,26 @@ private fun PartyCharactersTab(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAddHero, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("New Character")
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onAddHero, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("New Character")
+                    }
+                    OutlinedButton(onClick = onSyncToTracker, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Load in Tracker")
+                    }
                 }
-                OutlinedButton(onClick = onSyncToTracker, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Load in Tracker")
+                FilledTonalButton(
+                    onClick = onOpenPartySetup,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Open Party Setup Screen")
                 }
             }
         }
@@ -354,13 +490,22 @@ private fun PartyCharactersTab(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column {
-                            Text(ch.name, style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                "${def?.displayName(campaign.showSpoilers) ?: ch.classId} • Lv ${ch.level} • Max HP ${def?.maxHpForLevel(ch.level) ?: 10}",
-                                fontSize = 12.sp,
-                                color = accent,
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            com.frosthaven.companion.ui.components.ClassPortraitBadge(
+                                classId = ch.classId,
+                                accent = accent,
+                                showPortrait = def?.starting == true || campaign.showSpoilers,
+                                size = 44.dp,
                             )
+                            Spacer(Modifier.width(10.dp))
+                            Column {
+                                Text(ch.name, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    "${def?.displayName(campaign.showSpoilers) ?: ch.classId} • Lv ${ch.level} • Max HP ${def?.maxHpForLevel(ch.level) ?: 10}",
+                                    fontSize = 12.sp,
+                                    color = accent,
+                                )
+                            }
                         }
                         Text("Edit ▸", fontSize = 12.sp, color = FrostColors.IceCyan)
                     }
@@ -660,6 +805,8 @@ private fun CharacterDetailDialog(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Checkbox(checked = owned, onCheckedChange = null)
+                            Spacer(Modifier.width(6.dp))
+                            com.frosthaven.companion.ui.components.ItemSlotIcon(item.slot, size = 18.dp)
                             Spacer(Modifier.width(6.dp))
                             Column {
                                 Text("#${item.id} ${item.name} (${item.slot})", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)

@@ -19,6 +19,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.frosthaven.companion.ui.components.ContextualHelpSheet
 import com.frosthaven.companion.ui.screens.CampaignScreen
 import com.frosthaven.companion.ui.screens.DecksScreen
+import com.frosthaven.companion.ui.screens.IntroGuideScreen
+import com.frosthaven.companion.ui.screens.PartySetupScreen
 import com.frosthaven.companion.ui.screens.RulesScreen
 import com.frosthaven.companion.ui.screens.TrackerScreen
 import com.frosthaven.companion.ui.theme.FrostColors
@@ -31,6 +33,8 @@ private enum class AppDestination(val label: String, val icon: ImageVector) {
     RULES("Rules", Icons.AutoMirrored.Filled.MenuBook),
     CAMPAIGN("Outpost", Icons.Default.Castle),
 }
+
+private enum class SetupFlowStep { NONE, INTRO, PARTY_SETUP }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,7 +49,19 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
+    val appState by viewModel.state.collectAsState()
     var currentDest by remember { mutableStateOf(AppDestination.TRACKER) }
+    var setupStep by remember {
+        mutableStateOf(if (appState.hasCompletedOnboarding) SetupFlowStep.NONE else SetupFlowStep.INTRO)
+    }
+
+    // Re-enter onboarding automatically when progress is reset
+    LaunchedEffect(appState.hasCompletedOnboarding) {
+        if (!appState.hasCompletedOnboarding && setupStep == SetupFlowStep.NONE) {
+            setupStep = SetupFlowStep.INTRO
+        }
+    }
+
     val helpTopicId by viewModel.contextualHelpId.collectAsState()
     val toastMsg by viewModel.toastMessage.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -61,24 +77,26 @@ private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
         containerColor = FrostColors.DeepNight,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            NavigationBar(
-                containerColor = FrostColors.SlateSurface,
-                contentColor = FrostColors.TextPrimary,
-            ) {
-                AppDestination.entries.forEach { dest ->
-                    NavigationBarItem(
-                        selected = currentDest == dest,
-                        onClick = { currentDest = dest },
-                        icon = { Icon(dest.icon, contentDescription = dest.label) },
-                        label = { Text(dest.label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = FrostColors.IceCyan,
-                            selectedTextColor = FrostColors.IceCyan,
-                            indicatorColor = FrostColors.IceCyan.copy(alpha = 0.16f),
-                            unselectedIconColor = FrostColors.TextMuted,
-                            unselectedTextColor = FrostColors.TextMuted,
-                        ),
-                    )
+            if (setupStep == SetupFlowStep.NONE) {
+                NavigationBar(
+                    containerColor = FrostColors.SlateSurface,
+                    contentColor = FrostColors.TextPrimary,
+                ) {
+                    AppDestination.entries.forEach { dest ->
+                        NavigationBarItem(
+                            selected = currentDest == dest,
+                            onClick = { currentDest = dest },
+                            icon = { Icon(dest.icon, contentDescription = dest.label) },
+                            label = { Text(dest.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = FrostColors.IceCyan,
+                                selectedTextColor = FrostColors.IceCyan,
+                                indicatorColor = FrostColors.IceCyan.copy(alpha = 0.16f),
+                                unselectedIconColor = FrostColors.TextMuted,
+                                unselectedTextColor = FrostColors.TextMuted,
+                            ),
+                        )
+                    }
                 }
             }
         },
@@ -88,17 +106,48 @@ private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            when (currentDest) {
-                AppDestination.TRACKER -> TrackerScreen(
-                    viewModel = viewModel,
-                    onJumpToDecks = { currentDest = AppDestination.DECKS },
+            when (setupStep) {
+                SetupFlowStep.INTRO -> IntroGuideScreen(
+                    isFirstTime = !appState.hasCompletedOnboarding,
+                    onContinueToPartySetup = { setupStep = SetupFlowStep.PARTY_SETUP },
+                    onSkipOrClose = {
+                        if (!appState.hasCompletedOnboarding) {
+                            viewModel.completeOnboarding()
+                        }
+                        setupStep = SetupFlowStep.NONE
+                    },
+                    onOpenQuickRule = { viewModel.openHelp(it) },
                 )
-                AppDestination.DECKS -> DecksScreen(viewModel = viewModel)
-                AppDestination.RULES -> RulesScreen(viewModel = viewModel)
-                AppDestination.CAMPAIGN -> CampaignScreen(
-                    viewModel = viewModel,
-                    onPlayScenarioInTracker = { currentDest = AppDestination.TRACKER },
+                SetupFlowStep.PARTY_SETUP -> PartySetupScreen(
+                    catalog = viewModel.catalog,
+                    initialCampaignName = appState.campaign.campaignName,
+                    initialHeroes = appState.campaign.characters,
+                    initialScenarioIndex = appState.tracker.scenarioIndex,
+                    showSpoilersInitially = appState.campaign.showSpoilers,
+                    isFirstTime = !appState.hasCompletedOnboarding,
+                    onBack = {
+                        setupStep = if (!appState.hasCompletedOnboarding) SetupFlowStep.INTRO else SetupFlowStep.NONE
+                    },
+                    onCompleteSetup = { name, heroes, scenarioIdx ->
+                        viewModel.applyPartySetup(name, heroes, scenarioIdx)
+                        currentDest = AppDestination.TRACKER
+                        setupStep = SetupFlowStep.NONE
+                    },
                 )
+                SetupFlowStep.NONE -> when (currentDest) {
+                    AppDestination.TRACKER -> TrackerScreen(
+                        viewModel = viewModel,
+                        onJumpToDecks = { currentDest = AppDestination.DECKS },
+                    )
+                    AppDestination.DECKS -> DecksScreen(viewModel = viewModel)
+                    AppDestination.RULES -> RulesScreen(viewModel = viewModel)
+                    AppDestination.CAMPAIGN -> CampaignScreen(
+                        viewModel = viewModel,
+                        onPlayScenarioInTracker = { currentDest = AppDestination.TRACKER },
+                        onOpenIntro = { setupStep = SetupFlowStep.INTRO },
+                        onOpenPartySetup = { setupStep = SetupFlowStep.PARTY_SETUP },
+                    )
+                }
             }
         }
     }

@@ -86,8 +86,14 @@ fun ConditionChipWithHelp(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
+            modifier = Modifier.padding(start = 6.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
         ) {
+            ConditionIcon(
+                conditionId = conditionId,
+                size = 15.dp,
+                modifier = Modifier.clickable { onHelp() },
+            )
+            Spacer(Modifier.width(4.dp))
             Text(
                 text = label,
                 color = color,
@@ -164,7 +170,7 @@ fun ElementInfusionBar(
                     val state = elements[el] ?: ElementState.INERT
                     val color = FrostColors.elementColor(el)
                     val bg = when (state) {
-                        ElementState.STRONG -> color.copy(alpha = 0.30f)
+                        ElementState.STRONG -> color.copy(alpha = 0.28f)
                         ElementState.WANING -> color.copy(alpha = 0.14f)
                         ElementState.INERT -> FrostColors.DeepNight
                     }
@@ -178,6 +184,11 @@ fun ElementInfusionBar(
                         ElementState.WANING -> "WAN"
                         ElementState.INERT -> "—"
                     }
+                    val iconAlpha = when (state) {
+                        ElementState.STRONG -> 1f
+                        ElementState.WANING -> 0.58f
+                        ElementState.INERT -> 0.26f
+                    }
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -188,16 +199,15 @@ fun ElementInfusionBar(
                             .padding(vertical = 6.dp, horizontal = 2.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .clip(CircleShape)
-                                .background(if (state == ElementState.INERT) color.copy(alpha = 0.3f) else color),
+                        ElementIcon(
+                            elementId = el,
+                            size = 24.dp,
+                            alpha = iconAlpha,
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
                             text = el.replaceFirstChar { it.uppercase() },
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (state == ElementState.INERT) FrostColors.TextMuted else FrostColors.TextPrimary,
                             maxLines = 1,
@@ -245,6 +255,10 @@ fun ContextualHelpSheet(
                 condition != null -> {
                     val accent = FrostColors.conditionColor(condition.id)
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        ConditionIcon(conditionId = condition.id, size = 32.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(condition.name, style = MaterialTheme.typography.headlineSmall, color = accent)
+                        Spacer(Modifier.width(10.dp))
                         Surface(
                             color = accent.copy(alpha = 0.2f),
                             shape = RoundedCornerShape(8.dp),
@@ -258,8 +272,6 @@ fun ContextualHelpSheet(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                             )
                         }
-                        Spacer(Modifier.width(10.dp))
-                        Text(condition.name, style = MaterialTheme.typography.headlineSmall, color = accent)
                     }
                     Spacer(Modifier.height(6.dp))
                     Text("Timing: ${condition.timing}", style = MaterialTheme.typography.labelMedium, color = FrostColors.HearthGold)
@@ -317,9 +329,14 @@ fun ContextualHelpSheet(
                 }
                 element != null -> {
                     val accent = FrostColors.elementColor(element.id)
-                    Text("ELEMENT", style = MaterialTheme.typography.labelSmall, color = accent)
-                    Spacer(Modifier.height(4.dp))
-                    Text(element.name, style = MaterialTheme.typography.headlineSmall, color = accent)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ElementIcon(elementId = element.id, size = 34.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text("ELEMENT", style = MaterialTheme.typography.labelSmall, color = accent)
+                            Text(element.name, style = MaterialTheme.typography.headlineSmall, color = accent)
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
                     Text(element.summary, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextSecondary)
                     Spacer(Modifier.height(12.dp))

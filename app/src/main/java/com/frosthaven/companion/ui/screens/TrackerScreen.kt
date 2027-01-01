@@ -533,6 +533,13 @@ private fun HeroTrackerCard(
                             color = accent,
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
+                    com.frosthaven.companion.ui.components.ClassPortraitBadge(
+                        classId = hero.classId,
+                        accent = accent,
+                        showPortrait = classDef?.starting == true || showSpoilers,
+                        size = 42.dp,
+                    )
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(hero.name, style = MaterialTheme.typography.titleMedium, color = FrostColors.TextPrimary)
@@ -705,6 +712,12 @@ private fun MonsterGroupCard(
                             color = FrostColors.EmberRed,
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
+                    com.frosthaven.companion.ui.components.MonsterPortraitBadge(
+                        monsterId = def.id,
+                        isBoss = def.isBoss,
+                        size = 42.dp,
+                    )
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(def.name, style = MaterialTheme.typography.titleMedium)
@@ -943,6 +956,9 @@ private fun ConditionPickerDialog(
                     FilterChip(
                         selected = isOn,
                         onClick = { onToggle(cond.id) },
+                        leadingIcon = {
+                            com.frosthaven.companion.ui.components.ConditionIcon(cond.id, size = 16.dp)
+                        },
                         label = { Text(cond.name, fontSize = 12.sp) },
                         trailingIcon = {
                             Icon(
@@ -1101,10 +1117,19 @@ private fun AddMonsterDialog(
                                 .clickable { onSelect(m.id) },
                         ) {
                             Row(
-                                modifier = Modifier.padding(10.dp),
+                                modifier = Modifier.padding(8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(m.name, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                    com.frosthaven.companion.ui.components.MonsterPortraitBadge(
+                                        monsterId = m.id,
+                                        isBoss = m.isBoss,
+                                        size = 34.dp,
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(m.name, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                }
                                 if (m.isBoss) {
                                     Text("BOSS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = FrostColors.BossStandee)
                                 }
