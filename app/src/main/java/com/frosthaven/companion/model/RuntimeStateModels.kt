@@ -210,4 +210,13 @@ data class CampaignState(
 data class AppPersistedState(
     val tracker: ScenarioTrackerState = ScenarioTrackerState(),
     val campaign: CampaignState = CampaignState(),
+    val hasCompletedOnboarding: Boolean = false,
 )
+
+data class PartyDraftHero(
+    val id: String,
+    val name: String,
+    val classId: String,
+    val level: Int = 1,
+)
+

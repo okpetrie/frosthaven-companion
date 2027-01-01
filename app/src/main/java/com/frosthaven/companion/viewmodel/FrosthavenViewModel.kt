@@ -762,8 +762,11 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
         val res = repository.importStateJson(rawJson)
         return res.fold(
             onSuccess = { imported ->
-                _state.value = imported
-                repository.saveState(imported)
+                val marked = imported.copy(hasCompletedOnboarding = true)
+                undoStack.clear()
+                _canUndo.value = false
+                _state.value = marked
+                repository.saveState(marked)
                 postToast("Imported campaign backup!")
                 true
             },
@@ -772,5 +775,120 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
                 false
             },
         )
+    }
+
+    // ==================== ONBOARDING, PARTY SETUP & RESET ====================
+
+    fun completeOnboarding() {
+        _state.update { current ->
+            val next = current.copy(hasCompletedOnboarding = true)
+            repository.saveState(next)
+            next
+        }
+    }
+
+    fun applyPartySetup(
+        campaignName: String,
+        draftHeroes: List<PartyDraftHero>,
+        startingScenarioIndex: String,
+    ) {
+        if (draftHeroes.isEmpty()) {
+            postToast("Add at least 1 hero to start")
+            return
+        }
+        val cleanName = campaignName.trim().ifBlank { "Frosthaven Expedition" }
+        val retiredKeep = _state.value.campaign.characters.filter { it.retired }
+        val newActiveChars = draftHeroes.mapIndexed { idx, draft ->
+            val lvl = draft.level.coerceIn(1, 9)
+            val fallbackName = catalog.charactersById[draft.classId]?.symbolName ?: "Hero ${idx + 1}"
+            CampaignCharacter(
+                id = "hero_${System.nanoTime()}_$idx",
+                name = draft.name.trim().ifBlank { fallbackName },
+                classId = draft.classId,
+                level = lvl,
+                xp = FrosthavenRulesEngine.XP_THRESHOLDS[lvl - 1],
+                gold = 20 + lvl * 10,
+            )
+        }
+
+        val scenario = catalog.scenariosByIndex[startingScenarioIndex] ?: catalog.scenariosByIndex["1"]
+        val scenarioIdx = scenario?.index ?: "1"
+        val scenarioName = scenario?.name ?: "A Town in Flames"
+        val recLevel = FrosthavenRulesEngine.recommendedScenarioLevel(newActiveChars.map { it.level })
+        val partySize = newActiveChars.size.coerceAtLeast(2)
+
+        val activeHeroes = newActiveChars.map { ch ->
+            val maxHp = catalog.charactersById[ch.classId]?.maxHpForLevel(ch.level) ?: 10
+            ActiveHeroState(
+                id = ch.id,
+                campaignCharacterId = ch.id,
+                name = ch.name,
+                classId = ch.classId,
+                level = ch.level,
+                hp = maxHp,
+                maxHp = maxHp,
+            )
+        }
+
+        val monsterGroups = scenario?.monsters.orEmpty().take(6).mapNotNull { mid ->
+            val def = catalog.monstersById[mid] ?: return@mapNotNull null
+            val deckIds = catalog.monsterDecks[def.deckId]?.map { it.id }?.shuffled().orEmpty()
+            val tier = if (def.isBoss) MonsterTier.BOSS else MonsterTier.NORMAL
+            val hp = def.statFor(tier, recLevel).evaluateHp(partySize)
+            ActiveMonsterGroup(
+                monsterId = mid,
+                standees = listOf(MonsterStandeeState(1, tier, hp, hp)),
+                remainingCardIds = deckIds,
+            )
+        }
+
+        val heroDecks = activeHeroes.associate { h ->
+            h.id to FrosthavenRulesEngine.createStandardModifierDeck(h.id, h.name)
+        }
+
+        val nextTracker = ScenarioTrackerState(
+            scenarioIndex = scenarioIdx,
+            scenarioName = scenarioName,
+            scenarioLevel = recLevel,
+            round = 1,
+            heroes = activeHeroes,
+            monsterGroups = monsterGroups,
+            monsterModifierDeck = FrosthavenRulesEngine.createStandardModifierDeck("monsters", "Monsters"),
+            heroModifierDecks = heroDecks,
+            lootDeck = FrosthavenRulesEngine.buildLootDeck(
+                scenario?.lootDeck?.ifEmpty { mapOf("money" to 6, "lumber" to 3, "metal" to 3, "hide" to 3) }
+                    ?: mapOf("money" to 6, "lumber" to 3, "metal" to 3, "hide" to 3),
+                recLevel,
+            ),
+        )
+
+        undoStack.clear()
+        _canUndo.value = false
+        _state.update { current ->
+            val unlocked = (current.campaign.unlockedScenarios + scenarioIdx).distinct()
+            val next = current.copy(
+                tracker = nextTracker,
+                campaign = current.campaign.copy(
+                    campaignName = cleanName,
+                    characters = newActiveChars + retiredKeep,
+                    unlockedScenarios = unlocked,
+                ),
+                hasCompletedOnboarding = true,
+            )
+            repository.saveState(next)
+            next
+        }
+        postToast("Party ready! Loaded Scenario #$scenarioIdx (Lv $recLevel)")
+    }
+
+    fun resetAllProgress(reopenOnboarding: Boolean = true) {
+        undoStack.clear()
+        _canUndo.value = false
+        val fresh = repository.createDefaultState(catalog).copy(
+            hasCompletedOnboarding = !reopenOnboarding,
+        )
+        _state.value = fresh
+        repository.saveState(fresh)
+        postToast("All campaign progress has been reset")
     }
 }

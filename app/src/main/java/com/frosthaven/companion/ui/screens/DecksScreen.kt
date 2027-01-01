@@ -297,14 +297,25 @@ private fun ModifierDeckCard(
                 FilledTonalButton(
                     onClick = onAddBless,
                     modifier = Modifier.weight(1f),
-                ) { Text("+ Bless", fontSize = 12.sp, color = FrostColors.PineGreen) }
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                ) {
+                    com.frosthaven.companion.ui.components.ConditionIcon("bless", size = 16.dp)
+                    Spacer(Modifier.width(4.dp))
+                    Text("Bless", fontSize = 12.sp, color = FrostColors.PineGreen)
+                }
                 FilledTonalButton(
                     onClick = onAddCurse,
                     modifier = Modifier.weight(1f),
-                ) { Text("+ Curse", fontSize = 12.sp, color = FrostColors.ArcanePurple) }
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                ) {
+                    com.frosthaven.companion.ui.components.ConditionIcon("curse", size = 16.dp)
+                    Spacer(Modifier.width(4.dp))
+                    Text("Curse", fontSize = 12.sp, color = FrostColors.ArcanePurple)
+                }
                 OutlinedButton(
                     onClick = onShuffle,
                     modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                 ) {
                     Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
@@ -387,16 +398,33 @@ private fun LootDeckTab(
                         border = BorderStroke(1.5.dp, FrostColors.HearthGold.copy(alpha = 0.6f)),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Column(
-                            modifier = Modifier.padding(20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
-                            if (topDrawn == null) {
-                                Text("No loot drawn yet", color = FrostColors.TextMuted)
-                            } else {
-                                Text("LAST LOOT CARD", fontSize = 10.sp, color = FrostColors.TextMuted)
-                                Spacer(Modifier.height(4.dp))
-                                Text(topDrawn.label, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = FrostColors.HearthGold)
+                            com.frosthaven.companion.ui.components.FrostAssetImage(
+                                relativePath = topDrawn?.let { "loot_cards/${it.kind}.webp" } ?: "loot_cards/back.webp",
+                                fallbackRelativePath = "loot_cards/back.webp",
+                                contentDescription = topDrawn?.label ?: "Loot deck",
+                                modifier = Modifier
+                                    .width(74.dp)
+                                    .height(106.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                if (topDrawn == null) {
+                                    Text("READY TO LOOT", fontSize = 10.sp, color = FrostColors.TextMuted)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text("Tap Draw Loot Card when a hero collects a loot token.", color = FrostColors.TextSecondary, fontSize = 13.sp)
+                                } else {
+                                    Text("LAST LOOT CARD", fontSize = 10.sp, color = FrostColors.TextMuted)
+                                    Spacer(Modifier.height(4.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        com.frosthaven.companion.ui.components.ResourceIcon(topDrawn.kind, size = 24.dp)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(topDrawn.label, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = FrostColors.HearthGold)
+                                    }
+                                }
                             }
                         }
                     }
@@ -435,8 +463,13 @@ private fun LootDeckTab(
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(kind.replace("_", " ").replaceFirstChar { it.uppercase() }, color = FrostColors.TextPrimary)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    com.frosthaven.companion.ui.components.ResourceIcon(kind, size = 20.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(kind.replace("_", " ").replaceFirstChar { it.uppercase() }, color = FrostColors.TextPrimary)
+                                }
                                 Text(
                                     if (kind == "money") "${amt}g" else "×$amt",
                                     fontWeight = FontWeight.Bold,

@@ -148,4 +148,29 @@ class FrosthavenRulesEngineTest {
         assertEquals(7, rules.cheatSheets.size)
         assertEquals(9, rules.chapters.size)
     }
+
+    @Test
+    fun persistedStateOnboardingFlagDefaultsCleanly() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val fresh = AppPersistedState()
+        assertFalse(fresh.hasCompletedOnboarding)
+
+        // Old backup JSON without hasCompletedOnboarding still deserializes cleanly
+        val legacy = json.decodeFromString<AppPersistedState>("""{"tracker":{},"campaign":{}}""")
+        assertFalse(legacy.hasCompletedOnboarding)
+        assertEquals("Frosthaven Expedition", legacy.campaign.campaignName)
+    }
+
+    @Test
+    fun bundledVisualAssetsExist() {
+        val imgDir = java.io.File("src/main/assets/frosthaven/images")
+        assertTrue(java.io.File(imgDir, "logo_fh.webp").exists())
+        assertEquals(17, java.io.File(imgDir, "classes").listFiles()?.size ?: 0)
+        assertEquals(17, java.io.File(imgDir, "class_portraits").listFiles()?.size ?: 0)
+        assertEquals(15, java.io.File(imgDir, "conditions").listFiles()?.size ?: 0)
+        assertEquals(6, java.io.File(imgDir, "elements").listFiles()?.size ?: 0)
+        assertTrue((java.io.File(imgDir, "monsters").listFiles()?.size ?: 0) >= 100)
+        assertTrue((java.io.File(imgDir, "loot_cards").listFiles()?.size ?: 0) >= 11)
+        assertTrue((java.io.File(imgDir, "loot_icons").listFiles()?.size ?: 0) >= 11)
+    }
 }
