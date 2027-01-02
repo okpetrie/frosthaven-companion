@@ -32,7 +32,10 @@ import androidx.compose.ui.unit.sp
 import com.frosthaven.companion.data.FrosthavenRulesEngine
 import com.frosthaven.companion.ui.components.CenteredMaxWidth
 import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
+import com.frosthaven.companion.ui.components.NordicRuneDivider
+import com.frosthaven.companion.ui.components.frostCardFrame
 import com.frosthaven.companion.ui.theme.FrostColors
+import com.frosthaven.companion.ui.theme.FrostOrnamentLevel
 import com.frosthaven.companion.ui.theme.FrostThemeMode
 import com.frosthaven.companion.ui.theme.isDynamicColorSupported
 import com.frosthaven.companion.viewmodel.FrosthavenViewModel
@@ -173,7 +176,9 @@ fun SettingsScreen(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         ),
                         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .frostCardFrame(accentColor = FrostColors.BronzeTrim, cornerRadius = 18.dp),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -181,13 +186,13 @@ fun SettingsScreen(
                         ) {
                             SettingsSectionHeader(
                                 icon = Icons.Default.Palette,
-                                title = "APPEARANCE & MATERIAL 3 THEMES",
-                                subtitle = "Switch anytime between Frosthaven's custom dark/light palettes and Android Material You wallpaper colors.",
+                                title = "APPEARANCE & FROST THEMES",
+                                subtitle = "Choose from Frosthaven Dark/Light, Nordic Frost Parchment & Glacial Runestone, or Material You wallpaper themes.",
                                 tint = FrostColors.IceCyan,
                             )
 
                             val modes = FrostThemeMode.entries
-                            // 2x2 responsive visual theme selector grid
+                            // 2-column visual theme selector grid (6 themes -> 3 rows)
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 modes.chunked(2).forEach { rowModes ->
                                     Row(
@@ -214,6 +219,33 @@ fun SettingsScreen(
                                     color = FrostColors.TextMuted,
                                 )
                             }
+
+                            NordicRuneDivider(title = "Frost Visual Style")
+
+                            val activeOrnament = FrostOrnamentLevel.fromId(appState.frostOrnamentLevel)
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    activeOrnament.subtitle,
+                                    fontSize = 12.sp,
+                                    color = FrostColors.TextSecondary,
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    FrostOrnamentLevel.entries.forEach { level ->
+                                        val isSelected = activeOrnament == level
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = { viewModel.setFrostOrnamentLevel(level.id) },
+                                            leadingIcon = if (isSelected) {
+                                                { Icon(Icons.Default.AcUnit, contentDescription = null, modifier = Modifier.size(15.dp)) }
+                                            } else null,
+                                            label = { Text(level.label, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium) },
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -226,7 +258,9 @@ fun SettingsScreen(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         ),
                         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .frostCardFrame(accentColor = FrostColors.HearthGold, cornerRadius = 18.dp),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -673,6 +707,18 @@ private fun ThemePreviewCard(
     val context = LocalContext.current
     val (bgColor, surfaceColor, primaryColor, accentColor) = remember(mode, dynamicSupported) {
         when {
+            mode == FrostThemeMode.FROST_PARCHMENT -> ThemePreviewSwatch(
+                Color(0xFFECE4D3),
+                Color(0xFFF7F2E7),
+                Color(0xFF1F4E6C),
+                Color(0xFFA68955),
+            )
+            mode == FrostThemeMode.GLACIAL_RUNESTONE -> ThemePreviewSwatch(
+                Color(0xFF182028),
+                Color(0xFF2B3846),
+                Color(0xFF90DAF6),
+                Color(0xFFE2BA6E),
+            )
             mode == FrostThemeMode.DYNAMIC_DARK && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 val dyn = dynamicDarkColorScheme(context)
                 ThemePreviewSwatch(dyn.background, dyn.surfaceContainerHigh, dyn.primary, dyn.tertiary)
@@ -707,7 +753,15 @@ private fun ThemePreviewCard(
         shape = RoundedCornerShape(14.dp),
         color = containerColor,
         border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
-        modifier = modifier.clickable { onClick() },
+        modifier = modifier
+            .then(
+                if (mode.isOrnateFrost) {
+                    Modifier.frostCardFrame(accentColor = accentColor, cornerRadius = 14.dp, alwaysApplyOnHero = true)
+                } else {
+                    Modifier
+                },
+            )
+            .clickable { onClick() },
     ) {
         Column(
             modifier = Modifier.padding(10.dp),
@@ -720,7 +774,7 @@ private fun ThemePreviewCard(
                     .height(44.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(bgColor)
-                    .border(1.dp, primaryColor.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                    .border(1.dp, (if (mode.isOrnateFrost) accentColor else primaryColor).copy(alpha = 0.48f), RoundedCornerShape(10.dp))
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
                 Row(
@@ -752,7 +806,16 @@ private fun ThemePreviewCard(
                                 .background(surfaceColor),
                         )
                     }
-                    if (selected) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (mode.isOrnateFrost && !selected) {
+                            Icon(
+                                Icons.Default.AcUnit,
+                                contentDescription = "Frost theme",
+                                tint = primaryColor,
+                                modifier = Modifier.size(15.dp),
+                            )
+                        }
+                        if (selected) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
@@ -766,6 +829,7 @@ private fun ThemePreviewCard(
                                 tint = if (mode.isLight) Color.White else Color(0xFF061017),
                                 modifier = Modifier.size(13.dp),
                             )
+                        }
                         }
                     }
                 }

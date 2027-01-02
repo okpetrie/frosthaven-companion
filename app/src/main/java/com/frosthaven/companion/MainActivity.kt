@@ -38,6 +38,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.frosthaven.companion.ui.components.DockedReferencePanel
 import com.frosthaven.companion.ui.components.FloatingReferencePopover
 import com.frosthaven.companion.ui.components.FoldableCreaseDivider
+import com.frosthaven.companion.ui.components.FrostAmbientBackdrop
+import com.frosthaven.companion.ui.components.FrostIcicleRuneTopBar
 import com.frosthaven.companion.ui.components.FrostLayoutInfo
 import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
 import com.frosthaven.companion.ui.components.classifyWindowWidth
@@ -49,6 +51,7 @@ import com.frosthaven.companion.ui.screens.RulesScreen
 import com.frosthaven.companion.ui.screens.SettingsScreen
 import com.frosthaven.companion.ui.screens.TrackerScreen
 import com.frosthaven.companion.ui.theme.FrostColors
+import com.frosthaven.companion.ui.theme.FrostOrnamentLevel
 import com.frosthaven.companion.ui.theme.FrostThemeMode
 import com.frosthaven.companion.ui.theme.FrosthavenCompanionTheme
 import com.frosthaven.companion.viewmodel.FrosthavenViewModel
@@ -76,8 +79,14 @@ class MainActivity : ComponentActivity() {
 private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
     val appState by viewModel.state.collectAsState()
     val themeMode = remember(appState.themeMode) { FrostThemeMode.fromId(appState.themeMode) }
+    val ornamentLevel = remember(appState.frostOrnamentLevel) {
+        FrostOrnamentLevel.fromId(appState.frostOrnamentLevel)
+    }
 
-    FrosthavenCompanionTheme(themeMode = themeMode) {
+    FrosthavenCompanionTheme(
+        themeMode = themeMode,
+        ornamentLevel = ornamentLevel,
+    ) {
         FrosthavenAppShell(
             viewModel = viewModel,
             themeMode = themeMode,
@@ -343,59 +352,64 @@ private fun FrosthavenAppShell(
                             )
                         }
                         CompositionLocalProvider(LocalFrostLayoutInfo provides contentLayout) {
-                            when (setupStep) {
-                                SetupFlowStep.INTRO -> IntroGuideScreen(
-                                    isFirstTime = !appState.hasCompletedOnboarding,
-                                    onContinueToPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
-                                    onSkipOrClose = {
-                                        if (!appState.hasCompletedOnboarding) {
-                                            viewModel.completeOnboarding()
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                FrostIcicleRuneTopBar()
+                                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                    when (setupStep) {
+                                        SetupFlowStep.INTRO -> IntroGuideScreen(
+                                            isFirstTime = !appState.hasCompletedOnboarding,
+                                            onContinueToPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
+                                            onSkipOrClose = {
+                                                if (!appState.hasCompletedOnboarding) {
+                                                    viewModel.completeOnboarding()
+                                                }
+                                                setupStepName = SetupFlowStep.NONE.name
+                                            },
+                                            onOpenQuickRule = { viewModel.openHelp(it) },
+                                        )
+                                        SetupFlowStep.PARTY_SETUP -> PartySetupScreen(
+                                            catalog = viewModel.catalog,
+                                            initialCampaignName = appState.campaign.campaignName,
+                                            initialHeroes = appState.campaign.characters,
+                                            initialScenarioIndex = appState.tracker.scenarioIndex,
+                                            showSpoilersInitially = appState.campaign.showSpoilers,
+                                            isFirstTime = !appState.hasCompletedOnboarding,
+                                            onBack = {
+                                                setupStepName = if (!appState.hasCompletedOnboarding) {
+                                                    SetupFlowStep.INTRO.name
+                                                } else {
+                                                    SetupFlowStep.NONE.name
+                                                }
+                                            },
+                                            onCompleteSetup = { name, heroes, scenarioIdx ->
+                                                viewModel.applyPartySetup(name, heroes, scenarioIdx)
+                                                currentDestName = AppDestination.TRACKER.name
+                                                setupStepName = SetupFlowStep.NONE.name
+                                            },
+                                        )
+                                        SetupFlowStep.NONE -> when (currentDest) {
+                                            AppDestination.TRACKER -> TrackerScreen(
+                                                viewModel = viewModel,
+                                                keepScreenAwake = keepScreenAwake,
+                                                onToggleKeepScreenAwake = { viewModel.setKeepScreenAwake(!keepScreenAwake) },
+                                                onJumpToDecks = { currentDestName = AppDestination.DECKS.name },
+                                            )
+                                            AppDestination.DECKS -> DecksScreen(viewModel = viewModel)
+                                            AppDestination.RULES -> RulesScreen(viewModel = viewModel)
+                                            AppDestination.CAMPAIGN -> CampaignScreen(
+                                                viewModel = viewModel,
+                                                onPlayScenarioInTracker = { currentDestName = AppDestination.TRACKER.name },
+                                                onOpenIntro = { setupStepName = SetupFlowStep.INTRO.name },
+                                                onOpenPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
+                                                onOpenSettings = { currentDestName = AppDestination.SETTINGS.name },
+                                            )
+                                            AppDestination.SETTINGS -> SettingsScreen(
+                                                viewModel = viewModel,
+                                                onOpenIntro = { setupStepName = SetupFlowStep.INTRO.name },
+                                                onOpenPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
+                                            )
                                         }
-                                        setupStepName = SetupFlowStep.NONE.name
-                                    },
-                                    onOpenQuickRule = { viewModel.openHelp(it) },
-                                )
-                                SetupFlowStep.PARTY_SETUP -> PartySetupScreen(
-                                    catalog = viewModel.catalog,
-                                    initialCampaignName = appState.campaign.campaignName,
-                                    initialHeroes = appState.campaign.characters,
-                                    initialScenarioIndex = appState.tracker.scenarioIndex,
-                                    showSpoilersInitially = appState.campaign.showSpoilers,
-                                    isFirstTime = !appState.hasCompletedOnboarding,
-                                    onBack = {
-                                        setupStepName = if (!appState.hasCompletedOnboarding) {
-                                            SetupFlowStep.INTRO.name
-                                        } else {
-                                            SetupFlowStep.NONE.name
-                                        }
-                                    },
-                                    onCompleteSetup = { name, heroes, scenarioIdx ->
-                                        viewModel.applyPartySetup(name, heroes, scenarioIdx)
-                                        currentDestName = AppDestination.TRACKER.name
-                                        setupStepName = SetupFlowStep.NONE.name
-                                    },
-                                )
-                                SetupFlowStep.NONE -> when (currentDest) {
-                                    AppDestination.TRACKER -> TrackerScreen(
-                                        viewModel = viewModel,
-                                        keepScreenAwake = keepScreenAwake,
-                                        onToggleKeepScreenAwake = { viewModel.setKeepScreenAwake(!keepScreenAwake) },
-                                        onJumpToDecks = { currentDestName = AppDestination.DECKS.name },
-                                    )
-                                    AppDestination.DECKS -> DecksScreen(viewModel = viewModel)
-                                    AppDestination.RULES -> RulesScreen(viewModel = viewModel)
-                                    AppDestination.CAMPAIGN -> CampaignScreen(
-                                        viewModel = viewModel,
-                                        onPlayScenarioInTracker = { currentDestName = AppDestination.TRACKER.name },
-                                        onOpenIntro = { setupStepName = SetupFlowStep.INTRO.name },
-                                        onOpenPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
-                                        onOpenSettings = { currentDestName = AppDestination.SETTINGS.name },
-                                    )
-                                    AppDestination.SETTINGS -> SettingsScreen(
-                                        viewModel = viewModel,
-                                        onOpenIntro = { setupStepName = SetupFlowStep.INTRO.name },
-                                        onOpenPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
-                                    )
+                                    }
                                 }
                             }
                         }
@@ -415,6 +429,9 @@ private fun FrosthavenAppShell(
                 }
             }
         }
+
+        // Non-interactive ambient frost corner mist & gentle drifting snowfall (in Full Fantasy mode)
+        FrostAmbientBackdrop(modifier = Modifier.fillMaxSize())
 
         // Compact Floating Popover Card on Phones (replaces pull-up bottom sheet!)
         if (!showDockedHelp && helpTopicId != null) {

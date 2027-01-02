@@ -28,8 +28,11 @@ import com.frosthaven.companion.data.FrosthavenRulesEngine
 import com.frosthaven.companion.model.*
 import com.frosthaven.companion.ui.components.CenteredMaxWidth
 import com.frosthaven.companion.ui.components.ClassPortraitBadge
+import com.frosthaven.companion.ui.components.ForgedClassCrestMedallion
 import com.frosthaven.companion.ui.components.FrostAssetImage
+import com.frosthaven.companion.ui.components.HeroClassBannerHeader
 import com.frosthaven.companion.ui.components.StatStepper
+import com.frosthaven.companion.ui.components.frostCardFrame
 import com.frosthaven.companion.ui.theme.FrostColors
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -370,48 +373,33 @@ fun PartySetupScreen(
                         val maxHp = cls?.maxHpForLevel(hero.level) ?: 10
 
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = FrostColors.ElevatedCard,
-                            border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
-                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.2.dp, accent.copy(alpha = 0.72f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .frostCardFrame(accentColor = accent, cornerRadius = 14.dp, alwaysApplyOnHero = true),
                         ) {
-                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        ClassPortraitBadge(
-                                            classId = hero.classId,
-                                            accent = accent,
-                                            showPortrait = cls?.starting == true || showLockedClasses,
-                                            size = 44.dp,
-                                        )
-                                        Spacer(Modifier.width(10.dp))
-                                        Column {
-                                            Text(
-                                                cls?.displayName(showLockedClasses) ?: hero.classId,
-                                                fontWeight = FontWeight.Bold,
-                                                color = accent,
-                                                fontSize = 14.sp,
-                                            )
-                                            Text(
-                                                "Max HP $maxHp • Hand ${cls?.handSizeLabel ?: "10"}",
-                                                fontSize = 11.sp,
-                                                color = FrostColors.TextMuted,
-                                            )
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                HeroClassBannerHeader(
+                                    title = cls?.displayName(showLockedClasses) ?: hero.classId,
+                                    subtitle = "Max HP $maxHp • Hand ${cls?.handSizeLabel ?: "10"}",
+                                    classId = hero.classId,
+                                    accent = accent,
+                                    showPortrait = cls?.starting == true || showLockedClasses,
+                                    trailingSlot = {
+                                        IconButton(
+                                            onClick = { draftHeroes.removeAll { it.id == hero.id } },
+                                            modifier = Modifier.size(30.dp),
+                                        ) {
+                                            Icon(Icons.Default.Close, contentDescription = "Remove hero", tint = Color(0xFFFFB4AB), modifier = Modifier.size(18.dp))
                                         }
-                                    }
-                                    IconButton(
-                                        onClick = { draftHeroes.removeAll { it.id == hero.id } },
-                                        modifier = Modifier.size(30.dp),
-                                    ) {
-                                        Icon(Icons.Default.Close, contentDescription = "Remove hero", tint = FrostColors.EmberRed, modifier = Modifier.size(18.dp))
-                                    }
-                                }
+                                    },
+                                )
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -467,9 +455,9 @@ fun PartySetupScreen(
                     val canAdd = draftHeroes.size < 4
 
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = if (alreadyPicked) accent.copy(alpha = 0.16f) else FrostColors.SlateSurface,
-                        border = BorderStroke(1.dp, if (alreadyPicked) accent else FrostColors.CardBorder),
+                        border = BorderStroke(if (alreadyPicked) 1.5.dp else 1.dp, if (alreadyPicked) accent else FrostColors.CardBorder),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
@@ -492,17 +480,17 @@ fun PartySetupScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            ClassPortraitBadge(
+                            ForgedClassCrestMedallion(
                                 classId = cls.id,
                                 accent = accent,
                                 showPortrait = cls.starting || showLockedClasses,
-                                size = 42.dp,
+                                size = 46.dp,
                             )
                             Spacer(Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     cls.displayName(showLockedClasses) + if (!cls.starting) " (Unlockable)" else "",
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontWeight = FontWeight.Bold,
                                     color = if (alreadyPicked) accent else FrostColors.TextPrimary,
                                     fontSize = 14.sp,
                                 )

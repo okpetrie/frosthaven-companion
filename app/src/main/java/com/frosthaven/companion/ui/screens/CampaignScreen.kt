@@ -30,6 +30,7 @@ import com.frosthaven.companion.model.*
 import com.frosthaven.companion.ui.components.CenteredMaxWidth
 import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
 import com.frosthaven.companion.ui.components.StatStepper
+import com.frosthaven.companion.ui.components.frostCardFrame
 import com.frosthaven.companion.ui.theme.FrostColors
 import com.frosthaven.companion.viewmodel.FrosthavenViewModel
 
@@ -209,10 +210,12 @@ private fun OutpostOverviewTab(
         // Calendar & Season Banner
         item {
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = FrostColors.SlateSurface,
                 border = BorderStroke(1.2.dp, seasonColor.copy(alpha = 0.65f)),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .frostCardFrame(accentColor = seasonColor, cornerRadius = 16.dp, alwaysApplyOnHero = true),
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -479,44 +482,45 @@ private fun PartyCharactersTab(
             val def = catalog.charactersById[ch.classId]
             val accent = FrostColors.parseHex(def?.colorHex ?: "#56CCF2")
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = FrostColors.ElevatedCard,
-                border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
+                border = BorderStroke(1.2.dp, accent.copy(alpha = 0.72f)),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .frostCardFrame(accentColor = accent, cornerRadius = 16.dp, alwaysApplyOnHero = true)
                     .clickable { onEditHero(ch) },
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            com.frosthaven.companion.ui.components.ClassPortraitBadge(
-                                classId = ch.classId,
-                                accent = accent,
-                                showPortrait = def?.starting == true || campaign.showSpoilers,
-                                size = 44.dp,
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Column {
-                                Text(ch.name, style = MaterialTheme.typography.titleMedium)
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    com.frosthaven.companion.ui.components.HeroClassBannerHeader(
+                        title = ch.name,
+                        subtitle = "${def?.displayName(campaign.showSpoilers) ?: ch.classId} • Lv ${ch.level} • Max HP ${def?.maxHpForLevel(ch.level) ?: 10}",
+                        classId = ch.classId,
+                        accent = accent,
+                        showPortrait = def?.starting == true || campaign.showSpoilers,
+                        trailingSlot = {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f),
+                            ) {
                                 Text(
-                                    "${def?.displayName(campaign.showSpoilers) ?: ch.classId} • Lv ${ch.level} • Max HP ${def?.maxHpForLevel(ch.level) ?: 10}",
-                                    fontSize = 12.sp,
-                                    color = accent,
+                                    "Edit ▸",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = androidx.compose.ui.graphics.Color(0xFFF5E6C4),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 )
                             }
-                        }
-                        Text("Edit ▸", fontSize = 12.sp, color = FrostColors.IceCyan)
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "XP ${ch.xp}/${FrosthavenRulesEngine.xpForNextLevel(ch.level)} • ${ch.gold}g • ${ch.checkmarks}✓ • ${ch.unlockedPerkIds.size} Perks • ${ch.ownedItemIds.size} Items",
-                        fontSize = 12.sp,
-                        color = FrostColors.TextSecondary,
+                        },
                     )
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                        Text(
+                            "XP ${ch.xp}/${FrosthavenRulesEngine.xpForNextLevel(ch.level)} • ${ch.gold}g • ${ch.checkmarks}✓ • ${ch.unlockedPerkIds.size} Perks • ${ch.ownedItemIds.size} Items",
+                            fontSize = 12.sp,
+                            color = FrostColors.TextSecondary,
+                        )
+                    }
                 }
             }
         }

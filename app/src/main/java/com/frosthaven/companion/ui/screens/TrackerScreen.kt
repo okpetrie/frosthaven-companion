@@ -34,8 +34,10 @@ import com.frosthaven.companion.model.*
 import com.frosthaven.companion.ui.components.ConditionChipWithHelp
 import com.frosthaven.companion.ui.components.ElementInfusionBar
 import com.frosthaven.companion.ui.components.FoldableCreaseDivider
+import com.frosthaven.companion.ui.components.HeroClassBannerHeader
 import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
 import com.frosthaven.companion.ui.components.StatStepper
+import com.frosthaven.companion.ui.components.frostCardFrame
 import com.frosthaven.companion.ui.theme.FrostColors
 import com.frosthaven.companion.viewmodel.FrosthavenViewModel
 
@@ -528,7 +530,13 @@ private fun ScenarioHeaderCard(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .frostCardFrame(
+                accentColor = FrostColors.BronzeTrim,
+                cornerRadius = 20.dp,
+                alwaysApplyOnHero = true,
+            ),
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -875,25 +883,32 @@ private fun HeroTrackerCard(
     val alphaBg = if (hero.actedThisRound) 0.55f else 1f
 
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = FrostColors.ElevatedCard.copy(alpha = alphaBg),
-        border = BorderStroke(1.2.dp, accent.copy(alpha = if (hero.actedThisRound) 0.3f else 0.7f)),
-        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.2.dp, accent.copy(alpha = if (hero.actedThisRound) 0.35f else 0.78f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .frostCardFrame(
+                accentColor = accent,
+                cornerRadius = 16.dp,
+                alwaysApplyOnHero = true,
+            ),
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    // Initiative badge
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HeroClassBannerHeader(
+                title = hero.name,
+                subtitle = "${classDef?.displayName(showSpoilers) ?: hero.classId} • Lv ${hero.level}",
+                classId = hero.classId,
+                accent = accent,
+                showPortrait = classDef?.starting == true || showSpoilers,
+                leadingSlot = {
+                    // Interactive Initiative badge
                     Box(
                         modifier = Modifier
-                            .size(42.dp)
+                            .size(40.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(accent.copy(alpha = 0.22f))
-                            .border(1.5.dp, accent, RoundedCornerShape(10.dp))
+                            .background(Color(0xFF0E1720).copy(alpha = 0.78f))
+                            .border(1.5.dp, Color(0xFFF5E6C4).copy(alpha = 0.85f), RoundedCornerShape(10.dp))
                             .clickable { onEditInitiative() },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -904,38 +919,25 @@ private fun HeroTrackerCard(
                                 else -> "--"
                             },
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 15.sp,
-                            color = accent,
+                            fontSize = 14.sp,
+                            color = Color(0xFFF5E6C4),
                         )
                     }
-                    Spacer(Modifier.width(8.dp))
-                    com.frosthaven.companion.ui.components.ClassPortraitBadge(
-                        classId = hero.classId,
-                        accent = accent,
-                        showPortrait = classDef?.starting == true || showSpoilers,
-                        size = 42.dp,
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text(hero.name, style = MaterialTheme.typography.titleMedium, color = FrostColors.TextPrimary)
-                        Text(
-                            "${classDef?.displayName(showSpoilers) ?: hero.classId} • Lv ${hero.level}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = accent,
-                        )
-                    }
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                },
+                trailingSlot = {
                     Checkbox(
                         checked = hero.actedThisRound,
                         onCheckedChange = { onToggleActed() },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = accent,
+                            uncheckedColor = Color(0xFFF5E6C4).copy(alpha = 0.8f),
+                            checkmarkColor = Color(0xFF0A1118),
+                        ),
                     )
-                }
-            }
+                },
+            )
 
-            Spacer(Modifier.height(10.dp))
-
+            Column(modifier = Modifier.padding(12.dp)) {
             // HP / XP / Loot steppers
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1068,6 +1070,7 @@ private fun HeroTrackerCard(
                         )
                     }
                 }
+            }
             }
         }
     }
