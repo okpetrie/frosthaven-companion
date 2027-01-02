@@ -213,6 +213,11 @@ data class AppPersistedState(
     val campaign: CampaignState = CampaignState(),
     val hasCompletedOnboarding: Boolean = false,
     val themeMode: String = "FROSTHAVEN_DARK",
+    val keepScreenAwake: Boolean = false,
+    val autoSpawnByPartySize: Boolean = true,
+    val showFloatingUndoButton: Boolean = true,
+    val referenceHelpStyle: String = "AUTO", // AUTO | DOCKED | POPOVER
+    val lastBackupEpochMs: Long = 0L,
 )
 
 data class PartyDraftHero(

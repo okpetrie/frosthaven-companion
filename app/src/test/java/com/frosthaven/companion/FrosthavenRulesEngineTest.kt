@@ -404,5 +404,28 @@ class FrosthavenRulesEngineTest {
         val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
         val legacy = json.decodeFromString<AppPersistedState>("""{"tracker":{},"campaign":{}}""")
         assertEquals("FROSTHAVEN_DARK", legacy.themeMode)
+        assertEquals(false, legacy.keepScreenAwake)
+        assertEquals(true, legacy.autoSpawnByPartySize)
+        assertEquals(true, legacy.showFloatingUndoButton)
+        assertEquals("AUTO", legacy.referenceHelpStyle)
+        assertEquals(0L, legacy.lastBackupEpochMs)
+
+        // Round-trip serialization of updated settings fields
+        val customized = legacy.copy(
+            themeMode = "DYNAMIC_LIGHT",
+            keepScreenAwake = true,
+            autoSpawnByPartySize = false,
+            showFloatingUndoButton = false,
+            referenceHelpStyle = "POPOVER",
+            lastBackupEpochMs = 1798850000000L,
+        )
+        val encoded = json.encodeToString(AppPersistedState.serializer(), customized)
+        val decoded = json.decodeFromString<AppPersistedState>(encoded)
+        assertEquals("DYNAMIC_LIGHT", decoded.themeMode)
+        assertEquals(true, decoded.keepScreenAwake)
+        assertEquals(false, decoded.autoSpawnByPartySize)
+        assertEquals(false, decoded.showFloatingUndoButton)
+        assertEquals("POPOVER", decoded.referenceHelpStyle)
+        assertEquals(1798850000000L, decoded.lastBackupEpochMs)
     }
 }

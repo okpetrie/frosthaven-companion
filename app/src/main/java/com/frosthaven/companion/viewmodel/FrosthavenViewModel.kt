@@ -93,8 +93,15 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
         _canUndo.value = undoStack.isNotEmpty()
         _undoCount.value = undoStack.size
         _state.update { current ->
-            // Preserve the user's currently chosen UI theme when undoing game actions
-            val restored = prev.copy(themeMode = current.themeMode)
+            // Preserve the user's UI & tabletop settings when undoing game actions
+            val restored = prev.copy(
+                themeMode = current.themeMode,
+                keepScreenAwake = current.keepScreenAwake,
+                autoSpawnByPartySize = current.autoSpawnByPartySize,
+                showFloatingUndoButton = current.showFloatingUndoButton,
+                referenceHelpStyle = current.referenceHelpStyle,
+                lastBackupEpochMs = current.lastBackupEpochMs,
+            )
             repository.saveState(restored)
             restored
         }
@@ -102,6 +109,10 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun undoTracker() = undo()
+
+    fun showMessage(msg: String) {
+        postToast(msg)
+    }
 
     fun setThemeMode(modeId: String) {
         _state.update { current ->
@@ -111,11 +122,59 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun setKeepScreenAwake(enabled: Boolean) {
+        _state.update { current ->
+            val next = current.copy(keepScreenAwake = enabled)
+            repository.saveState(next)
+            next
+        }
+        postToast(if (enabled) "Keep Screen Awake enabled" else "Keep Screen Awake disabled")
+    }
+
+    fun setAutoSpawnByPartySize(enabled: Boolean) {
+        _state.update { current ->
+            val next = current.copy(autoSpawnByPartySize = enabled)
+            repository.saveState(next)
+            next
+        }
+        postToast(if (enabled) "Auto-spawn enemies by party size ON" else "Manual enemy spawning mode ON")
+    }
+
+    fun setShowFloatingUndoButton(enabled: Boolean) {
+        _state.update { current ->
+            val next = current.copy(showFloatingUndoButton = enabled)
+            repository.saveState(next)
+            next
+        }
+    }
+
+    fun setReferenceHelpStyle(style: String) {
+        val normalized = when (style.uppercase()) {
+            "DOCKED", "POPOVER" -> style.uppercase()
+            else -> "AUTO"
+        }
+        _state.update { current ->
+            val next = current.copy(referenceHelpStyle = normalized)
+            repository.saveState(next)
+            next
+        }
+    }
+
+    fun markBackupExported(toast: String? = null) {
+        _state.update { current ->
+            val next = current.copy(lastBackupEpochMs = System.currentTimeMillis())
+            repository.saveState(next)
+            next
+        }
+        toast?.let { postToast(it) }
+    }
+
     // ==================== SCENARIO TRACKER ====================
 
     fun loadScenario(scenarioIndex: String) {
         val sc = catalog.scenariosByIndex[scenarioIndex] ?: return
-        val party = _state.value.campaign.characters.filter { !it.retired }
+        val currentState = _state.value
+        val party = currentState.campaign.characters.filter { !it.retired }
         val heroes = if (party.isNotEmpty()) {
             party.map { ch ->
                 val maxHp = catalog.charactersById[ch.classId]?.maxHpForLevel(ch.level) ?: 10
@@ -130,26 +189,30 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
                 )
             }
         } else {
-            _state.value.tracker.heroes
+            currentState.tracker.heroes
         }
         val level = FrosthavenRulesEngine.recommendedScenarioLevel(heroes.map { it.level })
         val partySize = heroes.size.coerceIn(2, 4)
 
-        val monsterGroups = FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(
-            scenario = sc,
-            catalog = catalog,
-            scenarioLevel = level,
-            partySize = partySize,
-        )
+        val monsterGroups = if (currentState.autoSpawnByPartySize) {
+            FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(
+                scenario = sc,
+                catalog = catalog,
+                scenarioLevel = level,
+                partySize = partySize,
+            )
+        } else {
+            emptyList()
+        }
         val initialRevealed = listOfNotNull(sc.stages.firstOrNull()?.id)
 
         val heroDecks = heroes.associate { h ->
-            h.id to (_state.value.tracker.heroModifierDecks[h.id]?.let {
+            h.id to (currentState.tracker.heroModifierDecks[h.id]?.let {
                 FrosthavenRulesEngine.shuffleModifierDeck(it)
             } ?: FrosthavenRulesEngine.createStandardModifierDeck(h.id, h.name))
         }
 
-        mutateTracker {
+        mutateTracker(actionLabel = "load scenario #${sc.index}") {
             ScenarioTrackerState(
                 scenarioIndex = sc.index,
                 scenarioName = sc.name,
@@ -167,7 +230,11 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
             )
         }
         val standeeTotal = monsterGroups.sumOf { it.standees.size }
-        postToast("Loaded #${sc.index}: ${sc.name} (Lv $level • $standeeTotal enemies for ${partySize}P)")
+        if (currentState.autoSpawnByPartySize) {
+            postToast("Loaded #${sc.index}: ${sc.name} (Lv $level • $standeeTotal enemies for ${partySize}P)")
+        } else {
+            postToast("Loaded #${sc.index}: ${sc.name} (Lv $level • manual monster setup)")
+        }
     }
 
     fun revealStage(stageId: String) {
@@ -1038,7 +1105,7 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
             )
         }
 
-        val monsterGroups = if (scenario != null) {
+        val monsterGroups = if (scenario != null && _state.value.autoSpawnByPartySize) {
             FrosthavenRulesEngine.buildInitialMonsterGroupsForScenario(
                 scenario = scenario,
                 catalog = catalog,
@@ -1092,13 +1159,18 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun resetAllProgress(reopenOnboarding: Boolean = true) {
-        val currentTheme = _state.value.themeMode
+        val prev = _state.value
         undoStack.clear()
         _canUndo.value = false
         _undoCount.value = 0
         val fresh = repository.createDefaultState(catalog).copy(
             hasCompletedOnboarding = !reopenOnboarding,
-            themeMode = currentTheme,
+            themeMode = prev.themeMode,
+            keepScreenAwake = prev.keepScreenAwake,
+            autoSpawnByPartySize = prev.autoSpawnByPartySize,
+            showFloatingUndoButton = prev.showFloatingUndoButton,
+            referenceHelpStyle = prev.referenceHelpStyle,
+            lastBackupEpochMs = prev.lastBackupEpochMs,
         )
         _state.value = fresh
         repository.saveState(fresh)
