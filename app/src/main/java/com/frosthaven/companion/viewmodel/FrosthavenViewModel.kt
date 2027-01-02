@@ -100,6 +100,7 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
                 autoSpawnByPartySize = current.autoSpawnByPartySize,
                 showFloatingUndoButton = current.showFloatingUndoButton,
                 referenceHelpStyle = current.referenceHelpStyle,
+                frostOrnamentLevel = current.frostOrnamentLevel,
                 lastBackupEpochMs = current.lastBackupEpochMs,
             )
             repository.saveState(restored)
@@ -155,6 +156,18 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
         }
         _state.update { current ->
             val next = current.copy(referenceHelpStyle = normalized)
+            repository.saveState(next)
+            next
+        }
+    }
+
+    fun setFrostOrnamentLevel(level: String) {
+        val normalized = when (level.uppercase()) {
+            "NONE", "FULL" -> level.uppercase()
+            else -> "BALANCED"
+        }
+        _state.update { current ->
+            val next = current.copy(frostOrnamentLevel = normalized)
             repository.saveState(next)
             next
         }
@@ -1170,6 +1183,7 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
             autoSpawnByPartySize = prev.autoSpawnByPartySize,
             showFloatingUndoButton = prev.showFloatingUndoButton,
             referenceHelpStyle = prev.referenceHelpStyle,
+            frostOrnamentLevel = prev.frostOrnamentLevel,
             lastBackupEpochMs = prev.lastBackupEpochMs,
         )
         _state.value = fresh

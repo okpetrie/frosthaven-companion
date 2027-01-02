@@ -217,6 +217,7 @@ data class AppPersistedState(
     val autoSpawnByPartySize: Boolean = true,
     val showFloatingUndoButton: Boolean = true,
     val referenceHelpStyle: String = "AUTO", // AUTO | DOCKED | POPOVER
+    val frostOrnamentLevel: String = "BALANCED", // NONE | BALANCED | FULL
     val lastBackupEpochMs: Long = 0L,
 )
 

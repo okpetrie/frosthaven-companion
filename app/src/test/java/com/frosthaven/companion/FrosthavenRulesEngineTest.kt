@@ -408,24 +408,27 @@ class FrosthavenRulesEngineTest {
         assertEquals(true, legacy.autoSpawnByPartySize)
         assertEquals(true, legacy.showFloatingUndoButton)
         assertEquals("AUTO", legacy.referenceHelpStyle)
+        assertEquals("BALANCED", legacy.frostOrnamentLevel)
         assertEquals(0L, legacy.lastBackupEpochMs)
 
         // Round-trip serialization of updated settings fields
         val customized = legacy.copy(
-            themeMode = "DYNAMIC_LIGHT",
+            themeMode = "GLACIAL_RUNESTONE",
             keepScreenAwake = true,
             autoSpawnByPartySize = false,
             showFloatingUndoButton = false,
             referenceHelpStyle = "POPOVER",
+            frostOrnamentLevel = "FULL",
             lastBackupEpochMs = 1798850000000L,
         )
         val encoded = json.encodeToString(AppPersistedState.serializer(), customized)
         val decoded = json.decodeFromString<AppPersistedState>(encoded)
-        assertEquals("DYNAMIC_LIGHT", decoded.themeMode)
+        assertEquals("GLACIAL_RUNESTONE", decoded.themeMode)
         assertEquals(true, decoded.keepScreenAwake)
         assertEquals(false, decoded.autoSpawnByPartySize)
         assertEquals(false, decoded.showFloatingUndoButton)
         assertEquals("POPOVER", decoded.referenceHelpStyle)
+        assertEquals("FULL", decoded.frostOrnamentLevel)
         assertEquals(1798850000000L, decoded.lastBackupEpochMs)
     }
 }
