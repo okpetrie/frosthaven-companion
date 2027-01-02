@@ -39,6 +39,7 @@ fun CampaignScreen(
     onPlayScenarioInTracker: () -> Unit,
     onOpenIntro: () -> Unit,
     onOpenPartySetup: () -> Unit,
+    onOpenSettings: () -> Unit = {},
 ) {
     val appState by viewModel.state.collectAsState()
     val campaign = appState.campaign
@@ -75,16 +76,12 @@ fun CampaignScreen(
             0 -> CenteredMaxWidth(maxWidth = 860.dp, modifier = Modifier.weight(1f)) {
                 OutpostOverviewTab(
                     campaign = campaign,
-                    themeModeId = appState.themeMode,
-                    onSelectThemeMode = { viewModel.setThemeMode(it) },
                     onAdvanceWeek = { viewModel.advanceWeek(it) },
                     onAdjustStat = { s, d -> viewModel.adjustOutpostStat(s, d) },
                     onAdjustSupply = { k, d -> viewModel.adjustOutpostSupply(k, d) },
                     onToggleSpoilers = { viewModel.toggleSpoilers() },
                     onOpenBackup = { showBackupDialog = true },
-                    onOpenIntro = onOpenIntro,
-                    onOpenPartySetup = onOpenPartySetup,
-                    onRequestReset = { showResetConfirmDialog = true },
+                    onOpenSettings = onOpenSettings,
                     onHelp = { viewModel.openHelp(it) },
                 )
             }
@@ -193,16 +190,12 @@ fun CampaignScreen(
 @Composable
 private fun OutpostOverviewTab(
     campaign: CampaignState,
-    themeModeId: String,
-    onSelectThemeMode: (String) -> Unit,
     onAdvanceWeek: (Int) -> Unit,
     onAdjustStat: (String, Int) -> Unit,
     onAdjustSupply: (String, Int) -> Unit,
     onToggleSpoilers: () -> Unit,
     onOpenBackup: () -> Unit,
-    onOpenIntro: () -> Unit,
-    onOpenPartySetup: () -> Unit,
-    onRequestReset: () -> Unit,
+    onOpenSettings: () -> Unit,
     onHelp: (String) -> Unit,
 ) {
     val prosperityLvl = FrosthavenRulesEngine.prosperityLevel(campaign.prosperityChecks)
@@ -340,45 +333,6 @@ private fun OutpostOverviewTab(
             }
         }
 
-        // Appearance & Material 3 Theme Selector
-        item {
-            val activeTheme = com.frosthaven.companion.ui.theme.FrostThemeMode.fromId(themeModeId)
-            val dynamicSupported = com.frosthaven.companion.ui.theme.isDynamicColorSupported()
-            ElevatedCard(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.Palette, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(18.dp))
-                        Text("APPEARANCE & MATERIAL 3 THEME", style = MaterialTheme.typography.labelMedium, color = FrostColors.IceCyan)
-                    }
-                    Text(
-                        activeTheme.subtitle + if (activeTheme.isDynamic && !dynamicSupported) " (requires Android 12+; using Frosthaven fallback)" else "",
-                        fontSize = 11.sp,
-                        color = FrostColors.TextSecondary,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        com.frosthaven.companion.ui.theme.FrostThemeMode.entries.forEach { mode ->
-                            FilterChip(
-                                selected = activeTheme == mode,
-                                onClick = { onSelectThemeMode(mode.id) },
-                                leadingIcon = if (activeTheme == mode) {
-                                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(15.dp)) }
-                                } else null,
-                                label = { Text(mode.label, fontSize = 12.sp) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         // Spoiler Visibility Toggle
         item {
             ElevatedCard(
@@ -401,46 +355,35 @@ private fun OutpostOverviewTab(
             }
         }
 
-        // App Guide, Party Setup & Reset All Progress
+        // Quick Shortcut to Dedicated Settings Page
         item {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = FrostColors.SlateSurface,
-                border = BorderStroke(1.dp, FrostColors.CardBorder),
-                modifier = Modifier.fillMaxWidth(),
+            ElevatedCard(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpenSettings() },
             ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("GUIDE, SETUP & RESET", style = MaterialTheme.typography.labelMedium, color = FrostColors.TextMuted)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = onOpenIntro,
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        ) {
-                            Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(5.dp))
-                            Text("How to Use", fontSize = 12.sp)
-                        }
-                        OutlinedButton(
-                            onClick = onOpenPartySetup,
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        ) {
-                            Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(5.dp))
-                            Text("Party Setup", fontSize = 12.sp)
-                        }
-                    }
-                    OutlinedButton(
-                        onClick = onRequestReset,
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, FrostColors.EmberRed.copy(alpha = 0.7f)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = FrostColors.EmberRed),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f),
                     ) {
-                        Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Reset All Progress", fontWeight = FontWeight.SemiBold)
+                        Icon(Icons.Default.Settings, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(22.dp))
+                        Column {
+                            Text("Themes, Backups & App Settings", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text("Change Light/Dark/Material You themes, export .json files, keep screen awake, or reset", fontSize = 11.sp, color = FrostColors.TextMuted)
+                        }
                     }
+                    Icon(Icons.Default.ChevronRight, contentDescription = "Open Settings", tint = FrostColors.TextMuted)
                 }
             }
         }
@@ -1126,7 +1069,7 @@ private fun CharacterDetailDialog(
 }
 
 @Composable
-private fun BackupRestoreDialog(
+internal fun BackupRestoreDialog(
     exportJson: String,
     onImport: (String) -> Unit,
     onDismiss: () -> Unit,

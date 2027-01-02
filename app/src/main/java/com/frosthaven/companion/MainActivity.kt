@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.BrightnessHigh
 import androidx.compose.material.icons.filled.BrightnessLow
 import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.*
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,6 +46,7 @@ import com.frosthaven.companion.ui.screens.DecksScreen
 import com.frosthaven.companion.ui.screens.IntroGuideScreen
 import com.frosthaven.companion.ui.screens.PartySetupScreen
 import com.frosthaven.companion.ui.screens.RulesScreen
+import com.frosthaven.companion.ui.screens.SettingsScreen
 import com.frosthaven.companion.ui.screens.TrackerScreen
 import com.frosthaven.companion.ui.theme.FrostColors
 import com.frosthaven.companion.ui.theme.FrostThemeMode
@@ -55,6 +58,7 @@ private enum class AppDestination(val label: String, val icon: ImageVector) {
     DECKS("Decks", Icons.Default.Style),
     RULES("Rules", Icons.AutoMirrored.Filled.MenuBook),
     CAMPAIGN("Outpost", Icons.Default.Castle),
+    SETTINGS("Settings", Icons.Default.Settings),
 }
 
 private enum class SetupFlowStep { NONE, INTRO, PARTY_SETUP }
@@ -96,7 +100,7 @@ private fun FrosthavenAppShell(
             if (appState.hasCompletedOnboarding) SetupFlowStep.NONE.name else SetupFlowStep.INTRO.name,
         )
     }
-    var keepScreenAwake by rememberSaveable { mutableStateOf(false) }
+    val keepScreenAwake = appState.keepScreenAwake
 
     val currentDest = remember(currentDestName) {
         runCatching { AppDestination.valueOf(currentDestName) }.getOrDefault(AppDestination.TRACKER)
@@ -105,7 +109,7 @@ private fun FrosthavenAppShell(
         runCatching { SetupFlowStep.valueOf(setupStepName) }.getOrDefault(SetupFlowStep.NONE)
     }
 
-    // Apply Keep Screen Awake flag for tabletop play on tablets & foldables
+    // Apply persisted Keep Screen Awake flag for tabletop play on phones, foldables & tablets
     val context = LocalContext.current
     DisposableEffect(keepScreenAwake) {
         val window = (context as? Activity)?.window
@@ -149,7 +153,11 @@ private fun FrosthavenAppShell(
             )
         }
         val useNavRail = layoutInfo.isMediumOrWider && setupStep == SetupFlowStep.NONE
-        val showDockedHelp = layoutInfo.isMasterDetail && helpTopicId != null && setupStep == SetupFlowStep.NONE
+        val showDockedHelp = when (appState.referenceHelpStyle.uppercase()) {
+            "POPOVER" -> false
+            "DOCKED" -> layoutInfo.isMediumOrWider && helpTopicId != null && setupStep == SetupFlowStep.NONE
+            else -> layoutInfo.isMasterDetail && helpTopicId != null && setupStep == SetupFlowStep.NONE
+        }
 
         CompositionLocalProvider(LocalFrostLayoutInfo provides layoutInfo) {
             Scaffold(
@@ -158,7 +166,7 @@ private fun FrosthavenAppShell(
                 floatingActionButton = {
                     // Global Material 3 Floating Undo Button accessible on EVERY page
                     AnimatedVisibility(
-                        visible = setupStep == SetupFlowStep.NONE && canUndo,
+                        visible = setupStep == SetupFlowStep.NONE && canUndo && appState.showFloatingUndoButton,
                         enter = scaleIn() + fadeIn(),
                         exit = scaleOut() + fadeOut(),
                     ) {
@@ -222,7 +230,14 @@ private fun FrosthavenAppShell(
                                     selected = currentDest == dest,
                                     onClick = { currentDestName = dest.name },
                                     icon = { Icon(dest.icon, contentDescription = dest.label) },
-                                    label = { Text(dest.label) },
+                                    label = {
+                                        Text(
+                                            dest.label,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                         selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -247,13 +262,13 @@ private fun FrosthavenAppShell(
                             contentColor = FrostColors.TextPrimary,
                             modifier = Modifier.fillMaxHeight(),
                         ) {
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(Modifier.height(10.dp))
                             AppDestination.entries.forEach { dest ->
                                 NavigationRailItem(
                                     selected = currentDest == dest,
                                     onClick = { currentDestName = dest.name },
                                     icon = { Icon(dest.icon, contentDescription = dest.label) },
-                                    label = { Text(dest.label, fontSize = 11.sp) },
+                                    label = { Text(dest.label, fontSize = 11.sp, maxLines = 1) },
                                     colors = NavigationRailItemDefaults.colors(
                                         selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                         selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -293,7 +308,7 @@ private fun FrosthavenAppShell(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.padding(bottom = 12.dp),
                             ) {
-                                IconButton(onClick = { keepScreenAwake = !keepScreenAwake }) {
+                                IconButton(onClick = { viewModel.setKeepScreenAwake(!keepScreenAwake) }) {
                                     Icon(
                                         imageVector = if (keepScreenAwake) Icons.Default.BrightnessHigh else Icons.Default.BrightnessLow,
                                         contentDescription = if (keepScreenAwake) "Screen awake ON" else "Screen awake OFF",
@@ -364,7 +379,7 @@ private fun FrosthavenAppShell(
                                     AppDestination.TRACKER -> TrackerScreen(
                                         viewModel = viewModel,
                                         keepScreenAwake = keepScreenAwake,
-                                        onToggleKeepScreenAwake = { keepScreenAwake = !keepScreenAwake },
+                                        onToggleKeepScreenAwake = { viewModel.setKeepScreenAwake(!keepScreenAwake) },
                                         onJumpToDecks = { currentDestName = AppDestination.DECKS.name },
                                     )
                                     AppDestination.DECKS -> DecksScreen(viewModel = viewModel)
@@ -372,6 +387,12 @@ private fun FrosthavenAppShell(
                                     AppDestination.CAMPAIGN -> CampaignScreen(
                                         viewModel = viewModel,
                                         onPlayScenarioInTracker = { currentDestName = AppDestination.TRACKER.name },
+                                        onOpenIntro = { setupStepName = SetupFlowStep.INTRO.name },
+                                        onOpenPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
+                                        onOpenSettings = { currentDestName = AppDestination.SETTINGS.name },
+                                    )
+                                    AppDestination.SETTINGS -> SettingsScreen(
+                                        viewModel = viewModel,
                                         onOpenIntro = { setupStepName = SetupFlowStep.INTRO.name },
                                         onOpenPartySetup = { setupStepName = SetupFlowStep.PARTY_SETUP.name },
                                     )
