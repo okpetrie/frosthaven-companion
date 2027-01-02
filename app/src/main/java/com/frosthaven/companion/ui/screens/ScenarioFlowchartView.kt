@@ -49,16 +49,16 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private enum class FlowchartArc(val label: String, val groups: Set<String>, val accent: Color) {
-    MAIN("Main Story", setOf("intro", "algox-1", "algox-2", "algox-3", "lurker", "unfettered", "puzzle-book"), FrostColors.IceCyan),
-    INTRO("Intro", setOf("intro"), FrostColors.HearthGold),
-    ALGOX("Algox", setOf("algox-1", "algox-2", "algox-3"), Color(0xFF60A5FA)),
-    LURKER("Lurker", setOf("lurker"), Color(0xFF2DD4BF)),
+    MAIN("Main Story", setOf("intro", "algox-1", "algox-2", "algox-3", "lurker", "unfettered", "puzzle-book"), Color(0xFF0EA5E9)),
+    INTRO("Intro", setOf("intro"), Color(0xFFD9941E)),
+    ALGOX("Algox", setOf("algox-1", "algox-2", "algox-3"), Color(0xFF3B82F6)),
+    LURKER("Lurker", setOf("lurker"), Color(0xFF14B8A6)),
     UNFETTERED("Unfettered", setOf("unfettered"), Color(0xFFF97316)),
-    PUZZLE("Puzzle Book", setOf("puzzle-book"), FrostColors.ArcanePurple),
-    PERSONAL("Personal Quests", setOf("personal-quests"), FrostColors.PineGreen),
-    JOBS("Job Postings", setOf("job-postings"), FrostColors.HearthGold),
+    PUZZLE("Puzzle Book", setOf("puzzle-book"), Color(0xFF9333EA)),
+    PERSONAL("Personal Quests", setOf("personal-quests"), Color(0xFF22A06B)),
+    JOBS("Job Postings", setOf("job-postings"), Color(0xFFD9941E)),
     SIDE("Side & Random", setOf("random-scenarios", "other"), FrostColors.Air),
-    SOLO("Solo", setOf("solo"), Color(0xFFF472B6)),
+    SOLO("Solo", setOf("solo"), Color(0xFFEC4899)),
 }
 
 private data class FlowchartNode(
@@ -271,7 +271,7 @@ fun ScenarioFlowchartView(
                 .fillMaxHeight()
                 .padding(horizontal = 8.dp, vertical = 4.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF080E14))
+                .background(FrostColors.CanvasBackground)
                 .border(1.dp, FrostColors.CardBorder, RoundedCornerShape(14.dp))
                 .clipToBounds()
                 .pointerInput(selectedArc) {
@@ -281,6 +281,10 @@ fun ScenarioFlowchartView(
                     }
                 },
         ) {
+            val edgeDoneColor = FrostColors.PineGreen.copy(alpha = 0.85f)
+            val edgeOpenColor = FrostColors.IceCyan.copy(alpha = 0.55f)
+            val edgeLockedColor = FrostColors.CardBorder.copy(alpha = 0.7f)
+
             Box(
                 modifier = Modifier
                     .graphicsLayer(
@@ -301,9 +305,9 @@ fun ScenarioFlowchartView(
                         val fromDone = edge.from.scenario.index in campaign.completedScenarios
                         val fromOpen = edge.from.scenario.initial || edge.from.scenario.index in campaign.unlockedScenarios
                         val edgeColor = when {
-                            fromDone -> FrostColors.PineGreen.copy(alpha = 0.85f)
-                            fromOpen -> FrostColors.IceCyan.copy(alpha = 0.55f)
-                            else -> FrostColors.CardBorder.copy(alpha = 0.7f)
+                            fromDone -> edgeDoneColor
+                            fromOpen -> edgeOpenColor
+                            else -> edgeLockedColor
                         }
 
                         val startX = edge.from.xDp.dp.toPx() + nodeW / 2f

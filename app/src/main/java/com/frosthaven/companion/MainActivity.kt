@@ -5,13 +5,21 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.BrightnessHigh
 import androidx.compose.material.icons.filled.BrightnessLow
 import androidx.compose.material.icons.filled.Castle
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.*
@@ -21,10 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.frosthaven.companion.ui.components.ContextualHelpSheet
+import com.frosthaven.companion.ui.components.DockedReferencePanel
+import com.frosthaven.companion.ui.components.FloatingReferencePopover
+import com.frosthaven.companion.ui.components.FoldableCreaseDivider
 import com.frosthaven.companion.ui.components.FrostLayoutInfo
 import com.frosthaven.companion.ui.components.LocalFrostLayoutInfo
 import com.frosthaven.companion.ui.components.classifyWindowWidth
@@ -35,6 +46,7 @@ import com.frosthaven.companion.ui.screens.PartySetupScreen
 import com.frosthaven.companion.ui.screens.RulesScreen
 import com.frosthaven.companion.ui.screens.TrackerScreen
 import com.frosthaven.companion.ui.theme.FrostColors
+import com.frosthaven.companion.ui.theme.FrostThemeMode
 import com.frosthaven.companion.ui.theme.FrosthavenCompanionTheme
 import com.frosthaven.companion.viewmodel.FrosthavenViewModel
 
@@ -51,9 +63,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            FrosthavenCompanionTheme {
-                FrosthavenApp()
-            }
+            FrosthavenApp()
         }
     }
 }
@@ -61,6 +71,25 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
     val appState by viewModel.state.collectAsState()
+    val themeMode = remember(appState.themeMode) { FrostThemeMode.fromId(appState.themeMode) }
+
+    FrosthavenCompanionTheme(themeMode = themeMode) {
+        FrosthavenAppShell(
+            viewModel = viewModel,
+            themeMode = themeMode,
+        )
+    }
+}
+
+@Composable
+private fun FrosthavenAppShell(
+    viewModel: FrosthavenViewModel,
+    themeMode: FrostThemeMode,
+) {
+    val appState by viewModel.state.collectAsState()
+    val canUndo by viewModel.canUndo.collectAsState()
+    val undoCount by viewModel.undoCount.collectAsState()
+
     var currentDestName by rememberSaveable { mutableStateOf(AppDestination.TRACKER.name) }
     var setupStepName by rememberSaveable {
         mutableStateOf(
@@ -120,16 +149,73 @@ private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
             )
         }
         val useNavRail = layoutInfo.isMediumOrWider && setupStep == SetupFlowStep.NONE
+        val showDockedHelp = layoutInfo.isMasterDetail && helpTopicId != null && setupStep == SetupFlowStep.NONE
 
         CompositionLocalProvider(LocalFrostLayoutInfo provides layoutInfo) {
             Scaffold(
                 containerColor = FrostColors.DeepNight,
                 snackbarHost = { SnackbarHost(snackbarHostState) },
+                floatingActionButton = {
+                    // Global Material 3 Floating Undo Button accessible on EVERY page
+                    AnimatedVisibility(
+                        visible = setupStep == SetupFlowStep.NONE && canUndo,
+                        enter = scaleIn() + fadeIn(),
+                        exit = scaleOut() + fadeOut(),
+                    ) {
+                        if (layoutInfo.isMediumOrWider) {
+                            ExtendedFloatingActionButton(
+                                onClick = { viewModel.undo() },
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                shape = CircleShape,
+                                icon = {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.Undo,
+                                        contentDescription = "Undo last action",
+                                    )
+                                },
+                                text = {
+                                    Text(
+                                        text = if (undoCount > 1) "Undo ($undoCount)" else "Undo",
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 13.sp,
+                                    )
+                                },
+                            )
+                        } else {
+                            BadgedBox(
+                                badge = {
+                                    if (undoCount > 1) {
+                                        Badge(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        ) {
+                                            Text("$undoCount", fontSize = 10.sp)
+                                        }
+                                    }
+                                },
+                            ) {
+                                FloatingActionButton(
+                                    onClick = { viewModel.undo() },
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    shape = CircleShape,
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.Undo,
+                                        contentDescription = "Undo last action",
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
                 bottomBar = {
                     if (setupStep == SetupFlowStep.NONE && !useNavRail) {
                         NavigationBar(
-                            containerColor = FrostColors.SlateSurface,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             contentColor = FrostColors.TextPrimary,
+                            tonalElevation = 3.dp,
                         ) {
                             AppDestination.entries.forEach { dest ->
                                 NavigationBarItem(
@@ -138,9 +224,9 @@ private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
                                     icon = { Icon(dest.icon, contentDescription = dest.label) },
                                     label = { Text(dest.label) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = FrostColors.IceCyan,
-                                        selectedTextColor = FrostColors.IceCyan,
-                                        indicatorColor = FrostColors.IceCyan.copy(alpha = 0.16f),
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                         unselectedIconColor = FrostColors.TextMuted,
                                         unselectedTextColor = FrostColors.TextMuted,
                                     ),
@@ -157,7 +243,7 @@ private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
                 ) {
                     if (useNavRail) {
                         NavigationRail(
-                            containerColor = FrostColors.SlateSurface,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             contentColor = FrostColors.TextPrimary,
                             modifier = Modifier.fillMaxHeight(),
                         ) {
@@ -169,15 +255,39 @@ private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
                                     icon = { Icon(dest.icon, contentDescription = dest.label) },
                                     label = { Text(dest.label, fontSize = 11.sp) },
                                     colors = NavigationRailItemDefaults.colors(
-                                        selectedIconColor = FrostColors.IceCyan,
-                                        selectedTextColor = FrostColors.IceCyan,
-                                        indicatorColor = FrostColors.IceCyan.copy(alpha = 0.16f),
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                         unselectedIconColor = FrostColors.TextMuted,
                                         unselectedTextColor = FrostColors.TextMuted,
                                     ),
                                 )
                             }
                             Spacer(Modifier.weight(1f))
+                            // Quick Theme Cycle button on NavigationRail
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                            ) {
+                                IconButton(
+                                    onClick = {
+                                        val all = FrostThemeMode.entries
+                                        val next = all[(all.indexOf(themeMode) + 1) % all.size]
+                                        viewModel.setThemeMode(next.id)
+                                    },
+                                ) {
+                                    Icon(
+                                        Icons.Default.Palette,
+                                        contentDescription = "Cycle theme",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                Text(
+                                    text = if (themeMode.isLight) "Light" else "Dark",
+                                    fontSize = 10.sp,
+                                    color = FrostColors.TextMuted,
+                                )
+                            }
                             // Tabletop Keep-Screen-Awake toggle at bottom of rail
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -205,10 +315,10 @@ private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
                         )
                     }
 
-                    // Provide inner content width (minus NavigationRail) to child screens
+                    // Provide inner content width (minus NavigationRail and docked reference panel) to child screens
                     BoxWithConstraints(
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(if (showDockedHelp) 0.68f else 1f)
                             .fillMaxHeight(),
                     ) {
                         val contentLayout = remember(maxWidth) {
@@ -269,17 +379,30 @@ private fun FrosthavenApp(viewModel: FrosthavenViewModel = viewModel()) {
                             }
                         }
                     }
+
+                    // Non-blocking Docked Right-Hand Reference Panel on Tablets & Foldables
+                    if (showDockedHelp && helpTopicId != null) {
+                        FoldableCreaseDivider(gap = 12.dp)
+                        DockedReferencePanel(
+                            topicId = helpTopicId!!,
+                            catalog = viewModel.catalog,
+                            onDismiss = { viewModel.closeHelp() },
+                            onSelectRelated = { rel -> viewModel.openHelp(rel) },
+                            modifier = Modifier.weight(0.32f),
+                        )
+                    }
                 }
             }
         }
-    }
 
-    helpTopicId?.let { topic ->
-        ContextualHelpSheet(
-            topicId = topic,
-            catalog = viewModel.catalog,
-            onDismiss = { viewModel.closeHelp() },
-            onSelectRelated = { rel -> viewModel.openHelp(rel) },
-        )
+        // Compact Floating Popover Card on Phones (replaces pull-up bottom sheet!)
+        if (!showDockedHelp && helpTopicId != null) {
+            FloatingReferencePopover(
+                topicId = helpTopicId!!,
+                catalog = viewModel.catalog,
+                onDismiss = { viewModel.closeHelp() },
+                onSelectRelated = { rel -> viewModel.openHelp(rel) },
+            )
+        }
     }
 }

@@ -212,6 +212,7 @@ data class AppPersistedState(
     val tracker: ScenarioTrackerState = ScenarioTrackerState(),
     val campaign: CampaignState = CampaignState(),
     val hasCompletedOnboarding: Boolean = false,
+    val themeMode: String = "FROSTHAVEN_DARK",
 )
 
 data class PartyDraftHero(

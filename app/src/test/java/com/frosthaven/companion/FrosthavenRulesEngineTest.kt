@@ -356,4 +356,53 @@ class FrosthavenRulesEngineTest {
         assertEquals(2, com.frosthaven.companion.ui.components.adaptiveGridColumns(720))
         assertEquals(3, com.frosthaven.companion.ui.components.adaptiveGridColumns(1100))
     }
+
+    @Test
+    fun manualPhysicalDeckRecordingAndThemeModeDefaultsWork() {
+        val rng = Random(99)
+        var modDeck = FrosthavenRulesEngine.createStandardModifierDeck("hero1", "Brynja", rng)
+        assertEquals(20, modDeck.drawPile.size)
+
+        // Recording a physical +1 pulls one +1 out of drawPile into discardPile
+        modDeck = FrosthavenRulesEngine.recordPhysicalModifier(modDeck, ModifierType.PLUS1)
+        assertEquals(19, modDeck.drawPile.size)
+        assertEquals(1, modDeck.discardPile.size)
+        assertEquals("Manual", modDeck.lastDrawMode)
+
+        // Recording a physical 2x triggers needsShuffle
+        modDeck = FrosthavenRulesEngine.recordPhysicalModifier(modDeck, ModifierType.TIMES2)
+        assertTrue(modDeck.needsShuffle)
+
+        // Adding 2 custom perk cards (+1 Wound, rolling) increases drawPile by 2
+        val beforeCustom = modDeck.drawPile.size
+        modDeck = FrosthavenRulesEngine.addCustomModifierCards(
+            deck = modDeck,
+            type = ModifierType.PLUS1,
+            extraText = "Wound",
+            rolling = true,
+            count = 2,
+            rng = rng,
+        )
+        assertEquals(beforeCustom + 2, modDeck.drawPile.size)
+        assertEquals(2, modDeck.drawPile.count { it.extraText == "Wound" && it.rolling })
+
+        // Recording physical loot pulls from drawPile or creates level-scaled gold
+        val lootDeck = FrosthavenRulesEngine.buildLootDeck(mapOf("lumber" to 2, "money" to 1), scenarioLevel = 3, rng = rng)
+        val afterLoot = FrosthavenRulesEngine.recordPhysicalLoot(lootDeck, "lumber", scenarioLevel = 3, count = 2)
+        assertEquals(1, afterLoot.drawPile.size)
+        assertEquals(2, afterLoot.drawnPile.size)
+        val afterExtraCoin = FrosthavenRulesEngine.recordPhysicalLoot(afterLoot, "money", scenarioLevel = 3, count = 2)
+        assertEquals(4, afterExtraCoin.drawnPile.size)
+        assertTrue(afterExtraCoin.drawnPile.first().amount == FrosthavenRulesEngine.goldPerCoin(3))
+
+        // Event code normalization
+        assertEquals("SR-14", FrosthavenRulesEngine.normalizeEventCode("summerRoad", "14"))
+        assertEquals("WO-05", FrosthavenRulesEngine.normalizeEventCode("winterOutpost", "5"))
+        assertEquals("SO-42", FrosthavenRulesEngine.normalizeEventCode("summerOutpost", "so-42"))
+
+        // Legacy persisted JSON without themeMode defaults to FROSTHAVEN_DARK
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val legacy = json.decodeFromString<AppPersistedState>("""{"tracker":{},"campaign":{}}""")
+        assertEquals("FROSTHAVEN_DARK", legacy.themeMode)
+    }
 }
