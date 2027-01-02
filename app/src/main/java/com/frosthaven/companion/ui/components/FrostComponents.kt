@@ -233,12 +233,172 @@ fun ElementInfusionBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ContextualHelpSheet(
+fun DockedReferencePanel(
     topicId: String,
     catalog: FrosthavenCatalog,
     onDismiss: () -> Unit,
+    onSelectRelated: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxHeight(),
+        shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 4.dp,
+        border = BorderStroke(1.dp, FrostColors.CardBorder),
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Header + Quick-Jump Cheat Sheet Chips
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = 2.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "QUICK REFERENCE",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = FrostColors.IceCyan,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = "Close reference", tint = FrostColors.TextMuted, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    QuickReferenceJumpRow(
+                        activeTopicId = topicId,
+                        onSelectTopic = onSelectRelated,
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(14.dp),
+            ) {
+                ReferenceTopicContent(
+                    topicId = topicId,
+                    catalog = catalog,
+                    onSelectRelated = onSelectRelated,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun FloatingReferencePopover(
+    topicId: String,
+    catalog: FrosthavenCatalog,
+    onDismiss: () -> Unit,
+    onSelectRelated: (String) -> Unit,
+) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = FrostColors.TextPrimary,
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+            border = BorderStroke(1.dp, FrostColors.CardBorder),
+            modifier = Modifier
+                .fillMaxWidth(0.92f)
+                .widthIn(max = 520.dp)
+                .heightIn(max = 560.dp),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "QUICK REFERENCE",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = FrostColors.IceCyan,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Default.Close, contentDescription = "Close reference", tint = FrostColors.TextMuted)
+                    }
+                }
+
+                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    QuickReferenceJumpRow(
+                        activeTopicId = topicId,
+                        onSelectTopic = onSelectRelated,
+                    )
+                }
+
+                HorizontalDivider(color = FrostColors.CardBorder.copy(alpha = 0.6f), modifier = Modifier.padding(top = 6.dp))
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                ) {
+                    ReferenceTopicContent(
+                        topicId = topicId,
+                        catalog = catalog,
+                        onSelectRelated = onSelectRelated,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun QuickReferenceJumpRow(
+    activeTopicId: String,
+    onSelectTopic: (String) -> Unit,
+) {
+    val quickLinks = listOf(
+        "monster-ai" to "AI Focus",
+        "damage-order" to "Damage",
+        "advantage" to "Advantage",
+        "scenario-level" to "Scaling",
+        "outpost-phase" to "Outpost",
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        quickLinks.forEach { (id, label) ->
+            FilterChip(
+                selected = activeTopicId == id,
+                onClick = { onSelectTopic(id) },
+                label = { Text(label, fontSize = 11.sp) },
+                modifier = Modifier.height(28.dp),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReferenceTopicContent(
+    topicId: String,
+    catalog: FrosthavenCatalog,
     onSelectRelated: (String) -> Unit,
 ) {
     val condition = catalog.conditionsById[topicId]
@@ -246,118 +406,121 @@ fun ContextualHelpSheet(
     val chapter = catalog.chaptersById[topicId]
     val element = catalog.elementsById[topicId]
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = FrostColors.SlateSurface,
-        contentColor = FrostColors.TextPrimary,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp)
-                .padding(bottom = 28.dp),
-        ) {
-            when {
-                condition != null -> {
-                    val accent = FrostColors.conditionColor(condition.id)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        ConditionIcon(conditionId = condition.id, size = 32.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(condition.name, style = MaterialTheme.typography.headlineSmall, color = accent)
-                        Spacer(Modifier.width(10.dp))
-                        Surface(
-                            color = accent.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, accent),
-                        ) {
-                            Text(
-                                condition.category.uppercase(),
-                                color = accent,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text("Timing: ${condition.timing}", style = MaterialTheme.typography.labelMedium, color = FrostColors.HearthGold)
-                    Spacer(Modifier.height(10.dp))
-                    Text(condition.shortSummary, style = MaterialTheme.typography.titleSmall, color = FrostColors.TextPrimary)
-                    Spacer(Modifier.height(10.dp))
-                    Text(condition.fullRule, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextSecondary)
-                    if (condition.relatedIds.isNotEmpty()) {
-                        Spacer(Modifier.height(16.dp))
-                        Text("Related Rules", style = MaterialTheme.typography.labelMedium, color = FrostColors.TextMuted)
-                        Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            condition.relatedIds.forEach { rel ->
-                                AssistChip(
-                                    onClick = { onSelectRelated(rel) },
-                                    label = { Text(rel.replace("-", " ").replaceFirstChar { it.uppercase() }) },
-                                )
-                            }
-                        }
-                    }
-                }
-                cheatSheet != null -> {
-                    Text(cheatSheet.category.uppercase(), style = MaterialTheme.typography.labelSmall, color = FrostColors.IceCyan)
-                    Spacer(Modifier.height(4.dp))
-                    Text(cheatSheet.title, style = MaterialTheme.typography.headlineSmall)
-                    Spacer(Modifier.height(4.dp))
-                    Text(cheatSheet.subtitle, style = MaterialTheme.typography.bodySmall, color = FrostColors.TextSecondary)
-                    Spacer(Modifier.height(12.dp))
-                    cheatSheet.steps.forEach { step ->
-                        Surface(
-                            color = FrostColors.ElevatedCard,
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, FrostColors.CardBorder),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                        ) {
-                            Text(
-                                text = step,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = FrostColors.TextPrimary,
-                                modifier = Modifier.padding(12.dp),
-                            )
-                        }
-                    }
-                }
-                chapter != null -> {
-                    Text(chapter.category.uppercase(), style = MaterialTheme.typography.labelSmall, color = FrostColors.HearthGold)
-                    Spacer(Modifier.height(4.dp))
-                    Text(chapter.title, style = MaterialTheme.typography.headlineSmall)
-                    Spacer(Modifier.height(6.dp))
-                    Text(chapter.summary, style = MaterialTheme.typography.titleSmall, color = FrostColors.IceCyan)
-                    Spacer(Modifier.height(12.dp))
-                    Text(chapter.body, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextSecondary)
-                }
-                element != null -> {
-                    val accent = FrostColors.elementColor(element.id)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        ElementIcon(elementId = element.id, size = 34.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Text("ELEMENT", style = MaterialTheme.typography.labelSmall, color = accent)
-                            Text(element.name, style = MaterialTheme.typography.headlineSmall, color = accent)
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(element.summary, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextSecondary)
-                    Spacer(Modifier.height(12.dp))
-                    AssistChip(
-                        onClick = { onSelectRelated("ch-elements") },
-                        label = { Text("Open Full Element Rules") },
+    when {
+        condition != null -> {
+            val accent = FrostColors.conditionColor(condition.id)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ConditionIcon(conditionId = condition.id, size = 32.dp)
+                Spacer(Modifier.width(10.dp))
+                Text(condition.name, style = MaterialTheme.typography.headlineSmall, color = accent, modifier = Modifier.weight(1f, fill = false))
+                Spacer(Modifier.width(8.dp))
+                Surface(
+                    color = accent.copy(alpha = 0.16f),
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
+                ) {
+                    Text(
+                        condition.category.uppercase(),
+                        color = accent,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }
-                else -> {
-                    Text("Frosthaven Quick Reference", style = MaterialTheme.typography.headlineSmall)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Topic '$topicId' not found. Try searching in the Rules tab.", color = FrostColors.TextSecondary)
+            }
+            Spacer(Modifier.height(6.dp))
+            Text("Timing: ${condition.timing}", style = MaterialTheme.typography.labelMedium, color = FrostColors.HearthGold)
+            Spacer(Modifier.height(10.dp))
+            Text(condition.shortSummary, style = MaterialTheme.typography.titleSmall, color = FrostColors.TextPrimary)
+            Spacer(Modifier.height(8.dp))
+            Text(condition.fullRule, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextSecondary)
+            if (condition.relatedIds.isNotEmpty()) {
+                Spacer(Modifier.height(14.dp))
+                Text("RELATED RULES", style = MaterialTheme.typography.labelSmall, color = FrostColors.TextMuted)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    condition.relatedIds.forEach { rel ->
+                        AssistChip(
+                            onClick = { onSelectRelated(rel) },
+                            label = { Text(rel.replace("-", " ").replaceFirstChar { it.uppercase() }, fontSize = 11.sp) },
+                        )
+                    }
                 }
             }
         }
+        cheatSheet != null -> {
+            Text(cheatSheet.category.uppercase(), style = MaterialTheme.typography.labelSmall, color = FrostColors.IceCyan)
+            Spacer(Modifier.height(4.dp))
+            Text(cheatSheet.title, style = MaterialTheme.typography.headlineSmall, color = FrostColors.TextPrimary)
+            Spacer(Modifier.height(4.dp))
+            Text(cheatSheet.subtitle, style = MaterialTheme.typography.bodySmall, color = FrostColors.TextSecondary)
+            Spacer(Modifier.height(10.dp))
+            cheatSheet.steps.forEach { step ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                ) {
+                    Text(
+                        text = step,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = FrostColors.TextPrimary,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+            }
+        }
+        chapter != null -> {
+            Text(chapter.category.uppercase(), style = MaterialTheme.typography.labelSmall, color = FrostColors.HearthGold)
+            Spacer(Modifier.height(4.dp))
+            Text(chapter.title, style = MaterialTheme.typography.headlineSmall, color = FrostColors.TextPrimary)
+            Spacer(Modifier.height(6.dp))
+            Text(chapter.summary, style = MaterialTheme.typography.titleSmall, color = FrostColors.IceCyan)
+            Spacer(Modifier.height(10.dp))
+            Text(chapter.body, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextSecondary)
+        }
+        element != null -> {
+            val accent = FrostColors.elementColor(element.id)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ElementIcon(elementId = element.id, size = 34.dp)
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text("ELEMENT", style = MaterialTheme.typography.labelSmall, color = accent)
+                    Text(element.name, style = MaterialTheme.typography.headlineSmall, color = accent)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(element.summary, style = MaterialTheme.typography.bodyMedium, color = FrostColors.TextSecondary)
+            Spacer(Modifier.height(12.dp))
+            AssistChip(
+                onClick = { onSelectRelated("ch-elements") },
+                label = { Text("Open Full Element Rules") },
+            )
+        }
+        else -> {
+            Text("Frosthaven Quick Reference", style = MaterialTheme.typography.headlineSmall)
+            Spacer(Modifier.height(8.dp))
+            Text("Topic '$topicId' not found. Try searching in the Rules tab.", color = FrostColors.TextSecondary)
+        }
     }
+}
+
+@Composable
+fun ContextualHelpSheet(
+    topicId: String,
+    catalog: FrosthavenCatalog,
+    onDismiss: () -> Unit,
+    onSelectRelated: (String) -> Unit,
+) {
+    FloatingReferencePopover(
+        topicId = topicId,
+        catalog = catalog,
+        onDismiss = onDismiss,
+        onSelectRelated = onSelectRelated,
+    )
 }

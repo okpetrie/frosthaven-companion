@@ -359,4 +359,170 @@ object FrosthavenRulesEngine {
             "$name$suffix: $parts"
         }
     }
+
+    fun defaultModifierLabel(type: ModifierType): String = when (type) {
+        ModifierType.PLUS0 -> "+0"
+        ModifierType.PLUS1 -> "+1"
+        ModifierType.PLUS2 -> "+2"
+        ModifierType.PLUS3 -> "+3"
+        ModifierType.MINUS1 -> "-1"
+        ModifierType.MINUS2 -> "-2"
+        ModifierType.TIMES2 -> "2×"
+        ModifierType.NULL -> "NULL"
+        ModifierType.BLESS -> "BLESS (2×)"
+        ModifierType.CURSE -> "CURSE (0)"
+    }
+
+    /**
+     * Records a physically drawn attack modifier card from the tabletop deck.
+     * Pulls a matching card from drawPile if present, otherwise logs a recorded copy.
+     */
+    fun recordPhysicalModifier(
+        deck: ModifierDeckState,
+        type: ModifierType,
+        customLabel: String = "",
+        extraText: String = "",
+        rolling: Boolean = false,
+    ): ModifierDeckState {
+        val draw = deck.drawPile.toMutableList()
+        val discard = deck.discardPile.toMutableList()
+        val cleanExtra = extraText.trim()
+
+        val matchIdx = draw.indexOfFirst { card ->
+            card.type == type &&
+                (cleanExtra.isBlank() || card.extraText.equals(cleanExtra, ignoreCase = true)) &&
+                card.rolling == rolling
+        }.takeIf { it >= 0 } ?: draw.indexOfFirst { it.type == type }
+
+        val card = if (matchIdx >= 0) {
+            draw.removeAt(matchIdx)
+        } else {
+            val baseLabel = customLabel.trim().ifBlank { defaultModifierLabel(type) }
+            val fullLabel = if (cleanExtra.isNotBlank() && !baseLabel.contains(cleanExtra, ignoreCase = true)) {
+                "$baseLabel $cleanExtra"
+            } else {
+                baseLabel
+            }
+            AttackModifierCard(
+                id = "manual_${type.name}_${System.nanoTime()}",
+                label = fullLabel,
+                type = type,
+                shuffle = type == ModifierType.TIMES2 || type == ModifierType.NULL,
+                rolling = rolling,
+                removeAfterDraw = type == ModifierType.BLESS || type == ModifierType.CURSE,
+                extraText = cleanExtra,
+            )
+        }
+
+        if (!card.removeAfterDraw) {
+            discard.add(0, card)
+        }
+        return deck.copy(
+            drawPile = draw,
+            discardPile = discard,
+            lastDraw = listOf(card),
+            lastDrawMode = "Manual",
+            needsShuffle = deck.needsShuffle || card.shuffle,
+        )
+    }
+
+    /**
+     * Adds one or more custom perk or scenario modifier cards into drawPile and shuffles it.
+     */
+    fun addCustomModifierCards(
+        deck: ModifierDeckState,
+        type: ModifierType,
+        customLabel: String = "",
+        extraText: String = "",
+        rolling: Boolean = false,
+        count: Int = 1,
+        rng: Random = Random.Default,
+    ): ModifierDeckState {
+        val safeCount = count.coerceIn(1, 10)
+        val cleanExtra = extraText.trim()
+        val baseLabel = customLabel.trim().ifBlank { defaultModifierLabel(type) }
+        val fullLabel = if (cleanExtra.isNotBlank() && !baseLabel.contains(cleanExtra, ignoreCase = true)) {
+            "$baseLabel $cleanExtra"
+        } else {
+            baseLabel
+        }
+        val added = List(safeCount) { idx ->
+            AttackModifierCard(
+                id = "custom_${type.name}_${System.nanoTime()}_$idx",
+                label = fullLabel,
+                type = type,
+                shuffle = type == ModifierType.TIMES2 || type == ModifierType.NULL,
+                rolling = rolling,
+                removeAfterDraw = type == ModifierType.BLESS || type == ModifierType.CURSE,
+                extraText = cleanExtra,
+            )
+        }
+        return deck.copy(drawPile = (deck.drawPile + added).shuffled(rng))
+    }
+
+    /**
+     * Records physically drawn loot cards (pulling from remaining drawPile if present,
+     * otherwise creating a recorded LootCard so Outpost supply transfer stays accurate).
+     */
+    fun recordPhysicalLoot(
+        deck: LootDeckState,
+        kind: String,
+        scenarioLevel: Int,
+        count: Int = 1,
+    ): LootDeckState {
+        val cleanKind = kind.trim().lowercase()
+        val coinVal = goldPerCoin(scenarioLevel)
+        val displayNames = mapOf(
+            "money" to "Money (${coinVal}g)",
+            "lumber" to "Lumber",
+            "metal" to "Metal",
+            "hide" to "Hide",
+            "arrowvine" to "Arrowvine",
+            "axenut" to "Axenut",
+            "corpsecap" to "Corpsecap",
+            "flamefruit" to "Flamefruit",
+            "rockroot" to "Rockroot",
+            "snowthistle" to "Snowthistle",
+            "random_item" to "Random Item",
+        )
+        val draw = deck.drawPile.toMutableList()
+        val drawn = deck.drawnPile.toMutableList()
+
+        repeat(count.coerceIn(1, 10)) { idx ->
+            val matchIdx = draw.indexOfFirst { it.kind.equals(cleanKind, ignoreCase = true) }
+            val card = if (matchIdx >= 0) {
+                draw.removeAt(matchIdx)
+            } else {
+                val label = displayNames[cleanKind] ?: cleanKind.replaceFirstChar { it.uppercase() }
+                LootCard(
+                    id = "manual_${cleanKind}_${System.nanoTime()}_$idx",
+                    kind = cleanKind,
+                    label = label,
+                    amount = if (cleanKind == "money") coinVal else 1,
+                )
+            }
+            drawn.add(0, card)
+        }
+        return deck.copy(drawPile = draw, drawnPile = drawn)
+    }
+
+    fun eventDeckPrefix(deckKey: String): String = when (deckKey) {
+        "summerRoad" -> "SR"
+        "winterRoad" -> "WR"
+        "summerOutpost" -> "SO"
+        "winterOutpost" -> "WO"
+        "boat" -> "B"
+        else -> "EV"
+    }
+
+    fun normalizeEventCode(deckKey: String, raw: String): String {
+        val cleaned = raw.trim().uppercase()
+        if (cleaned.isBlank()) return ""
+        return if (cleaned.all { it.isDigit() }) {
+            val padded = cleaned.toIntOrNull()?.toString()?.padStart(2, '0') ?: cleaned
+            "${eventDeckPrefix(deckKey)}-$padded"
+        } else {
+            cleaned
+        }
+    }
 }

@@ -18,9 +18,12 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
     private val _state = MutableStateFlow(repository.loadSavedState(catalog))
     val state: StateFlow<AppPersistedState> = _state.asStateFlow()
 
-    private val undoStack = ArrayDeque<ScenarioTrackerState>()
+    private val undoStack = ArrayDeque<Pair<String, AppPersistedState>>()
     private val _canUndo = MutableStateFlow(false)
     val canUndo: StateFlow<Boolean> = _canUndo.asStateFlow()
+
+    private val _undoCount = MutableStateFlow(0)
+    val undoCount: StateFlow<Int> = _undoCount.asStateFlow()
 
     private val _contextualHelpId = MutableStateFlow<String?>(null)
     val contextualHelpId: StateFlow<String?> = _contextualHelpId.asStateFlow()
@@ -44,32 +47,65 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
         _toastMessage.value = msg
     }
 
-    private fun mutateTracker(recordUndo: Boolean = true, transform: (ScenarioTrackerState) -> ScenarioTrackerState) {
-        _state.update { current ->
-            if (recordUndo) {
-                undoStack.addLast(current.tracker)
-                if (undoStack.size > 25) undoStack.removeFirst()
-                _canUndo.value = undoStack.isNotEmpty()
-            }
-            val next = current.copy(tracker = transform(current.tracker))
-            repository.saveState(next)
-            next
-        }
-    }
-
-    private fun mutateCampaign(transform: (CampaignState) -> CampaignState) {
-        _state.update { current ->
-            val next = current.copy(campaign = transform(current.campaign))
-            repository.saveState(next)
-            next
-        }
-    }
-
-    fun undoTracker() {
-        val prev = undoStack.removeLastOrNull() ?: return
+    private fun pushUndoSnapshot(label: String, snapshot: AppPersistedState) {
+        undoStack.addLast(label to snapshot)
+        if (undoStack.size > 40) undoStack.removeFirst()
         _canUndo.value = undoStack.isNotEmpty()
+        _undoCount.value = undoStack.size
+    }
+
+    private fun mutateTracker(
+        recordUndo: Boolean = true,
+        actionLabel: String = "tracker change",
+        transform: (ScenarioTrackerState) -> ScenarioTrackerState,
+    ) {
         _state.update { current ->
-            val next = current.copy(tracker = prev)
+            val updatedTracker = transform(current.tracker)
+            if (updatedTracker == current.tracker) return@update current
+            if (recordUndo) {
+                pushUndoSnapshot(actionLabel, current)
+            }
+            val next = current.copy(tracker = updatedTracker)
+            repository.saveState(next)
+            next
+        }
+    }
+
+    private fun mutateCampaign(
+        recordUndo: Boolean = true,
+        actionLabel: String = "campaign change",
+        transform: (CampaignState) -> CampaignState,
+    ) {
+        _state.update { current ->
+            val updatedCampaign = transform(current.campaign)
+            if (updatedCampaign == current.campaign) return@update current
+            if (recordUndo) {
+                pushUndoSnapshot(actionLabel, current)
+            }
+            val next = current.copy(campaign = updatedCampaign)
+            repository.saveState(next)
+            next
+        }
+    }
+
+    fun undo() {
+        val (label, prev) = undoStack.removeLastOrNull() ?: return
+        _canUndo.value = undoStack.isNotEmpty()
+        _undoCount.value = undoStack.size
+        _state.update { current ->
+            // Preserve the user's currently chosen UI theme when undoing game actions
+            val restored = prev.copy(themeMode = current.themeMode)
+            repository.saveState(restored)
+            restored
+        }
+        postToast("Undid: $label")
+    }
+
+    fun undoTracker() = undo()
+
+    fun setThemeMode(modeId: String) {
+        _state.update { current ->
+            val next = current.copy(themeMode = modeId)
             repository.saveState(next)
             next
         }
@@ -566,52 +602,122 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
     // ==================== DECKS & RANDOMIZERS ====================
 
     fun drawMonsterModifier(mode: String = "Normal") {
-        mutateTracker { t ->
+        mutateTracker(actionLabel = "draw monster modifier") { t ->
             t.copy(monsterModifierDeck = FrosthavenRulesEngine.drawModifier(t.monsterModifierDeck, mode))
         }
     }
 
     fun addMonsterSpecialModifier(type: ModifierType) {
-        mutateTracker { t ->
+        mutateTracker(actionLabel = "add ${type.name.lowercase()} to monsters") { t ->
             t.copy(monsterModifierDeck = FrosthavenRulesEngine.addSpecialModifier(t.monsterModifierDeck, type))
         }
     }
 
     fun shuffleMonsterModifierDeck() {
-        mutateTracker { t ->
+        mutateTracker(actionLabel = "shuffle monster modifiers") { t ->
             t.copy(monsterModifierDeck = FrosthavenRulesEngine.shuffleModifierDeck(t.monsterModifierDeck))
         }
     }
 
     fun drawHeroModifier(heroId: String, mode: String = "Normal") {
-        mutateTracker { t ->
-            val current = t.heroModifierDecks[heroId] ?: FrosthavenRulesEngine.createStandardModifierDeck(
-                heroId,
-                t.heroes.find { it.id == heroId }?.name ?: "Hero",
-            )
+        val heroName = _state.value.tracker.heroes.find { it.id == heroId }?.name ?: "Hero"
+        mutateTracker(actionLabel = "draw $heroName modifier") { t ->
+            val current = t.heroModifierDecks[heroId] ?: FrosthavenRulesEngine.createStandardModifierDeck(heroId, heroName)
             t.copy(heroModifierDecks = t.heroModifierDecks + (heroId to FrosthavenRulesEngine.drawModifier(current, mode)))
         }
     }
 
     fun addHeroSpecialModifier(heroId: String, type: ModifierType) {
-        mutateTracker { t ->
-            val current = t.heroModifierDecks[heroId] ?: FrosthavenRulesEngine.createStandardModifierDeck(
-                heroId,
-                t.heroes.find { it.id == heroId }?.name ?: "Hero",
-            )
+        val heroName = _state.value.tracker.heroes.find { it.id == heroId }?.name ?: "Hero"
+        mutateTracker(actionLabel = "add ${type.name.lowercase()} to $heroName") { t ->
+            val current = t.heroModifierDecks[heroId] ?: FrosthavenRulesEngine.createStandardModifierDeck(heroId, heroName)
             t.copy(heroModifierDecks = t.heroModifierDecks + (heroId to FrosthavenRulesEngine.addSpecialModifier(current, type)))
         }
     }
 
     fun shuffleHeroModifierDeck(heroId: String) {
-        mutateTracker { t ->
+        val heroName = _state.value.tracker.heroes.find { it.id == heroId }?.name ?: "Hero"
+        mutateTracker(actionLabel = "shuffle $heroName modifiers") { t ->
             val current = t.heroModifierDecks[heroId] ?: return@mutateTracker t
             t.copy(heroModifierDecks = t.heroModifierDecks + (heroId to FrosthavenRulesEngine.shuffleModifierDeck(current)))
         }
     }
 
+    fun recordPhysicalModifierCard(
+        ownerId: String,
+        type: ModifierType,
+        customLabel: String = "",
+        extraText: String = "",
+        rolling: Boolean = false,
+    ) {
+        val label = customLabel.ifBlank { FrosthavenRulesEngine.defaultModifierLabel(type) }
+        mutateTracker(actionLabel = "record $label modifier") { t ->
+            if (ownerId == "monsters") {
+                t.copy(
+                    monsterModifierDeck = FrosthavenRulesEngine.recordPhysicalModifier(
+                        deck = t.monsterModifierDeck,
+                        type = type,
+                        customLabel = customLabel,
+                        extraText = extraText,
+                        rolling = rolling,
+                    ),
+                )
+            } else {
+                val heroName = t.heroes.find { it.id == ownerId }?.name ?: "Hero"
+                val cur = t.heroModifierDecks[ownerId] ?: FrosthavenRulesEngine.createStandardModifierDeck(ownerId, heroName)
+                val updated = FrosthavenRulesEngine.recordPhysicalModifier(
+                    deck = cur,
+                    type = type,
+                    customLabel = customLabel,
+                    extraText = extraText,
+                    rolling = rolling,
+                )
+                t.copy(heroModifierDecks = t.heroModifierDecks + (ownerId to updated))
+            }
+        }
+        postToast("Recorded $label draw")
+    }
+
+    fun addCustomModifierCards(
+        ownerId: String,
+        type: ModifierType,
+        customLabel: String = "",
+        extraText: String = "",
+        rolling: Boolean = false,
+        count: Int = 1,
+    ) {
+        val label = customLabel.ifBlank { FrosthavenRulesEngine.defaultModifierLabel(type) }
+        mutateTracker(actionLabel = "add ${count}× $label to deck") { t ->
+            if (ownerId == "monsters") {
+                t.copy(
+                    monsterModifierDeck = FrosthavenRulesEngine.addCustomModifierCards(
+                        deck = t.monsterModifierDeck,
+                        type = type,
+                        customLabel = customLabel,
+                        extraText = extraText,
+                        rolling = rolling,
+                        count = count,
+                    ),
+                )
+            } else {
+                val heroName = t.heroes.find { it.id == ownerId }?.name ?: "Hero"
+                val cur = t.heroModifierDecks[ownerId] ?: FrosthavenRulesEngine.createStandardModifierDeck(ownerId, heroName)
+                val updated = FrosthavenRulesEngine.addCustomModifierCards(
+                    deck = cur,
+                    type = type,
+                    customLabel = customLabel,
+                    extraText = extraText,
+                    rolling = rolling,
+                    count = count,
+                )
+                t.copy(heroModifierDecks = t.heroModifierDecks + (ownerId to updated))
+            }
+        }
+        postToast("Added ${count}× $label into deck")
+    }
+
     fun drawLootCard() {
-        mutateTracker { t ->
+        mutateTracker(actionLabel = "draw loot card") { t ->
             val draw = t.lootDeck.drawPile
             if (draw.isEmpty()) return@mutateTracker t
             val card = draw.first()
@@ -624,34 +730,50 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun recordPhysicalLootCard(kind: String, count: Int = 1) {
+        val cleanKind = kind.trim().lowercase()
+        mutateTracker(actionLabel = "log physical loot ($cleanKind)") { t ->
+            t.copy(
+                lootDeck = FrosthavenRulesEngine.recordPhysicalLoot(
+                    deck = t.lootDeck,
+                    kind = cleanKind,
+                    scenarioLevel = t.scenarioLevel,
+                    count = count,
+                ),
+            )
+        }
+        postToast("Logged ${count}× ${cleanKind.replace('_', ' ')} loot")
+    }
+
     fun resetLootDeck() {
         val sc = catalog.scenariosByIndex[_state.value.tracker.scenarioIndex]
         val cfg = sc?.lootDeck?.ifEmpty { mapOf("money" to 6, "lumber" to 3, "metal" to 3, "hide" to 3) }
             ?: mapOf("money" to 6, "lumber" to 3, "metal" to 3, "hide" to 3)
-        mutateTracker { t ->
+        mutateTracker(actionLabel = "reset loot deck") { t ->
             t.copy(lootDeck = FrosthavenRulesEngine.buildLootDeck(cfg, t.scenarioLevel))
         }
     }
 
     fun dealBattleGoals() {
         val picked = catalog.battleGoals.shuffled().take(2).map { it.id }
-        mutateTracker(recordUndo = false) { t ->
+        mutateTracker(recordUndo = true, actionLabel = "deal battle goals") { t ->
             t.copy(dealtBattleGoalIds = picked)
         }
     }
 
     fun assignBattleGoalToHero(heroId: String, battleGoalId: String) {
-        mutateTracker(recordUndo = false) { t ->
+        val goalName = catalog.battleGoals.find { it.id == battleGoalId }?.name ?: "Battle Goal"
+        mutateTracker(recordUndo = true, actionLabel = "assign $goalName") { t ->
             t.copy(
                 heroes = t.heroes.map { if (it.id == heroId) it.copy(selectedBattleGoalId = battleGoalId) else it },
                 dealtBattleGoalIds = emptyList(),
             )
         }
-        postToast("Assigned Battle Goal")
+        postToast("Assigned $goalName")
     }
 
     fun drawEventCard(deckKey: String) {
-        mutateCampaign { camp ->
+        mutateCampaign(actionLabel = "draw event card") { camp ->
             val deck = camp.eventDecks[deckKey] ?: return@mutateCampaign camp
             if (deck.available.isEmpty()) return@mutateCampaign camp
             val top = deck.available.first()
@@ -663,8 +785,45 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun recordPhysicalEventCard(deckKey: String, rawCode: String) {
+        val normalized = FrosthavenRulesEngine.normalizeEventCode(deckKey, rawCode)
+        if (normalized.isBlank()) return
+        mutateCampaign(actionLabel = "record event $normalized") { camp ->
+            val deck = camp.eventDecks[deckKey] ?: return@mutateCampaign camp
+            val updated = deck.copy(
+                available = deck.available.filterNot { it.equals(normalized, ignoreCase = true) },
+                removed = deck.removed.filterNot { it.equals(normalized, ignoreCase = true) },
+                currentCard = normalized,
+            )
+            camp.copy(eventDecks = camp.eventDecks + (deckKey to updated))
+        }
+        postToast("Recorded physical event $normalized")
+    }
+
+    fun addEventCardsToDeck(deckKey: String, rawCodes: String, shuffleIn: Boolean = true) {
+        val codes = rawCodes
+            .split(',', ' ', '\n', ';')
+            .map { FrosthavenRulesEngine.normalizeEventCode(deckKey, it) }
+            .filter { it.isNotBlank() }
+            .distinct()
+        if (codes.isEmpty()) return
+        mutateCampaign(actionLabel = "add ${codes.joinToString(", ")} to events") { camp ->
+            val deck = camp.eventDecks[deckKey] ?: return@mutateCampaign camp
+            val existingSet = deck.available.map { it.uppercase() }.toSet()
+            val toAdd = codes.filter { it.uppercase() !in existingSet }
+            if (toAdd.isEmpty()) return@mutateCampaign camp
+            val nextAvail = if (shuffleIn) (deck.available + toAdd).shuffled() else (deck.available + toAdd)
+            val updated = deck.copy(
+                available = nextAvail,
+                removed = deck.removed.filterNot { r -> toAdd.any { it.equals(r, ignoreCase = true) } },
+            )
+            camp.copy(eventDecks = camp.eventDecks + (deckKey to updated))
+        }
+        postToast("Added ${codes.joinToString(", ")} to deck")
+    }
+
     fun resolveEventCard(deckKey: String, removeFromGame: Boolean) {
-        mutateCampaign { camp ->
+        mutateCampaign(actionLabel = if (removeFromGame) "remove event card" else "return event to bottom") { camp ->
             val deck = camp.eventDecks[deckKey] ?: return@mutateCampaign camp
             val card = deck.currentCard ?: return@mutateCampaign camp
             val updated = if (removeFromGame) {
@@ -770,7 +929,7 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
 
     fun updateBuilding(slug: String, levelDelta: Int = 0, toggleWrecked: Boolean = false, unlock: Boolean = false) {
         val def = catalog.buildings.find { it.slug == slug } ?: return
-        mutateCampaign { camp ->
+        mutateCampaign(actionLabel = "update ${def.name}") { camp ->
             val cur = camp.buildings[slug] ?: OutpostBuildingState(slug = slug)
             val nextLevel = (cur.level + levelDelta).coerceIn(0, def.maxLevel)
             val next = cur.copy(
@@ -783,7 +942,7 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun toggleScenarioStatus(scenarioIndex: String, markCompleted: Boolean) {
-        mutateCampaign { camp ->
+        mutateCampaign(actionLabel = "update scenario #$scenarioIndex") { camp ->
             if (markCompleted) {
                 val nextCompleted = if (scenarioIndex in camp.completedScenarios) {
                     camp.completedScenarios - scenarioIndex
@@ -813,6 +972,7 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
                 val marked = imported.copy(hasCompletedOnboarding = true)
                 undoStack.clear()
                 _canUndo.value = false
+                _undoCount.value = 0
                 _state.value = marked
                 repository.saveState(marked)
                 postToast("Imported campaign backup!")
@@ -913,6 +1073,7 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
 
         undoStack.clear()
         _canUndo.value = false
+        _undoCount.value = 0
         _state.update { current ->
             val unlocked = (current.campaign.unlockedScenarios + scenarioIdx).distinct()
             val next = current.copy(
@@ -931,10 +1092,13 @@ class FrosthavenViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun resetAllProgress(reopenOnboarding: Boolean = true) {
+        val currentTheme = _state.value.themeMode
         undoStack.clear()
         _canUndo.value = false
+        _undoCount.value = 0
         val fresh = repository.createDefaultState(catalog).copy(
             hasCompletedOnboarding = !reopenOnboarding,
+            themeMode = currentTheme,
         )
         _state.value = fresh
         repository.saveState(fresh)

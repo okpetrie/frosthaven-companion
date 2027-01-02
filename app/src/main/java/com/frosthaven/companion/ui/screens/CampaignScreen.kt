@@ -75,6 +75,8 @@ fun CampaignScreen(
             0 -> CenteredMaxWidth(maxWidth = 860.dp, modifier = Modifier.weight(1f)) {
                 OutpostOverviewTab(
                     campaign = campaign,
+                    themeModeId = appState.themeMode,
+                    onSelectThemeMode = { viewModel.setThemeMode(it) },
                     onAdvanceWeek = { viewModel.advanceWeek(it) },
                     onAdjustStat = { s, d -> viewModel.adjustOutpostStat(s, d) },
                     onAdjustSupply = { k, d -> viewModel.adjustOutpostSupply(k, d) },
@@ -191,6 +193,8 @@ fun CampaignScreen(
 @Composable
 private fun OutpostOverviewTab(
     campaign: CampaignState,
+    themeModeId: String,
+    onSelectThemeMode: (String) -> Unit,
     onAdvanceWeek: (Int) -> Unit,
     onAdjustStat: (String, Int) -> Unit,
     onAdjustSupply: (String, Int) -> Unit,
@@ -206,7 +210,7 @@ private fun OutpostOverviewTab(
     val seasonColor = if (campaign.season == Season.SUMMER) FrostColors.HearthGold else FrostColors.IceCyan
 
     LazyColumn(
-        contentPadding = PaddingValues(12.dp),
+        contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Calendar & Season Banner
@@ -336,16 +340,55 @@ private fun OutpostOverviewTab(
             }
         }
 
+        // Appearance & Material 3 Theme Selector
+        item {
+            val activeTheme = com.frosthaven.companion.ui.theme.FrostThemeMode.fromId(themeModeId)
+            val dynamicSupported = com.frosthaven.companion.ui.theme.isDynamicColorSupported()
+            ElevatedCard(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.Palette, contentDescription = null, tint = FrostColors.IceCyan, modifier = Modifier.size(18.dp))
+                        Text("APPEARANCE & MATERIAL 3 THEME", style = MaterialTheme.typography.labelMedium, color = FrostColors.IceCyan)
+                    }
+                    Text(
+                        activeTheme.subtitle + if (activeTheme.isDynamic && !dynamicSupported) " (requires Android 12+; using Frosthaven fallback)" else "",
+                        fontSize = 11.sp,
+                        color = FrostColors.TextSecondary,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        com.frosthaven.companion.ui.theme.FrostThemeMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = activeTheme == mode,
+                                onClick = { onSelectThemeMode(mode.id) },
+                                leadingIcon = if (activeTheme == mode) {
+                                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(15.dp)) }
+                                } else null,
+                                label = { Text(mode.label, fontSize = 12.sp) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         // Spoiler Visibility Toggle
         item {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = FrostColors.SlateSurface,
-                border = BorderStroke(1.dp, FrostColors.CardBorder),
+            ElevatedCard(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
